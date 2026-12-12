@@ -29,5 +29,27 @@ service cloud.firestore {
       // Only the admin can delete
       allow delete: if isAdmin();
     }
+
+    match /chat/{id} {
+      allow read: if true;
+
+      // Anyone can send a message: short text, short nickname, real timestamp
+      allow create: if request.resource.data.keys().hasOnly(['m', 'n', 'c', 'k'])
+        && request.resource.data.m is string
+        && request.resource.data.m.size() > 0
+        && request.resource.data.m.size() <= 200
+        && request.resource.data.n is string
+        && request.resource.data.n.size() > 0
+        && request.resource.data.n.size() <= 16
+        && request.resource.data.k is int
+        && request.resource.data.k >= 0 && request.resource.data.k < 8
+        && request.resource.data.c is int
+        && request.resource.data.c > request.time.toMillis() - 300000
+        && request.resource.data.c < request.time.toMillis() + 300000;
+
+      // Nobody can edit messages; only the admin can delete them
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
   }
 }
