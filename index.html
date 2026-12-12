@@ -387,7 +387,7 @@ for(let i=FX.length-1;i>=0;i--)if(FX[i].l<=0)FX.splice(i,1);for(let i=T.length-1
 if(BP.touch||true){x.strokeStyle='#ffffff40';x.beginPath();x.arc(BP.x,BP.y,8,0,TAU);x.moveTo(BP.x-12,BP.y);x.lineTo(BP.x+12,BP.y);x.moveTo(BP.x,BP.y-12);x.lineTo(BP.x,BP.y+12);x.stroke()}
 x.restore();show(sc+'  '+'♥'.repeat(lives)+(giant?' 🪃':''));loop=requestAnimationFrame(f)};f()}
 // 🔥 Firebase: paste your web app's apiKey and projectId here to share wishes on the GitHub site
-const FB={apiKey:'',projectId:''};
+const FB={apiKey:'AIzaSyB1_akTmDfQE5pxazuamTBdXQvuNdvJvbE',projectId:'index-game-50d9c'};
 const FBU=FB.projectId&&`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;
 const fbv=f=>f?.stringValue??(f?.integerValue!=null?+f.integerValue:f?.booleanValue);
 const fb={async list(){const r=await fetch(FBU+'/wishes?pageSize=300&key='+FB.apiKey);if(!r.ok)throw r.status;const j=await r.json();return(j.documents||[]).map(d=>{const o={id:d.name.split('/').pop()};for(const k in d.fields)o[k]=fbv(d.fields[k]);return o})},
