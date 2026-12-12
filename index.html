@@ -118,6 +118,24 @@ button.ghost{background:#ffffff18;border:2px solid #ffffff40}
 #wl .dn{flex:none;background:none;border:2px solid #ffffff30;color:#fff;border-radius:10px;min-width:44px;min-height:44px;cursor:pointer;font-size:18px}
 #wl li.done{opacity:.7}#wl li.done p{text-decoration:line-through;text-decoration-color:#9dff7a}#wl li.done .dn{border-color:#9dff7a;background:#9dff7a33}
 #wl .empty{justify-content:center;opacity:.7;background:none;border:2px dashed #ffffff30}
+#wleft{margin:10px 2px 0;font-weight:700;color:var(--yl);font-size:14px}
+#mail{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:#07021ab3;backdrop-filter:blur(3px)}#mail.on{display:grid}
+.mstage{position:relative;width:min(80vw,300px);aspect-ratio:3/2;perspective:800px}
+.env{position:absolute;inset:0}.eback{position:absolute;inset:0;border-radius:10px;background:#e8d5ff}
+[hidden]{display:none!important}
+.mcard{position:absolute;left:8%;right:8%;top:-70%;height:84%;background:#fff;color:#1a0838;border-radius:8px;padding:12px;box-shadow:0 8px 24px #0006;overflow:hidden;font:600 15px/1.3 Rubik;text-align:left}.mcard b{display:block;color:#9b3dff;margin-bottom:4px}.mcard p{margin:0;overflow-wrap:anywhere}
+.efront{position:absolute;inset:0;border-radius:10px;background:linear-gradient(160deg,#d9bfff,#c39bff);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);box-shadow:inset 0 -6px 0 #0001}
+.flap{position:absolute;left:0;right:0;top:0;height:60%;background:#b98aff;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transform:rotateX(180deg);backface-visibility:visible}
+.seal{position:absolute;left:50%;top:48%;width:58px;height:58px;margin:-29px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ff7a8a,#c8102e);color:#ffd84a;font-size:24px;box-shadow:0 0 0 4px #a00c24,0 4px 10px #0008;opacity:0;cursor:pointer}.seal.gold{background:radial-gradient(circle at 35% 30%,#fff3a0,#e0a800);box-shadow:0 0 0 4px #b8860b,0 0 30px #ffe14d;color:#fff}
+.ring{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:0;background:conic-gradient(var(--cy) calc(var(--c,0)*1%),#ffffff14 0);mask:radial-gradient(farthest-side,#0000 calc(100% - 8px),#000 calc(100% - 7px));pointer-events:none}
+.mlabel{position:absolute;left:0;right:0;top:calc(100% + 60px);text-align:center;font:900 18px Orbitron;color:var(--cy);text-shadow:0 0 12px var(--cy)}
+.spark{position:fixed;width:6px;height:6px;border-radius:50%;background:#bff4ff;box-shadow:0 0 10px #22e4ff;pointer-events:none;z-index:21}
+#lock{background:none;border:0;cursor:pointer;font-size:14px;opacity:.6;min-width:32px;min-height:32px}#lock:hover{opacity:1}
+#adm{width:min(94vw,620px);max-height:88vh;background:#1a0838;color:#fff;border:3px solid var(--yl);border-radius:20px;padding:18px;text-align:left}#adm::backdrop{background:#07021acc;backdrop-filter:blur(4px)}
+#adm h3{font:900 20px Orbitron;margin:0 0 8px}#alog{display:grid;gap:8px}#alog input{font:16px Rubik;min-height:46px;border-radius:12px;border:2px solid var(--yl);background:#0b0220;color:#fff;padding:0 12px}#amsg{margin-right:auto;font-weight:800;color:var(--yl)}
+.astats{display:flex;gap:8px;flex-wrap:wrap}.astats div{background:#ffffff10;border-radius:12px;padding:8px 14px}.astats b{display:block;font:900 20px Orbitron;color:var(--yl)}
+#alist{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px;max-height:50vh;overflow-y:auto}#alist li{display:flex;gap:8px;align-items:center;background:#2d1460;border-radius:12px;padding:10px}#alist li.done{opacity:.6}#alist .wx{flex:1}#alist p{margin:0;font-weight:700;overflow-wrap:anywhere}#alist small{opacity:.65}
+#alist button{flex:none;min-width:44px;min-height:44px;border-radius:10px;border:2px solid #ffffff30;background:#0b0220;color:#fff;cursor:pointer;font:700 14px Rubik}#alist .del.sure{background:#ff3d5a;border-color:#ff3d5a}
 #svb{vertical-align:middle;margin-left:6px}
 #sv{width:min(92vw,460px);background:#1a0838;color:#fff;border:3px solid var(--cy);border-radius:20px;padding:18px;box-shadow:0 0 40px #22e4ff44;text-align:left}#sv::backdrop{background:#07021acc;backdrop-filter:blur(4px)}
 #sv h3{font:900 20px Orbitron;margin:0 0 6px}#sv p{margin:10px 0 6px;font-size:14px;opacity:.85}
@@ -130,6 +148,7 @@ footer{text-align:center;padding:24px;opacity:.6;font-size:13px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="sky" aria-hidden="true"></canvas><div id="toast" role="status"></div>
+<div id="mail" aria-hidden="true"><div class="mstage"><div class="env"><div class="eback"></div><div class="mcard"><b>🌠 I wish…</b><p id="mtext"></p></div><div class="efront"></div><div class="flap"></div><button class="seal" id="seal" tabindex="-1">⭐</button></div><div class="ring"></div><div class="mlabel" id="mlabel"></div></div></div>
 <header><div class="logo" id="logo"><canvas id="zap" aria-hidden="true"></canvas><h1 id="ttl">index<span>.</span>games</h1></div><p class="cap">made by <b>Claude</b>, published by <b>Isaiah</b></p><p class="sub">Original games. Zero homework. Infinite vibes.</p>
 <div class="hud"><div><b id="ngm">6</b><span>games</span></div><div><b id="tot">0</b><span>total best</span></div><div><b id="rank">Rookie</b><span>your rank</span></div></div>
 <button class="b big" id="rnd">🎲 Surprise me</button> <button class="b ghost" id="svb" type="button">💾 Save code</button>
@@ -145,7 +164,7 @@ footer{text-align:center;padding:24px;opacity:.6;font-size:13px}
 <div id="quiz"><div class="qh"><span id="qn">Q1</span><span id="qhp"></span></div><div id="qq"></div><div id="qa"></div><div id="qfb" role="status"></div></div>
 <div id="wish"><div class="wh"><b>🌠 Wishlist</b><small id="wmode">Loading…</small></div>
 <form id="wf"><input id="wt" maxlength="120" autocomplete="off" placeholder="I wish index.games had…" aria-label="Your wish" required><div class="wr"><select id="wk" aria-label="Type"><option value="game">🎮 Game</option><option value="feature">✨ Feature</option><option value="fix">🔧 Fix</option></select><input id="wn" maxlength="20" autocomplete="off" placeholder="Your name (optional)" aria-label="Your name"><button class="b">⭐ Wish it</button></div></form>
-<div class="wsort" id="wsort"><button data-s="top" aria-pressed="true">🔥 Top</button><button data-s="new" aria-pressed="false">🆕 New</button><button data-s="done" aria-pressed="false">✅ Shipped</button></div>
+<p id="wleft"></p><div class="wsort" id="wsort"><button data-s="top" aria-pressed="true">🔥 Top</button><button data-s="new" aria-pressed="false">🆕 New</button><button data-s="done" aria-pressed="false">✅ Shipped</button></div>
 <ul id="wl" aria-live="polite"></ul></div>
 <div id="lab"><div class="lt"><select id="tpl" aria-label="Starter template"><option value="">Starter templates…</option><option>Hello world</option><option>Bouncing ball</option><option>Click counter</option></select><label class="ar"><input type="checkbox" id="auto"> Auto-run</label><button class="b" id="run">▶ Run</button><button class="b ghost" id="full">⛶ Full</button><button class="b ghost" id="clr">Clear</button></div>
 <div class="lp"><textarea id="code" spellcheck="false" aria-label="HTML code"></textarea><iframe id="out" title="Output" sandbox="allow-scripts allow-pointer-lock"></iframe></div></div>
@@ -156,7 +175,11 @@ footer{text-align:center;padding:24px;opacity:.6;font-size:13px}
 <p id="help"></p>
 </section>
 </main>
-<footer>index.games · made by Claude, published by Isaiah · best scores save in this browser only</footer>
+<dialog id="adm" aria-labelledby="admh"><h3 id="admh">🔐 Admin panel</h3>
+<form id="alog"><p>Log in with the admin account you made in Firebase.</p><input id="aem" type="email" autocomplete="username" placeholder="Email" required><input id="apw" type="password" autocomplete="current-password" placeholder="Password" required><div class="svr"><span id="amsg" role="status"></span><button class="b">Log in</button></div></form>
+<div id="apanel" hidden><div class="astats" id="astats"></div><div class="svr"><button class="b ghost" id="aref" type="button">🔄 Refresh</button><button class="b ghost" id="aout" type="button">Log out</button></div><ul id="alist"></ul></div>
+<form method="dialog" class="svr"><button class="b ghost">Close</button></form></dialog>
+<footer><button id="lock" aria-label="Admin panel" title="Admin">🔐</button> index.games · made by Claude, published by Isaiah · best scores save in this browser only</footer>
 <script>
 {
 const $=s=>document.querySelector(s),cv=$('#c'),x=cv.getContext('2d'),menu=$('#menu'),stage=$('#stage'),sc=$('#score'),help=$('#help'),mem=$('#mem');
@@ -397,6 +420,33 @@ const BAD=/\b(fuck|shit|bitch|ass(hole)?|dick|cunt|nigg|fag|retard|porn|sex|kys)
 const WS={fb:!!FBU&&!(window.claude&&claude.use),last:0,list:[],db:null,sort:'top',ready:0,voted:new Set((()=>{try{return JSON.parse(localStorage.getItem('ra_wvoted'))||[]}catch(e){return[]}})())};
 const wlocal=()=>{try{return JSON.parse(localStorage.getItem('ra_wishes'))||[]}catch(e){return[]}},wsaveL=()=>{try{localStorage.setItem('ra_wishes',JSON.stringify(WS.list))}catch(e){}};
 const ago=t=>{const m=(Date.now()-t)/6e4;return m<1?'just now':m<60?(m|0)+'m ago':m<1440?(m/60|0)+'h ago':(m/1440|0)+'d ago'};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const wday=()=>{try{const o=JSON.parse(localStorage.getItem('ra_wday'));return o&&o.d==today()?o.n:0}catch(e){return 0}};
+const wleft=()=>Math.max(0,3-wday());const wshow=()=>{const n=wleft();$('#wleft').textContent=n?'⭐'.repeat(n)+' '+n+' wish'+(n>1?'es':'')+' left today':'🌙 No wishes left today. Come back tomorrow!'};
+const wuse=()=>{try{localStorage.setItem('ra_wday',JSON.stringify({d:today(),n:wday()+1}))}catch(e){}wshow()};
+let AC;const tone=(f,t0,dur,type='sine',vol=.2,f2)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,AC.currentTime+t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,AC.currentTime+t0+dur);g.gain.setValueAtTime(vol,AC.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t0+dur);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+dur)};
+async function mailFx(text){const M=$('#mail'),stage=M.querySelector('.mstage'),env=M.querySelector('.env'),card=M.querySelector('.mcard'),flap=M.querySelector('.flap'),seal=$('#seal'),ring=M.querySelector('.ring'),lab=$('#mlabel');
+try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){AC=null}
+if(still){toast('🌠 Wish sent!');if(AC){tone(1568,0,1.2);tone(2093,.08,1.4,'sine',.12)}return}
+$('#mtext').textContent=text;seal.classList.remove('gold');seal.style.opacity=0;flap.style.transform='rotateX(180deg)';card.style.cssText='';env.style.cssText='';ring.style.opacity=0;lab.textContent='';M.classList.add('on');
+const A=(el,k,o)=>el.animate(k,{fill:'forwards',easing:'cubic-bezier(.3,1.2,.5,1)',...o}).finished;
+await A(card,[{transform:'scale(.3) rotate(-8deg)',opacity:0},{transform:'scale(1) rotate(0)',opacity:1}],{duration:450});
+lab.textContent='Writing it down… ✍️';await new Promise(r=>setTimeout(r,900));
+await A(card,[{transform:'none'},{transform:'translateY(90%)'}],{duration:700,easing:'cubic-bezier(.5,0,.3,1)'});
+lab.textContent='Sealing… 💌';flap.style.zIndex=3;await A(flap,[{transform:'rotateX(180deg)'},{transform:'rotateX(0)'}],{duration:500,easing:'ease-in-out'});
+seal.style.zIndex=4;seal.onclick=()=>{seal.classList.add('gold');toast('✨ GOLDEN SEAL! Extra lucky wish!')};
+await A(seal,[{transform:'scale(3)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:380});if(AC)tone(140,0,.18,'square',.15);
+env.animate([{transform:'translate(0,0)'},{transform:'translate(-4px,3px)'},{transform:'translate(3px,-2px)'},{transform:'none'}],{duration:200});
+lab.textContent='Charging… ⚡';ring.style.opacity=1;if(AC)tone(180,0,1.6,'sawtooth',.05,900);
+const t0=performance.now(),sp=[];await new Promise(res=>{const f=n=>{const k=Math.min(1,(n-t0)/1600);ring.style.setProperty('--c',k*100);env.style.transform=`translate(${(Math.random()-.5)*k*8}px,${(Math.random()-.5)*k*8}px)`;env.style.filter=`drop-shadow(0 0 ${k*30}px #22e4ff) brightness(${1+k*.5})`;
+if(Math.random()<.5){const r=stage.getBoundingClientRect(),a=Math.random()*TAU,d=160+Math.random()*80,e=document.createElement('i');e.className='spark';const cx=r.left+r.width/2,cy=r.top+r.height/2;e.style.left=cx+Math.cos(a)*d+'px';e.style.top=cy+Math.sin(a)*d+'px';document.body.append(e);e.animate([{transform:'none',opacity:1},{transform:`translate(${-Math.cos(a)*d}px,${-Math.sin(a)*d}px) scale(.3)`,opacity:.2}],{duration:500,easing:'ease-in'}).finished.then(()=>e.remove())}
+k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
+lab.textContent='';ring.style.opacity=0;if(AC)tone(300,0,.6,'sawtooth',.08,60);
+const trail=setInterval(()=>{const r=env.getBoundingClientRect(),e=document.createElement('i');e.className='spark';e.style.left=r.left+r.width/2+'px';e.style.top=r.top+r.height/2+'px';document.body.append(e);e.animate([{opacity:1},{opacity:0,transform:'scale(2)'}],{duration:500}).finished.then(()=>e.remove())},30);
+await A(env,[{transform:'none',filter:env.style.filter},{transform:'translate(-6vw,4vh) scale(1.08) rotate(6deg)',offset:.15},{transform:'translate(45vw,-75vh) scale(.02) rotate(-30deg)',filter:'drop-shadow(0 0 40px #22e4ff) brightness(2)'}],{duration:900,easing:'cubic-bezier(.5,0,.8,.3)'});
+clearInterval(trail);if(AC){tone(1568,0,1.2,'sine',.25);tone(2093,.06,1.4,'sine',.14);tone(3136,.06,.6,'sine',.05)}
+lab.textContent='✨ DING! ✨';lab.animate([{transform:'scale(.5)',opacity:0},{transform:'scale(1.3)',opacity:1},{transform:'scale(1)'}],{duration:400});
+await new Promise(r=>setTimeout(r,900));await M.animate([{opacity:1},{opacity:0}],{duration:300}).finished;M.classList.remove('on');toast('🌠 Wish sent into the universe!')}
 const WK={game:'🎮 Game',feature:'✨ Feature',fix:'🔧 Fix'};
 function wdraw(){const L=$('#wl');let a=WS.list.filter(w=>WS.sort=='done'?w.d:!w.d);a.sort(WS.sort=='new'?(p,q)=>q.c-p.c:(p,q)=>q.v-p.v||q.c-p.c);
 L.replaceChildren(...(a.length?a.map(w=>{const li=document.createElement('li');li.className=w.d?'done':'';li.dataset.id=w.id;
@@ -404,10 +454,10 @@ const vb=document.createElement('button');vb.className='vb'+(WS.voted.has(w.id)?
 const wx=document.createElement('div');wx.className='wx';const pp=document.createElement('p');pp.textContent=w.t;const sm=document.createElement('small');sm.textContent=(WK[w.k]||'✨')+' · '+(w.n?'by '+w.n+' · ':'')+ago(w.c);wx.append(pp,sm);
 const dn=document.createElement('button');dn.className='dn';if(WS.fb)dn.hidden=true;dn.title=w.d?'Mark not done':'Mark shipped';dn.setAttribute('aria-label',dn.title);dn.textContent=w.d?'✅':'☑️';li.append(vb,wx,dn);return li}):[(()=>{const li=document.createElement('li');li.className='empty';li.textContent=WS.sort=='done'?'Nothing shipped yet… 👀':'No wishes yet. Be the first! 🌠';return li})()]))}
 async function wput(w){if(WS.fb)return fb.add(w);if(WS.db)await WS.db.doc('wishes/'+w.id).set({t:w.t,n:w.n,k:w.k,v:w.v,d:w.d,c:w.c});else wsaveL()}
-$('#wf').onsubmit=async e=>{e.preventDefault();const t=$('#wt').value.trim();if(!t)return;if(BAD.test(t)||BAD.test($('#wn').value))return toast('🧼 Keep it school-friendly!');if(WS.fb&&Date.now()-WS.last<30000)return toast('⏳ Slow down! One wish every 30 seconds.');WS.last=Date.now();const w={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,n:$('#wn').value.trim().slice(0,20),k:$('#wk').value,v:1,d:false,c:Date.now()};
+$('#wf').onsubmit=async e=>{e.preventDefault();const t=$('#wt').value.trim();if(!t)return;if(BAD.test(t)||BAD.test($('#wn').value))return toast('🧼 Keep it school-friendly!');if(wleft()<1)return toast('🌙 You used all 3 wishes today! Come back tomorrow.');if(WS.fb&&Date.now()-WS.last<20000)return toast('⏳ Slow down a sec!');WS.last=Date.now();wuse();mailFx(t);const w={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,n:$('#wn').value.trim().slice(0,20),k:$('#wk').value,v:1,d:false,c:Date.now()};
 WS.voted.add(w.id);try{localStorage.setItem('ra_wvoted',JSON.stringify([...WS.voted]));localStorage.setItem('ra_wname',w.n)}catch(_){}
 if(/unicorn/i.test(t))toast('🦄 WISH GRANTED! (well... wished.)');
-if(!WS.db){WS.list.push(w);wdraw()}if(WS.fb)toast('🌠 Wish sent!');$('#wt').value='';try{await wput(w)}catch(err){toast('😵 Couldn\'t save that wish. Try again!')}};
+if(!WS.db){WS.list.push(w);wdraw()}$('#wt').value='';try{await wput(w)}catch(err){toast('😵 Couldn\'t save that wish. Try again!')}};
 $('#wl').onclick=async e=>{const li=e.target.closest('li[data-id]');if(!li)return;const w=WS.list.find(q=>q.id==li.dataset.id);if(!w)return;
 if(e.target.closest('.vb')){const on=WS.voted.has(w.id);w.v=Math.max(0,(w.v||0)+(on?-1:1));on?WS.voted.delete(w.id):WS.voted.add(w.id);try{localStorage.setItem('ra_wvoted',JSON.stringify([...WS.voted]))}catch(_){}
 if(WS.fb){fb.vote(w.id,on?-1:1).catch(()=>toast('😵 Vote didn\'t save'));wdraw()}else if(WS.db)WS.db.doc('wishes/'+w.id).update({v:w.v}).catch(()=>toast('😵 Vote didn\'t save'));else{wsaveL();wdraw()}const b=e.target.closest('.vb');b.classList.add('bump')}
@@ -417,7 +467,23 @@ function winit(){if(WS.ready)return;WS.ready=1;
 if(WS.fb){$('#wmode').textContent='Connecting…';const pull=()=>fb.list().then(l=>{WS.list=l;$('#wmode').textContent='🌐 Shared with everyone';wdraw()}).catch(er=>{console.error('wish',er);$('#wmode').textContent='😵 Can\'t reach the wish server';if(!WS.list.length)wdraw()});pull();setInterval(()=>{if($('#wish').style.display=='block'&&!document.hidden)pull()},12000);return}const local=()=>{WS.list=wlocal();$('#wmode').textContent='Saved in this browser only';wdraw()};
 if(!window.claude||!claude.use)return local();$('#wmode').textContent='Connecting…';let done=0;const tm=setTimeout(()=>{if(!done){done=1;local()}},10000);
 claude.use('db').then(db=>{if(!db){clearTimeout(tm);done=1;return local()}WS.db=db;db.collection('wishes').onSnapshot(sn=>{clearTimeout(tm);done=1;WS.list=sn.docs.map(d=>({id:d.id,...d.data()}));$('#wmode').textContent='🌐 Shared with everyone who opens this page';wdraw()},()=>{clearTimeout(tm);if(!done){done=1;WS.db=null;local()}})}).catch(()=>{clearTimeout(tm);if(!done){done=1;local()}})}
-function wish(){try{$('#wn').value=localStorage.getItem('ra_wname')||''}catch(e){}winit();setTimeout(()=>$('#wt').focus(),500)}
+function wish(){wshow();try{$('#wn').value=localStorage.getItem('ra_wname')||''}catch(e){}winit();setTimeout(()=>$('#wt').focus(),500)}
+// 🔐 Admin (Firebase Auth email/password through REST, rules check your UID)
+const AD={tok:null};try{AD.tok=JSON.parse(sessionStorage.getItem('ra_adm'))}catch(e){}
+const aMsg=t=>$('#amsg').textContent=t;
+async function aTok(){if(!AD.tok)return null;if(Date.now()<AD.tok.exp-60000)return AD.tok.id;const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(AD.tok.rf)});if(!r.ok){aLogout();return null}const j=await r.json();AD.tok={id:j.id_token,rf:j.refresh_token,exp:Date.now()+j.expires_in*1000};try{sessionStorage.setItem('ra_adm',JSON.stringify(AD.tok))}catch(e){}return AD.tok.id}
+function aLogout(){AD.tok=null;try{sessionStorage.removeItem('ra_adm')}catch(e){}$('#apanel').hidden=true;$('#alog').hidden=false}
+async function aDo(path,opt){const t=await aTok();if(!t){aMsg('Logged out, log in again');return false}const r=await fetch(FBU+path+(path.includes('?')?'&':'?')+'key='+FB.apiKey,{...opt,headers:{'Content-Type':'application/json',Authorization:'Bearer '+t}});if(r.status==403){toast('🚫 Not allowed. Did you put your UID in the rules?');return false}if(!r.ok){toast('😵 That didn\'t work ('+r.status+')');return false}return true}
+async function aLoad(){const L=$('#alist');L.textContent='Loading…';let l;try{l=await fb.list()}catch(e){L.textContent='😵 Couldn\'t load wishes';return}l.sort((a,b)=>b.c-a.c);
+$('#astats').replaceChildren(...[['Wishes',l.length],['Shipped',l.filter(w=>w.d).length],['Votes',l.reduce((a,w)=>a+(w.v||0),0)]].map(([k,v])=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=v;d.append(b,k);return d}));
+L.replaceChildren(...l.map(w=>{const li=document.createElement('li');li.className=w.d?'done':'';const wx=document.createElement('div');wx.className='wx';const p=document.createElement('p');p.textContent=w.t;const sm=document.createElement('small');sm.textContent=(WK[w.k]||'')+' · ▲'+(w.v||0)+' · '+(w.n||'no name')+' · '+new Date(w.c).toLocaleString();wx.append(p,sm);
+const sh=document.createElement('button');sh.textContent=w.d?'↩️ Unship':'✅ Ship';sh.onclick=async()=>{if(await aDo('/wishes/'+w.id+'?updateMask.fieldPaths=d',{method:'PATCH',body:JSON.stringify({fields:{d:{booleanValue:!w.d}}})})){toast(w.d?'↩️ Unshipped':'✅ Shipped!');aLoad();WS.ready&&fb.list().then(x=>{WS.list=x;wdraw()})}};
+const del=document.createElement('button');del.className='del';del.textContent='🗑️';del.setAttribute('aria-label','Delete wish');del.onclick=async()=>{if(!del.classList.contains('sure')){del.classList.add('sure');del.textContent='Sure?';setTimeout(()=>{del.classList.remove('sure');del.textContent='🗑️'},3000);return}if(await aDo('/wishes/'+w.id,{method:'DELETE'})){toast('🗑️ Deleted');li.remove();WS.list=WS.list.filter(x=>x.id!=w.id);WS.ready&&wdraw()}};
+li.append(wx,sh,del);return li}));if(!l.length)L.textContent='No wishes yet.'}
+$('#lock').onclick=()=>{if(!FBU){toast('🔐 The admin panel works on the GitHub site.');return}$('#adm').showModal();aMsg('');if(AD.tok){$('#alog').hidden=true;$('#apanel').hidden=false;aLoad()}};
+$('#alog').onsubmit=async e=>{e.preventDefault();aMsg('Logging in…');try{const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('#aem').value,password:$('#apw').value,returnSecureToken:true})});const j=await r.json();if(!r.ok)throw j.error?.message||'fail';
+AD.tok={id:j.idToken,rf:j.refreshToken,exp:Date.now()+j.expiresIn*1000};try{sessionStorage.setItem('ra_adm',JSON.stringify(AD.tok))}catch(_){}$('#apw').value='';$('#alog').hidden=true;$('#apanel').hidden=false;aLoad()}catch(err){aMsg(/PASSWORD|EMAIL|CREDENTIAL/.test(err)?'Wrong email or password':/OPERATION_NOT_ALLOWED/.test(err)?'Turn on Email/Password in Firebase Auth':'Login failed 😵')}};
+$('#aref').onclick=aLoad;$('#aout').onclick=aLogout;if(location.hash=='#admin')setTimeout(()=>$('#lock').click(),800);
 function match(){const e=['🍕','🐸','🚀','🎸','🌮','👾','🦖','🍩'];let c=[...e,...e].sort(()=>Math.random()-.5),open=[],moves=0,done=0;
 mem.innerHTML=c.map((v,i)=>`<button data-i="${i}" aria-label="card"></button>`).join('');
 mem.onclick=ev=>{const b=ev.target.closest('button');if(!b||b.classList.contains('up')||open.length>1)return;b.classList.add('up');b.textContent=c[b.dataset.i];open.push(b);

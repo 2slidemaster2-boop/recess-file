@@ -1,6 +1,12 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Replace PASTE_YOUR_UID_HERE with your admin user's UID
+    // (Firebase console → Authentication → Users → User UID)
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == 'PASTE_YOUR_UID_HERE';
+    }
+
     match /wishes/{id} {
       allow read: if true;
 
@@ -16,13 +22,14 @@ service cloud.firestore {
         && request.resource.data.d == false
         && request.resource.data.c is int;
 
-      // Anyone can vote: only the vote count changes, by exactly 1
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['v'])
-        && (request.resource.data.v == resource.data.v + 1
-            || request.resource.data.v == resource.data.v - 1);
+      // Anyone can vote (vote count changes by exactly 1); the admin can change anything
+      allow update: if isAdmin()
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['v'])
+            && (request.resource.data.v == resource.data.v + 1
+                || request.resource.data.v == resource.data.v - 1));
 
-      // Only you (in the Firebase console) can delete or mark wishes shipped
-      allow delete: if false;
+      // Only the admin can delete
+      allow delete: if isAdmin();
     }
   }
 }
