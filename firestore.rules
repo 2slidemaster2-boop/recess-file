@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /wishes/{id} {
+      allow read: if true;
+
+      // Anyone can add a wish, but only with these fields and sizes
+      allow create: if request.resource.data.keys().hasOnly(['t', 'n', 'k', 'v', 'd', 'c'])
+        && request.resource.data.t is string
+        && request.resource.data.t.size() > 0
+        && request.resource.data.t.size() <= 120
+        && request.resource.data.n is string
+        && request.resource.data.n.size() <= 20
+        && request.resource.data.k in ['game', 'feature', 'fix']
+        && request.resource.data.v == 1
+        && request.resource.data.d == false
+        && request.resource.data.c is int;
+
+      // Anyone can vote: only the vote count changes, by exactly 1
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['v'])
+        && (request.resource.data.v == resource.data.v + 1
+            || request.resource.data.v == resource.data.v - 1);
+
+      // Only you (in the Firebase console) can delete or mark wishes shipped
+      allow delete: if false;
+    }
+  }
+}

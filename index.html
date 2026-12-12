@@ -386,7 +386,15 @@ for(const q of T){q.l--;q.y-=.8;x.globalAlpha=Math.min(1,q.l/20);x.font='bold 18
 for(let i=FX.length-1;i>=0;i--)if(FX[i].l<=0)FX.splice(i,1);for(let i=T.length-1;i>=0;i--)if(T[i].l<=0)T.splice(i,1);
 if(BP.touch||true){x.strokeStyle='#ffffff40';x.beginPath();x.arc(BP.x,BP.y,8,0,TAU);x.moveTo(BP.x-12,BP.y);x.lineTo(BP.x+12,BP.y);x.moveTo(BP.x,BP.y-12);x.lineTo(BP.x,BP.y+12);x.stroke()}
 x.restore();show(sc+'  '+'♥'.repeat(lives)+(giant?' 🪃':''));loop=requestAnimationFrame(f)};f()}
-const WS={list:[],db:null,sort:'top',ready:0,voted:new Set((()=>{try{return JSON.parse(localStorage.getItem('ra_wvoted'))||[]}catch(e){return[]}})())};
+// 🔥 Firebase: paste your web app's apiKey and projectId here to share wishes on the GitHub site
+const FB={apiKey:'',projectId:''};
+const FBU=FB.projectId&&`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;
+const fbv=f=>f?.stringValue??(f?.integerValue!=null?+f.integerValue:f?.booleanValue);
+const fb={async list(){const r=await fetch(FBU+'/wishes?pageSize=300&key='+FB.apiKey);if(!r.ok)throw r.status;const j=await r.json();return(j.documents||[]).map(d=>{const o={id:d.name.split('/').pop()};for(const k in d.fields)o[k]=fbv(d.fields[k]);return o})},
+async add(w){const r=await fetch(FBU+'/wishes?documentId='+w.id+'&key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{t:{stringValue:w.t},n:{stringValue:w.n},k:{stringValue:w.k},v:{integerValue:'1'},d:{booleanValue:false},c:{integerValue:String(w.c)}}})});if(!r.ok)throw r.status},
+async vote(id,by){const r=await fetch(FBU.replace(/\/documents$/,'/documents:commit')+'?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[{transform:{document:`projects/${FB.projectId}/databases/(default)/documents/wishes/${id}`,fieldTransforms:[{fieldPath:'v',increment:{integerValue:String(by)}}]}}]})});if(!r.ok)throw r.status}};
+const BAD=/\b(fuck|shit|bitch|ass(hole)?|dick|cunt|nigg|fag|retard|porn|sex|kys)\w*/i;
+const WS={fb:!!FBU&&!(window.claude&&claude.use),last:0,list:[],db:null,sort:'top',ready:0,voted:new Set((()=>{try{return JSON.parse(localStorage.getItem('ra_wvoted'))||[]}catch(e){return[]}})())};
 const wlocal=()=>{try{return JSON.parse(localStorage.getItem('ra_wishes'))||[]}catch(e){return[]}},wsaveL=()=>{try{localStorage.setItem('ra_wishes',JSON.stringify(WS.list))}catch(e){}};
 const ago=t=>{const m=(Date.now()-t)/6e4;return m<1?'just now':m<60?(m|0)+'m ago':m<1440?(m/60|0)+'h ago':(m/1440|0)+'d ago'};
 const WK={game:'🎮 Game',feature:'✨ Feature',fix:'🔧 Fix'};
@@ -394,18 +402,19 @@ function wdraw(){const L=$('#wl');let a=WS.list.filter(w=>WS.sort=='done'?w.d:!w
 L.replaceChildren(...(a.length?a.map(w=>{const li=document.createElement('li');li.className=w.d?'done':'';li.dataset.id=w.id;
 const vb=document.createElement('button');vb.className='vb'+(WS.voted.has(w.id)?' on':'');vb.setAttribute('aria-label','Upvote');vb.textContent='▲\n';vb.style.whiteSpace='pre';vb.append(String(w.v||0));
 const wx=document.createElement('div');wx.className='wx';const pp=document.createElement('p');pp.textContent=w.t;const sm=document.createElement('small');sm.textContent=(WK[w.k]||'✨')+' · '+(w.n?'by '+w.n+' · ':'')+ago(w.c);wx.append(pp,sm);
-const dn=document.createElement('button');dn.className='dn';dn.title=w.d?'Mark not done':'Mark shipped';dn.setAttribute('aria-label',dn.title);dn.textContent=w.d?'✅':'☑️';li.append(vb,wx,dn);return li}):[(()=>{const li=document.createElement('li');li.className='empty';li.textContent=WS.sort=='done'?'Nothing shipped yet… 👀':'No wishes yet. Be the first! 🌠';return li})()]))}
-async function wput(w){if(WS.db)await WS.db.doc('wishes/'+w.id).set({t:w.t,n:w.n,k:w.k,v:w.v,d:w.d,c:w.c});else wsaveL()}
-$('#wf').onsubmit=async e=>{e.preventDefault();const t=$('#wt').value.trim();if(!t)return;const w={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,n:$('#wn').value.trim().slice(0,20),k:$('#wk').value,v:1,d:false,c:Date.now()};
+const dn=document.createElement('button');dn.className='dn';if(WS.fb)dn.hidden=true;dn.title=w.d?'Mark not done':'Mark shipped';dn.setAttribute('aria-label',dn.title);dn.textContent=w.d?'✅':'☑️';li.append(vb,wx,dn);return li}):[(()=>{const li=document.createElement('li');li.className='empty';li.textContent=WS.sort=='done'?'Nothing shipped yet… 👀':'No wishes yet. Be the first! 🌠';return li})()]))}
+async function wput(w){if(WS.fb)return fb.add(w);if(WS.db)await WS.db.doc('wishes/'+w.id).set({t:w.t,n:w.n,k:w.k,v:w.v,d:w.d,c:w.c});else wsaveL()}
+$('#wf').onsubmit=async e=>{e.preventDefault();const t=$('#wt').value.trim();if(!t)return;if(BAD.test(t)||BAD.test($('#wn').value))return toast('🧼 Keep it school-friendly!');if(WS.fb&&Date.now()-WS.last<30000)return toast('⏳ Slow down! One wish every 30 seconds.');WS.last=Date.now();const w={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,n:$('#wn').value.trim().slice(0,20),k:$('#wk').value,v:1,d:false,c:Date.now()};
 WS.voted.add(w.id);try{localStorage.setItem('ra_wvoted',JSON.stringify([...WS.voted]));localStorage.setItem('ra_wname',w.n)}catch(_){}
 if(/unicorn/i.test(t))toast('🦄 WISH GRANTED! (well... wished.)');
-if(!WS.db){WS.list.push(w);wdraw()}$('#wt').value='';try{await wput(w)}catch(err){toast('😵 Couldn\'t save that wish. Try again!')}};
+if(!WS.db){WS.list.push(w);wdraw()}if(WS.fb)toast('🌠 Wish sent!');$('#wt').value='';try{await wput(w)}catch(err){toast('😵 Couldn\'t save that wish. Try again!')}};
 $('#wl').onclick=async e=>{const li=e.target.closest('li[data-id]');if(!li)return;const w=WS.list.find(q=>q.id==li.dataset.id);if(!w)return;
 if(e.target.closest('.vb')){const on=WS.voted.has(w.id);w.v=Math.max(0,(w.v||0)+(on?-1:1));on?WS.voted.delete(w.id):WS.voted.add(w.id);try{localStorage.setItem('ra_wvoted',JSON.stringify([...WS.voted]))}catch(_){}
-if(WS.db)WS.db.doc('wishes/'+w.id).update({v:w.v}).catch(()=>toast('😵 Vote didn\'t save'));else{wsaveL();wdraw()}const b=e.target.closest('.vb');b.classList.add('bump')}
-if(e.target.closest('.dn')){w.d=!w.d;if(w.d)toast('✅ Shipped! Nice.');if(WS.db)WS.db.doc('wishes/'+w.id).update({d:w.d}).catch(()=>toast('😵 Didn\'t save'));else{wsaveL();wdraw()}}};
+if(WS.fb){fb.vote(w.id,on?-1:1).catch(()=>toast('😵 Vote didn\'t save'));wdraw()}else if(WS.db)WS.db.doc('wishes/'+w.id).update({v:w.v}).catch(()=>toast('😵 Vote didn\'t save'));else{wsaveL();wdraw()}const b=e.target.closest('.vb');b.classList.add('bump')}
+if(e.target.closest('.dn')&&!WS.fb){w.d=!w.d;if(w.d)toast('✅ Shipped! Nice.');if(WS.db)WS.db.doc('wishes/'+w.id).update({d:w.d}).catch(()=>toast('😵 Didn\'t save'));else{wsaveL();wdraw()}}};
 $('#wsort').onclick=e=>{const b=e.target.closest('button');if(!b)return;WS.sort=b.dataset.s;document.querySelectorAll('#wsort button').forEach(x=>x.setAttribute('aria-pressed',x==b));wdraw()};
-function winit(){if(WS.ready)return;WS.ready=1;const local=()=>{WS.list=wlocal();$('#wmode').textContent='Saved in this browser only';wdraw()};
+function winit(){if(WS.ready)return;WS.ready=1;
+if(WS.fb){$('#wmode').textContent='Connecting…';const pull=()=>fb.list().then(l=>{WS.list=l;$('#wmode').textContent='🌐 Shared with everyone';wdraw()}).catch(()=>{$('#wmode').textContent='😵 Can\'t reach the wish server';if(!WS.list.length)wdraw()});pull();setInterval(()=>{if($('#wish').style.display=='block'&&!document.hidden)pull()},12000);return}const local=()=>{WS.list=wlocal();$('#wmode').textContent='Saved in this browser only';wdraw()};
 if(!window.claude||!claude.use)return local();$('#wmode').textContent='Connecting…';let done=0;const tm=setTimeout(()=>{if(!done){done=1;local()}},10000);
 claude.use('db').then(db=>{if(!db){clearTimeout(tm);done=1;return local()}WS.db=db;db.collection('wishes').onSnapshot(sn=>{clearTimeout(tm);done=1;WS.list=sn.docs.map(d=>({id:d.id,...d.data()}));$('#wmode').textContent='🌐 Shared with everyone who opens this page';wdraw()},()=>{clearTimeout(tm);if(!done){done=1;WS.db=null;local()}})}).catch(()=>{clearTimeout(tm);if(!done){done=1;local()}})}
 function wish(){try{$('#wn').value=localStorage.getItem('ra_wname')||''}catch(e){}winit();setTimeout(()=>$('#wt').focus(),500)}
