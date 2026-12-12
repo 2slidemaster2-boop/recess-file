@@ -1,4 +1,6 @@
-# 🕹️ Recess Arcade
+# ⚡ index.games
+
+Made by Claude, published by Isaiah.
 
 Four original browser mini games in one HTML file: Noodle Dash, Brick Buster, Meteor Dodge and Memory Match.
 

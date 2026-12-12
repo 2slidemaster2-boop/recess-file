@@ -1,19 +1,38 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Recess Arcade</title>
-<meta name="claude:search" content="A browser arcade of four original mini games: a snake-style noodle game, a brick breaker, a meteor dodger and a card memory match. Pick a game from the neon cabinet menu and play with keyboard, mouse or touch. High scores are saved in the browser. Retro arcade, games hub, unblocked-style game site.">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@500;800&display=swap" rel="stylesheet">
+<title>index.games</title>
+<meta name="claude:search" content="index.games, a browser arcade of four original mini games: a snake-style noodle game, a brick breaker, a meteor dodger and a card memory match. Pick a game from the neon cabinet menu and play with keyboard, mouse or touch. High scores are saved in the browser. Retro arcade, games hub, unblocked-style game site.">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@900&family=Rubik:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#14062b;--ink:#fff;--pink:#ff3d9a;--cy:#22e4ff;--yl:#ffe14d}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(circle at 50% 0,#3a0f6b,var(--bg) 70%);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
-header{text-align:center;padding:28px 16px 8px}
-h1{font:clamp(22px,5vw,40px)/1.2 "Press Start 2P",monospace;margin:0;color:var(--yl);text-shadow:4px 4px 0 var(--pink),8px 8px 0 #000}
+body{margin:0;background:radial-gradient(ellipse at 20% 20%,#5b1a8a88,transparent 50%),radial-gradient(ellipse at 85% 60%,#0e4d8a88,transparent 50%),radial-gradient(ellipse at 50% 100%,#8a1a5b66,transparent 55%),#07021a;background-attachment:fixed;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+header{text-align:center;padding:40px 16px 8px;position:relative}
+#sky{position:fixed;inset:0;z-index:-1;width:100%;height:100%;background:none;border:0;border-radius:0;box-shadow:none;max-width:none}
+.logo{position:relative;display:inline-block;padding:10px 30px}
+.bolt{position:absolute;width:34px;fill:#fff36b;filter:drop-shadow(0 0 6px #fff36b) drop-shadow(0 0 14px #22e4ff);opacity:0;animation:zap 2.6s infinite}
+.bolt:nth-of-type(1){left:-8px;top:-14px;transform:rotate(-20deg)}.bolt:nth-of-type(2){right:-6px;top:-18px;animation-delay:.9s;transform:rotate(25deg)}.bolt:nth-of-type(3){left:42%;bottom:-26px;animation-delay:1.7s;transform:rotate(190deg)}.bolt:nth-of-type(4){right:18%;top:-30px;animation-delay:2.2s;width:22px}
+@keyframes zap{0%,8%,100%{opacity:0}2%,6%{opacity:1}4%{opacity:.2}}
+@keyframes glow{0%,100%{text-shadow:0 0 8px #22e4ff,0 0 24px #ff3d9a,3px 3px 0 #ff3d9a}50%{text-shadow:0 0 14px #fff,0 0 40px #22e4ff,3px 3px 0 #ff3d9a}}
+.storm .bolt{animation-duration:.4s}
+.cap{margin:6px 0 0;font:500 14px Rubik;letter-spacing:.02em;opacity:.85}
+.cap b{color:var(--yl)}
+h1{font:900 clamp(34px,8vw,68px)/1.05 Orbitron,sans-serif;margin:0;color:#fff;animation:glow 3s infinite;cursor:pointer;user-select:none}h1 span{color:var(--cy)}
 header p{margin:12px 0 0;opacity:.85}
 main{max-width:1000px;margin:auto;padding:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
-.card{background:#260b4d;border:3px solid var(--cy);border-radius:16px;padding:16px;cursor:pointer;color:inherit;font:inherit;text-align:left;transition:transform .15s}
-.card:hover,.card:focus-visible{transform:translateY(-4px) rotate(-1deg);outline:3px solid var(--yl)}
+.card{background:#1a0838cc;backdrop-filter:blur(4px);box-shadow:0 0 24px #22e4ff33;border:3px solid var(--cy);border-radius:16px;padding:16px;cursor:pointer;color:inherit;font:inherit;text-align:left;transition:transform .15s}
+.card:hover,.card:focus-visible{transform:translateY(-6px) scale(1.03);outline:3px solid var(--yl);box-shadow:0 0 40px #ff3d9a66}
+.card svg *{transform-box:fill-box;transform-origin:center}
+.wig{animation:wig 1.2s ease-in-out infinite}.pop{animation:pop 1s ease-in-out infinite}
+.ball{animation:ball 1.4s ease-in-out infinite}.pad{animation:pad 1.4s ease-in-out infinite}.brk{animation:brk 2.8s infinite}
+.rock{animation:fall 2.2s linear infinite}.rock2{animation:fall 3s linear infinite .8s}.ship{animation:sway 2s ease-in-out infinite}.fire{animation:pop .2s infinite}
+.flip{animation:flip 2.4s ease-in-out infinite}.flip2{animation:flip 2.4s ease-in-out infinite 1.2s}.emo{animation:pop 1.2s infinite}
+@keyframes wig{50%{transform:translateY(-6px) skewX(-8deg)}}@keyframes pop{50%{transform:scale(1.3)}}
+@keyframes ball{0%,100%{transform:translate(-40px,18px)}50%{transform:translate(40px,-40px)}}@keyframes pad{0%,100%{transform:translateX(-40px)}50%{transform:translateX(40px)}}
+@keyframes brk{0%,40%{opacity:1}50%,90%{opacity:0;transform:scale(1.4) rotate(20deg)}}
+@keyframes fall{0%{transform:translateY(-60px) rotate(0)}100%{transform:translateY(130px) rotate(360deg)}}@keyframes sway{50%{transform:translateX(30px) rotate(10deg)}}
+@keyframes flip{0%,40%,100%{transform:scaleX(1)}50%,90%{transform:scaleX(-1)}}
 .card svg{width:100%;height:110px;display:block;border-radius:10px;background:#0b0220}
 .card b{display:block;font:800 20px Rubik;margin-top:10px}
 .card small{opacity:.8}
@@ -27,18 +46,19 @@ canvas{background:#0b0220;border:4px solid var(--cy);border-radius:12px;max-widt
 #mem button{aspect-ratio:1;font-size:34px;border-radius:12px;border:3px solid var(--cy);background:#260b4d;color:#fff;cursor:pointer}
 #mem button.up{background:var(--yl)}
 footer{text-align:center;padding:24px;opacity:.6;font-size:13px}
-@media(prefers-reduced-motion:reduce){.card{transition:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><h1>RECESS ARCADE</h1><p>Four original games. Zero homework. Pick one 👇</p></header>
+<canvas id="sky" aria-hidden="true"></canvas>
+<header><div class="logo" id="logo"><svg class="bolt" viewBox="0 0 24 40"><path d="M14 0L2 22h9l-3 18 14-24h-9z"/></svg><svg class="bolt" viewBox="0 0 24 40"><path d="M14 0L2 22h9l-3 18 14-24h-9z"/></svg><svg class="bolt" viewBox="0 0 24 40"><path d="M14 0L2 22h9l-3 18 14-24h-9z"/></svg><svg class="bolt" viewBox="0 0 24 40"><path d="M14 0L2 22h9l-3 18 14-24h-9z"/></svg><h1 id="ttl">index<span>.</span>games</h1></div><p class="cap">made by <b>Claude</b>, published by <b>Isaiah</b></p><p>Four original games. Zero homework. Pick one 👇</p></header>
 <main>
 <section id="menu" class="grid"></section>
 <section id="stage">
 <div id="bar"><button class="b" id="back">← Menu</button><span id="score">0</span><button class="b" id="again">Restart</button></div>
-<canvas id="c" width="480" height="480"></canvas><div id="mem"></div>
+<canvas id="c" style="background:#0b0220" width="480" height="480"></canvas><div id="mem"></div>
 <p id="help"></p>
 </section>
 </main>
-<footer>Best scores save in this browser only.</footer>
+<footer>index.games · made by Claude, published by Isaiah · best scores save in this browser only</footer>
 <script>
 {
 const $=s=>document.querySelector(s),cv=$('#c'),x=cv.getContext('2d'),menu=$('#menu'),stage=$('#stage'),sc=$('#score'),help=$('#help'),mem=$('#mem');
@@ -46,10 +66,10 @@ const best=k=>{try{return +localStorage.getItem('ra_'+k)||0}catch(e){return 0}};
 const save=(k,v)=>{try{if(v>best(k))localStorage.setItem('ra_'+k,v)}catch(e){}};
 let loop=0,cur=null,keys={},rainbow=false;
 const G={
-noodle:{n:'Noodle Dash',d:'Slurp dots, grow long, don\'t bite yourself.',h:'Arrows / WASD or swipe.',art:'<rect x="40" y="50" width="90" height="14" fill="#ffe14d"/><rect x="116" y="30" width="14" height="34" fill="#ffe14d"/><circle cx="170" cy="57" r="7" fill="#ff3d9a"/>'},
-bricks:{n:'Brick Buster',d:'Bounce the ball, smash every brick.',h:'Move mouse or finger, or ← →.',art:'<g fill="#ff3d9a"><rect x="20" y="15" width="40" height="12"/><rect x="70" y="15" width="40" height="12"/><rect x="120" y="15" width="40" height="12"/><rect x="170" y="15" width="40" height="12"/></g><circle cx="110" cy="70" r="6" fill="#fff"/><rect x="85" y="92" width="60" height="8" fill="#22e4ff"/>'},
-meteor:{n:'Meteor Dodge',d:'Steer your tiny rocket through space rocks.',h:'Move mouse or finger, or ← →.',art:'<circle cx="50" cy="30" r="14" fill="#a77"/><circle cx="160" cy="45" r="18" fill="#a77"/><path d="M110 95l-10 -24h20z" fill="#22e4ff"/><circle cx="110" cy="100" r="4" fill="#ffe14d"/>'},
-match:{n:'Memory Match',d:'Flip cards, find pairs, fewest moves wins.',h:'Click two cards. Match them all.',art:'<g fill="#260b4d" stroke="#22e4ff" stroke-width="3"><rect x="30" y="20" width="40" height="70" rx="6"/><rect x="90" y="20" width="40" height="70" rx="6" fill="#ffe14d"/><rect x="150" y="20" width="40" height="70" rx="6"/></g><text x="110" y="64" font-size="26" text-anchor="middle">🍕</text>'}
+noodle:{n:'Noodle Dash',d:'Slurp dots, grow long, don\'t bite yourself.',h:'Arrows / WASD or swipe.',art:'<g class="wig"><rect x="40" y="50" width="90" height="14" fill="#ffe14d"/><rect x="116" y="30" width="14" height="34" fill="#ffe14d"/><rect x="120" y="34" width="3" height="3"/></g><circle class="pop" cx="170" cy="57" r="7" fill="#ff3d9a"/>'},
+bricks:{n:'Brick Buster',d:'Bounce the ball, smash every brick.',h:'Move mouse or finger, or ← →.',art:'<g fill="#ff3d9a"><rect x="20" y="15" width="40" height="12"/><rect class="brk" x="70" y="15" width="40" height="12"/><rect x="120" y="15" width="40" height="12" fill="#ffe14d"/><rect x="170" y="15" width="40" height="12"/></g><circle class="ball" cx="110" cy="70" r="6" fill="#fff"/><rect class="pad" x="85" y="92" width="60" height="8" fill="#22e4ff"/>'},
+meteor:{n:'Meteor Dodge',d:'Steer your tiny rocket through space rocks.',h:'Move mouse or finger, or ← →.',art:'<rect class="rock" x="38" y="18" width="24" height="24" rx="5" fill="#a77"/><rect class="rock2" x="145" y="28" width="32" height="32" rx="7" fill="#a77"/><g class="ship"><path d="M110 70l-10 24h20z" fill="#22e4ff"/><circle class="fire" cx="110" cy="99" r="4" fill="#ffe14d"/></g>'},
+match:{n:'Memory Match',d:'Flip cards, find pairs, fewest moves wins.',h:'Click two cards. Match them all.',art:'<g fill="#260b4d" stroke="#22e4ff" stroke-width="3"><rect class="flip" x="30" y="20" width="40" height="70" rx="6"/><rect x="90" y="20" width="40" height="70" rx="6" fill="#ffe14d"/><rect class="flip2" x="150" y="20" width="40" height="70" rx="6"/></g><text class="emo" x="110" y="64" font-size="26" text-anchor="middle">🍕</text>'}
 };
 menu.innerHTML=Object.entries(G).map(([k,g])=>`<button class="card" data-g="${k}"><svg viewBox="0 0 220 110">${g.art}</svg><b>${g.n}</b><small>${g.d}</small><br><small>Best: ${best(k)}</small></button>`).join('');
 menu.onclick=e=>{const b=e.target.closest('.card');if(b)start(b.dataset.g)};
@@ -106,6 +126,14 @@ mem.onclick=ev=>{const b=ev.target.closest('button');if(!b||b.classList.contains
 if(open.length==2){moves++;show(moves+' moves');const[a,z]=open;if(a.textContent==z.textContent){open=[];if(++done==8){const s=Math.max(0,200-moves*5);save('match',s);show('Won in '+moves+'! Score '+s)}}
 else setTimeout(()=>{a.classList.remove('up');z.classList.remove('up');a.textContent=z.textContent='';open=[]},700)}}}
 
+const sky=document.getElementById('sky'),g=sky.getContext('2d');let st=[],shoot=null;
+const sz=()=>{sky.width=innerWidth;sky.height=innerHeight;st=[...Array(220)].map(()=>({x:Math.random()*sky.width,y:Math.random()*sky.height,r:Math.random()*1.6+.2,p:Math.random()*6,c:['#fff','#bfe9ff','#ffd6f0'][Math.random()*3|0]}))};sz();addEventListener('resize',sz);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sk=t=>{g.clearRect(0,0,sky.width,sky.height);for(const s of st){g.globalAlpha=.4+.6*Math.abs(Math.sin(t/900+s.p));g.fillStyle=s.c;g.beginPath();g.arc(s.x,s.y,s.r,0,7);g.fill()}
+if(!shoot&&Math.random()<.006)shoot={x:Math.random()*sky.width,y:Math.random()*sky.height/2,l:0};
+if(shoot){g.globalAlpha=1-shoot.l/60;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(shoot.x,shoot.y);g.lineTo(shoot.x-60,shoot.y-30);g.stroke();shoot.x+=9;shoot.y+=4.5;if(++shoot.l>60)shoot=null}
+g.globalAlpha=1;if(!still)requestAnimationFrame(sk)};requestAnimationFrame(sk);
+let taps=0;document.getElementById('ttl').onclick=()=>{if(++taps%5==0){const l=document.getElementById('logo');l.classList.add('storm');document.body.animate([{filter:'brightness(2.5)'},{filter:'none'}],{duration:300,iterations:6});setTimeout(()=>l.classList.remove('storm'),3000)}};
 let buf='';function secret(k){buf=(buf+k).slice(-20);if(buf.toLowerCase().endsWith('rainbow')){rainbow=!rainbow;document.body.style.filter=rainbow?'hue-rotate(90deg)':'';buf=''}}
 }
 </script></body></html>
