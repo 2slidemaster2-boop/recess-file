@@ -78,6 +78,9 @@ button.ghost{background:#ffffff18;border:2px solid #ffffff40}
 .bh{display:flex;gap:12px;align-items:center;margin-bottom:10px}.bh b{font:900 22px Orbitron;display:block}.bh small{opacity:.7}
 .bav{width:56px;flex:none;animation:bob 3s ease-in-out infinite}.bav *{transform-box:fill-box;transform-origin:center}.eye{animation:blinkE 4s infinite}.ant{animation:pop 1.2s infinite}
 @keyframes blinkE{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+#up{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;padding:10px;border-radius:14px;background:#ffffff0d}#msel{flex:1;font:600 15px Rubik;min-height:44px;border-radius:10px;background:#0b0220;color:#fff;border:2px solid var(--cy);padding:0 8px}
+#pbar{flex-basis:100%;height:26px;border-radius:999px;background:#0b0220;border:2px solid var(--cy);position:relative;overflow:hidden}#pbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--pink),var(--cy));transition:width .3s}#pbar span{position:relative;display:block;text-align:center;font:700 13px/22px Rubik}
+.real #bmode{color:#9dff7a}
 #log{height:min(52vh,440px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px}
 .m{max-width:82%;padding:10px 14px;border-radius:16px;animation:rise .3s;white-space:pre-wrap;overflow-wrap:anywhere}.m.u{align-self:flex-end;background:var(--pink);border-bottom-right-radius:4px}.m.a{align-self:flex-start;background:#2d1460;border:1px solid #ffffff22;border-bottom-left-radius:4px}
 .dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#fff;animation:pop .9s infinite}.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
@@ -103,7 +106,8 @@ footer{text-align:center;padding:24px;opacity:.6;font-size:13px}
 <canvas id="c" style="background:#0b0220" width="480" height="480"></canvas><div id="mem"></div>
 <div id="lab"><div class="lt"><select id="tpl" aria-label="Starter template"><option value="">Starter templates…</option><option>Hello world</option><option>Bouncing ball</option><option>Click counter</option></select><label class="ar"><input type="checkbox" id="auto"> Auto-run</label><button class="b" id="run">▶ Run</button><button class="b ghost" id="full">⛶ Full</button><button class="b ghost" id="clr">Clear</button></div>
 <div class="lp"><textarea id="code" spellcheck="false" aria-label="HTML code"></textarea><iframe id="out" title="Output" sandbox="allow-scripts allow-pointer-lock"></iframe></div></div>
-<div id="bot"><div class="bh"><svg viewBox="0 0 60 60" class="bav" aria-hidden="true"><line x1="30" y1="4" x2="30" y2="14" stroke="#22e4ff" stroke-width="3"/><circle class="ant" cx="30" cy="5" r="4" fill="#ff3d9a"/><rect x="8" y="14" width="44" height="36" rx="12" fill="#e6fbff"/><rect x="14" y="21" width="32" height="20" rx="8" fill="#14062b"/><g class="eye"><circle cx="23" cy="31" r="4" fill="#22e4ff"/><circle cx="37" cy="31" r="4" fill="#22e4ff"/></g><rect x="2" y="26" width="6" height="12" rx="3" fill="#ff3d9a"/><rect x="52" y="26" width="6" height="12" rx="3" fill="#ff3d9a"/></svg><div><b>Byte</b><small>offline mini AI · runs 100% in your browser</small></div></div>
+<div id="bot"><div class="bh"><svg viewBox="0 0 60 60" class="bav" aria-hidden="true"><line x1="30" y1="4" x2="30" y2="14" stroke="#22e4ff" stroke-width="3"/><circle class="ant" cx="30" cy="5" r="4" fill="#ff3d9a"/><rect x="8" y="14" width="44" height="36" rx="12" fill="#e6fbff"/><rect x="14" y="21" width="32" height="20" rx="8" fill="#14062b"/><g class="eye"><circle cx="23" cy="31" r="4" fill="#22e4ff"/><circle cx="37" cy="31" r="4" fill="#22e4ff"/></g><rect x="2" y="26" width="6" height="12" rx="3" fill="#ff3d9a"/><rect x="52" y="26" width="6" height="12" rx="3" fill="#ff3d9a"/></svg><div style="flex:1"><b>Byte</b><small id="bmode">Basic mode · rules only</small></div></div>
+<div id="up"><select id="msel" aria-label="AI model"><option value="HuggingFaceTB/SmolLM2-360M-Instruct">Fast brain · SmolLM2 360M (~300 MB)</option><option value="onnx-community/Qwen2.5-0.5B-Instruct">Smart brain · Qwen2.5 0.5B (~500 MB)</option></select><button class="b" id="load" type="button">🧠 Load real AI</button><div id="pbar" hidden><i></i><span>Starting…</span></div></div>
 <div id="log" aria-live="polite"></div><div class="chips" id="chips"></div>
 <form id="bf"><input id="bi" autocomplete="off" placeholder="Say something to Byte…" aria-label="Message"><button class="b">Send</button></form></div>
 <p id="help"></p>
@@ -223,7 +227,22 @@ const w=q.split(/\s+/);if(w.length>3&&Math.random()<.5)return'Why do you say "'+
 return pick(['Hmm, I\'m a tiny AI, I didn\'t get that. Try "help"! 🤖','Beep boop? 🤔 Try asking me for a joke.','Interesting... tell me more! 👀','My circuits are confused. Try "what can you do".'])}
 function say(t,who){const d=document.createElement('div');d.className='m '+who;d.textContent=t;log.append(d);log.scrollTop=log.scrollHeight;return d}
 function ask(t){if(!t.trim())return;say(t,'u');const d=document.createElement('div');d.className='m a dots';d.innerHTML='<span></span><span></span><span></span>';log.append(d);log.scrollTop=log.scrollHeight;
-setTimeout(()=>{d.remove();say(brain(t),'a')},450+Math.random()*500)}
+if(AI.gen&&!/^[\d\s+\-*/().%^]+$/.test(t.trim())){think(t,d);return}setTimeout(()=>{d.remove();say(brain(t),'a')},450+Math.random()*500)}
+const AI={gen:null,T:null,hist:[],busy:0};
+const SYS='You are Byte, a friendly and funny little robot AI living inside index.games, an arcade website made by Claude and published by Isaiah. Keep every answer short (1 to 3 sentences), kind, and school-appropriate. Use an emoji sometimes.';
+$('#load').onclick=async()=>{const btn=$('#load'),pb=$('#pbar'),bar=pb.querySelector('i'),lab=pb.querySelector('span'),model=$('#msel').value;btn.disabled=$('#msel').disabled=true;pb.hidden=false;
+const files={};const prog=x=>{if(x.status=='progress'&&x.total){files[x.file]=[x.loaded,x.total];let a=0,b=0;for(const[l,t]of Object.values(files)){a+=l;b+=t}bar.style.width=(a/b*100).toFixed(1)+'%';lab.textContent='Downloading brain… '+(a/1e6|0)+' / '+(b/1e6|0)+' MB'}};
+try{lab.textContent='Loading AI library…';AI.T=AI.T||await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2');
+const gpu=!!navigator.gpu&&await navigator.gpu.requestAdapter().then(a=>!!a).catch(()=>false);
+AI.gen=await AI.T.pipeline('text-generation',model,{dtype:gpu?'q4f16':'q4',device:gpu?'webgpu':'wasm',progress_callback:prog});
+bar.style.width='100%';lab.textContent='Brain loaded! ✅';$('#bot').classList.add('real');$('#bmode').textContent='Real AI · '+model.split('/')[1]+' · running on your '+(gpu?'GPU':'CPU');
+setTimeout(()=>$('#up').hidden=true,1500);say('🧠 Real brain installed! I\'m an actual neural network now, running on your own device. Ask me anything!','a')}
+catch(e){btn.disabled=$('#msel').disabled=false;pb.hidden=true;say('😵 Couldn\'t load the real AI here. Some pages (like the Claude preview) block downloads. Try the GitHub version of index.games! (Basic mode still works.)','a');console.error(e)}};
+async function think(t,dots){if(AI.busy){dots.remove();return say('One sec, still thinking! ⏳','a')}AI.busy=1;AI.hist.push({role:'user',content:t});
+const msgs=[{role:'system',content:SYS+(mem2.name?' The user\'s name is '+mem2.name+'.':'')},...AI.hist.slice(-8)];let el=null;
+const streamer=new AI.T.TextStreamer(AI.gen.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:x=>{if(!el){dots.remove();el=say('','a')}el.textContent+=x;log.scrollTop=log.scrollHeight}});
+try{const o=await AI.gen(msgs,{max_new_tokens:180,do_sample:true,temperature:.7,top_p:.9,repetition_penalty:1.1,streamer});const a=o[0].generated_text.at(-1).content.trim();if(!el){dots.remove();el=say('','a')}el.textContent=a;AI.hist.push({role:'assistant',content:a})}
+catch(e){dots.remove();say('⚠️ My brain glitched. Try again!','a');console.error(e)}AI.busy=0}
 $('#bf').onsubmit=e=>{e.preventDefault();ask(bi.value);bi.value=''};
 $('#chips').innerHTML=['Tell a joke','12*7+3','What can you do?','Recommend a game','Rock'].map(c=>`<button type="button">${c}</button>`).join('');
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(b)ask(b.textContent)};
