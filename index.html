@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recess Arcade</title>
+<meta name="claude:search" content="A browser arcade of four original mini games: a snake-style noodle game, a brick breaker, a meteor dodger and a card memory match. Pick a game from the neon cabinet menu and play with keyboard, mouse or touch. High scores are saved in the browser. Retro arcade, games hub, unblocked-style game site.">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14062b;--ink:#fff;--pink:#ff3d9a;--cy:#22e4ff;--yl:#ffe14d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(circle at 50% 0,#3a0f6b,var(--bg) 70%);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+header{text-align:center;padding:28px 16px 8px}
+h1{font:clamp(22px,5vw,40px)/1.2 "Press Start 2P",monospace;margin:0;color:var(--yl);text-shadow:4px 4px 0 var(--pink),8px 8px 0 #000}
+header p{margin:12px 0 0;opacity:.85}
+main{max-width:1000px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
+.card{background:#260b4d;border:3px solid var(--cy);border-radius:16px;padding:16px;cursor:pointer;color:inherit;font:inherit;text-align:left;transition:transform .15s}
+.card:hover,.card:focus-visible{transform:translateY(-4px) rotate(-1deg);outline:3px solid var(--yl)}
+.card svg{width:100%;height:110px;display:block;border-radius:10px;background:#0b0220}
+.card b{display:block;font:800 20px Rubik;margin-top:10px}
+.card small{opacity:.8}
+#stage{display:none;text-align:center}
+#bar{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+button.b{background:var(--pink);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:800 16px Rubik;min-height:44px;cursor:pointer}
+#score{font:14px "Press Start 2P",monospace;color:var(--yl)}
+canvas{background:#0b0220;border:4px solid var(--cy);border-radius:12px;max-width:100%;touch-action:none;box-shadow:0 0 40px #22e4ff55}
+#help{opacity:.8;font-size:14px}
+#mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:420px;margin:auto}
+#mem button{aspect-ratio:1;font-size:34px;border-radius:12px;border:3px solid var(--cy);background:#260b4d;color:#fff;cursor:pointer}
+#mem button.up{background:var(--yl)}
+footer{text-align:center;padding:24px;opacity:.6;font-size:13px}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style></head><body>
+<header><h1>RECESS ARCADE</h1><p>Four original games. Zero homework. Pick one 👇</p></header>
+<main>
+<section id="menu" class="grid"></section>
+<section id="stage">
+<div id="bar"><button class="b" id="back">← Menu</button><span id="score">0</span><button class="b" id="again">Restart</button></div>
+<canvas id="c" width="480" height="480"></canvas><div id="mem"></div>
+<p id="help"></p>
+</section>
+</main>
+<footer>Best scores save in this browser only.</footer>
+<script>
+{
+const $=s=>document.querySelector(s),cv=$('#c'),x=cv.getContext('2d'),menu=$('#menu'),stage=$('#stage'),sc=$('#score'),help=$('#help'),mem=$('#mem');
+const best=k=>{try{return +localStorage.getItem('ra_'+k)||0}catch(e){return 0}};
+const save=(k,v)=>{try{if(v>best(k))localStorage.setItem('ra_'+k,v)}catch(e){}};
+let loop=0,cur=null,keys={},rainbow=false;
+const G={
+noodle:{n:'Noodle Dash',d:'Slurp dots, grow long, don\'t bite yourself.',h:'Arrows / WASD or swipe.',art:'<rect x="40" y="50" width="90" height="14" fill="#ffe14d"/><rect x="116" y="30" width="14" height="34" fill="#ffe14d"/><circle cx="170" cy="57" r="7" fill="#ff3d9a"/>'},
+bricks:{n:'Brick Buster',d:'Bounce the ball, smash every brick.',h:'Move mouse or finger, or ← →.',art:'<g fill="#ff3d9a"><rect x="20" y="15" width="40" height="12"/><rect x="70" y="15" width="40" height="12"/><rect x="120" y="15" width="40" height="12"/><rect x="170" y="15" width="40" height="12"/></g><circle cx="110" cy="70" r="6" fill="#fff"/><rect x="85" y="92" width="60" height="8" fill="#22e4ff"/>'},
+meteor:{n:'Meteor Dodge',d:'Steer your tiny rocket through space rocks.',h:'Move mouse or finger, or ← →.',art:'<circle cx="50" cy="30" r="14" fill="#a77"/><circle cx="160" cy="45" r="18" fill="#a77"/><path d="M110 95l-10 -24h20z" fill="#22e4ff"/><circle cx="110" cy="100" r="4" fill="#ffe14d"/>'},
+match:{n:'Memory Match',d:'Flip cards, find pairs, fewest moves wins.',h:'Click two cards. Match them all.',art:'<g fill="#260b4d" stroke="#22e4ff" stroke-width="3"><rect x="30" y="20" width="40" height="70" rx="6"/><rect x="90" y="20" width="40" height="70" rx="6" fill="#ffe14d"/><rect x="150" y="20" width="40" height="70" rx="6"/></g><text x="110" y="64" font-size="26" text-anchor="middle">🍕</text>'}
+};
+menu.innerHTML=Object.entries(G).map(([k,g])=>`<button class="card" data-g="${k}"><svg viewBox="0 0 220 110">${g.art}</svg><b>${g.n}</b><small>${g.d}</small><br><small>Best: ${best(k)}</small></button>`).join('');
+menu.onclick=e=>{const b=e.target.closest('.card');if(b)start(b.dataset.g)};
+$('#back').onclick=()=>{stop();stage.style.display='none';menu.style.display='';location.reload()};
+$('#again').onclick=()=>start(cur);
+addEventListener('keydown',e=>{keys[e.key]=1;if(cur&&e.key.startsWith('Arrow'))e.preventDefault();secret(e.key)});
+addEventListener('keyup',e=>keys[e.key]=0);
+let px=null;const pt=e=>{const r=cv.getBoundingClientRect();px=(e.clientX-r.left)*cv.width/r.width};
+cv.addEventListener('pointermove',pt);cv.addEventListener('pointerdown',pt);
+let sx,sy;cv.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+cv.addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>25)keys.swipe=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u')});
+function stop(){cancelAnimationFrame(loop);clearInterval(loop)}
+function show(s){sc.textContent=s}
+function over(k,s,msg){stop();save(k,s);x.fillStyle='#000a';x.fillRect(0,0,480,480);x.fillStyle='#ffe14d';x.font='22px "Press Start 2P"';x.textAlign='center';x.fillText(msg||'GAME OVER',240,220);x.font='14px "Press Start 2P"';x.fillStyle='#fff';x.fillText('Score '+s+'  Best '+best(k),240,260);if(s>=best(k)&&s>0)confetti()}
+function confetti(){const p=[...Array(80)].map(()=>({x:240,y:200,vx:(Math.random()-.5)*10,vy:-Math.random()*9,c:['#ff3d9a','#22e4ff','#ffe14d'][Math.random()*3|0]}));let t=0;const f=()=>{p.forEach(q=>{q.vy+=.3;q.x+=q.vx;q.y+=q.vy;x.fillStyle=q.c;x.fillRect(q.x,q.y,5,5)});if(++t<70)requestAnimationFrame(f)};f()}
+function start(k){stop();cur=k;keys={};px=null;menu.style.display='none';stage.style.display='block';help.textContent=G[k].h;cv.style.display=k=='match'?'none':'';mem.style.display=k=='match'?'grid':'none';show(0);({noodle,bricks,meteor,match})[k]()}
+
+function noodle(){let s=[{x:10,y:10}],d={x:1,y:0},f=food(),pts=0,gold=0;
+function food(){return{x:Math.random()*24|0,y:Math.random()*24|0,g:Math.random()<.1}}
+loop=setInterval(()=>{const k=keys,sw=k.swipe;k.swipe=0;
+if((k.ArrowUp||k.w||sw=='u')&&!d.y)d={x:0,y:-1};if((k.ArrowDown||k.s||sw=='d')&&!d.y)d={x:0,y:1};if((k.ArrowLeft||k.a||sw=='l')&&!d.x)d={x:-1,y:0};if((k.ArrowRight||k.d||sw=='r')&&!d.x)d={x:1,y:0};
+const h={x:(s[0].x+d.x+24)%24,y:(s[0].y+d.y+24)%24};
+if(s.some(p=>p.x==h.x&&p.y==h.y))return over('noodle',pts);
+s.unshift(h);if(h.x==f.x&&h.y==f.y){pts+=f.g?5:1;if(f.g)gold=20;f=food()}else s.pop();show(pts);
+x.fillStyle='#0b0220';x.fillRect(0,0,480,480);x.fillStyle=f.g?'#ffd700':'#ff3d9a';x.beginPath();x.arc(f.x*20+10,f.y*20+10,8,0,7);x.fill();
+s.forEach((p,i)=>{x.fillStyle=rainbow||gold?`hsl(${(i*25+Date.now()/5)%360} 90% 60%)`:i?'#ffe14d':'#fff';x.fillRect(p.x*20+1,p.y*20+1,18,18)});if(gold)gold--;
+x.fillStyle='#000';x.fillRect(s[0].x*20+5+d.x*3,s[0].y*20+6+d.y*3,3,3);x.fillRect(s[0].x*20+12+d.x*3,s[0].y*20+6+d.y*3,3,3)},110)}
+
+function bricks(){let p=200,b={x:240,y:380,vx:3,vy:-4},br=[],pts=0,lives=3;
+for(let r=0;r<5;r++)for(let c=0;c<8;c++)br.push({x:c*58+12,y:r*24+40,c:`hsl(${r*55+300} 90% 60%)`});
+const f=()=>{if(px!=null)p=px-40;if(keys.ArrowLeft)p-=7;if(keys.ArrowRight)p+=7;p=Math.max(0,Math.min(400,p));
+b.x+=b.vx;b.y+=b.vy;if(b.x<6||b.x>474)b.vx*=-1;if(b.y<6)b.vy*=-1;
+if(b.y>446&&b.y<458&&b.x>p&&b.x<p+80){b.vy=-Math.abs(b.vy);b.vx=(b.x-p-40)/7}
+if(b.y>490){if(--lives<1)return over('bricks',pts);b={x:240,y:380,vx:3,vy:-4}}
+br=br.filter(q=>{if(b.x>q.x&&b.x<q.x+52&&b.y>q.y&&b.y<q.y+18){b.vy*=-1;pts+=10;return 0}return 1});
+if(!br.length)return over('bricks',pts+lives*50,'YOU WIN!');show(pts+'  ♥'+lives);
+x.fillStyle='#0b0220';x.fillRect(0,0,480,480);br.forEach(q=>{x.fillStyle=q.c;x.fillRect(q.x,q.y,52,18)});
+x.fillStyle='#22e4ff';x.fillRect(p,450,80,10);x.fillStyle='#fff';x.beginPath();x.arc(b.x,b.y,6,0,7);x.fill();loop=requestAnimationFrame(f)};f()}
+
+function meteor(){let r=240,m=[],t=0,stars=[...Array(50)].map(()=>({x:Math.random()*480,y:Math.random()*480}));
+const f=()=>{t++;if(px!=null)r+=(px-r)*.2;if(keys.ArrowLeft)r-=6;if(keys.ArrowRight)r+=6;r=Math.max(15,Math.min(465,r));
+if(t%Math.max(10,40-t/100|0)==0)m.push({x:Math.random()*480,y:-30,s:12+Math.random()*20,v:2+Math.random()*2+t/600,a:0});
+x.fillStyle='#0b0220';x.fillRect(0,0,480,480);x.fillStyle='#fff8';stars.forEach(s=>{s.y=(s.y+1)%480;x.fillRect(s.x,s.y,2,2)});
+for(const q of m){q.y+=q.v;q.a+=.03;x.save();x.translate(q.x,q.y);x.rotate(q.a);x.fillStyle='#a77';x.fillRect(-q.s/2,-q.s/2,q.s,q.s);x.fillStyle='#755';x.fillRect(-q.s/4,-q.s/4,q.s/3,q.s/3);x.restore();
+if(Math.hypot(q.x-r,q.y-440)<q.s/2+10)return over('meteor',t/10|0)}
+m=m.filter(q=>q.y<520);
+x.fillStyle='#22e4ff';x.beginPath();x.moveTo(r,420);x.lineTo(r-12,452);x.lineTo(r+12,452);x.fill();
+x.fillStyle=t%6<3?'#ffe14d':'#ff3d9a';x.beginPath();x.moveTo(r-6,452);x.lineTo(r,466+Math.random()*6);x.lineTo(r+6,452);x.fill();
+show(t/10|0);loop=requestAnimationFrame(f)};f()}
+
+function match(){const e=['🍕','🐸','🚀','🎸','🌮','👾','🦖','🍩'];let c=[...e,...e].sort(()=>Math.random()-.5),open=[],moves=0,done=0;
+mem.innerHTML=c.map((v,i)=>`<button data-i="${i}" aria-label="card"></button>`).join('');
+mem.onclick=ev=>{const b=ev.target.closest('button');if(!b||b.classList.contains('up')||open.length>1)return;b.classList.add('up');b.textContent=c[b.dataset.i];open.push(b);
+if(open.length==2){moves++;show(moves+' moves');const[a,z]=open;if(a.textContent==z.textContent){open=[];if(++done==8){const s=Math.max(0,200-moves*5);save('match',s);show('Won in '+moves+'! Score '+s)}}
+else setTimeout(()=>{a.classList.remove('up');z.classList.remove('up');a.textContent=z.textContent='';open=[]},700)}}}
+
+let buf='';function secret(k){buf=(buf+k).slice(-20);if(buf.toLowerCase().endsWith('rainbow')){rainbow=!rainbow;document.body.style.filter=rainbow?'hue-rotate(90deg)':'';buf=''}}
+}
+</script></body></html>
