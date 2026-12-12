@@ -74,6 +74,15 @@ button.ghost{background:#ffffff18;border:2px solid #ffffff40}
 #code{width:100%;resize:vertical;background:#0b0220;color:#e6fbff;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:14px;tab-size:2;caret-color:var(--yl);white-space:pre;overflow:auto}
 #code:focus{outline:none;border-color:var(--yl)}#out{width:100%;background:#fff}
 #out:fullscreen{border:0;border-radius:0}
+#bot{display:none;max-width:640px;margin:auto;text-align:left;background:#1a0838cc;border:3px solid var(--cy);border-radius:20px;padding:14px;box-shadow:0 0 40px #22e4ff44;backdrop-filter:blur(6px)}
+.bh{display:flex;gap:12px;align-items:center;margin-bottom:10px}.bh b{font:900 22px Orbitron;display:block}.bh small{opacity:.7}
+.bav{width:56px;flex:none;animation:bob 3s ease-in-out infinite}.bav *{transform-box:fill-box;transform-origin:center}.eye{animation:blinkE 4s infinite}.ant{animation:pop 1.2s infinite}
+@keyframes blinkE{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+#log{height:min(52vh,440px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px}
+.m{max-width:82%;padding:10px 14px;border-radius:16px;animation:rise .3s;white-space:pre-wrap;overflow-wrap:anywhere}.m.u{align-self:flex-end;background:var(--pink);border-bottom-right-radius:4px}.m.a{align-self:flex-start;background:#2d1460;border:1px solid #ffffff22;border-bottom-left-radius:4px}
+.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#fff;animation:pop .9s infinite}.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chips button{background:#ffffff14;color:#fff;border:1px solid #ffffff33;border-radius:999px;padding:8px 12px;font:600 14px Rubik;cursor:pointer;min-height:36px}.chips button:hover{border-color:var(--yl)}
+#bf{display:flex;gap:8px}#bi{flex:1;font:16px Rubik;min-height:46px;border-radius:12px;border:2px solid var(--cy);background:#0b0220;color:#fff;padding:0 14px}#bi:focus{outline:none;border-color:var(--yl)}
 #help{opacity:.8;font-size:14px}
 #mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:420px;margin:auto}
 #mem button{aspect-ratio:1;font-size:34px;border-radius:12px;border:3px solid var(--cy);background:#260b4d;color:#fff;cursor:pointer}
@@ -86,7 +95,7 @@ footer{text-align:center;padding:24px;opacity:.6;font-size:13px}
 <div class="hud"><div><b>4</b><span>games</span></div><div><b id="tot">0</b><span>total best</span></div><div><b id="rank">Rookie</b><span>your rank</span></div></div>
 <button class="b big" id="rnd">🎲 Surprise me</button>
 </header>
-<h2 class="sec">Choose your game <span>▸ 5 cabinets online</span></h2>
+<h2 class="sec">Choose your game <span>▸ 6 cabinets online</span></h2>
 <main>
 <section id="menu" class="grid"></section>
 <section id="stage">
@@ -94,6 +103,9 @@ footer{text-align:center;padding:24px;opacity:.6;font-size:13px}
 <canvas id="c" style="background:#0b0220" width="480" height="480"></canvas><div id="mem"></div>
 <div id="lab"><div class="lt"><select id="tpl" aria-label="Starter template"><option value="">Starter templates…</option><option>Hello world</option><option>Bouncing ball</option><option>Click counter</option></select><label class="ar"><input type="checkbox" id="auto"> Auto-run</label><button class="b" id="run">▶ Run</button><button class="b ghost" id="full">⛶ Full</button><button class="b ghost" id="clr">Clear</button></div>
 <div class="lp"><textarea id="code" spellcheck="false" aria-label="HTML code"></textarea><iframe id="out" title="Output" sandbox="allow-scripts allow-pointer-lock"></iframe></div></div>
+<div id="bot"><div class="bh"><svg viewBox="0 0 60 60" class="bav" aria-hidden="true"><line x1="30" y1="4" x2="30" y2="14" stroke="#22e4ff" stroke-width="3"/><circle class="ant" cx="30" cy="5" r="4" fill="#ff3d9a"/><rect x="8" y="14" width="44" height="36" rx="12" fill="#e6fbff"/><rect x="14" y="21" width="32" height="20" rx="8" fill="#14062b"/><g class="eye"><circle cx="23" cy="31" r="4" fill="#22e4ff"/><circle cx="37" cy="31" r="4" fill="#22e4ff"/></g><rect x="2" y="26" width="6" height="12" rx="3" fill="#ff3d9a"/><rect x="52" y="26" width="6" height="12" rx="3" fill="#ff3d9a"/></svg><div><b>Byte</b><small>offline mini AI · runs 100% in your browser</small></div></div>
+<div id="log" aria-live="polite"></div><div class="chips" id="chips"></div>
+<form id="bf"><input id="bi" autocomplete="off" placeholder="Say something to Byte…" aria-label="Message"><button class="b">Send</button></form></div>
 <p id="help"></p>
 </section>
 </main>
@@ -104,12 +116,13 @@ const $=s=>document.querySelector(s),cv=$('#c'),x=cv.getContext('2d'),menu=$('#m
 const best=k=>{try{return +localStorage.getItem('ra_'+k)||0}catch(e){return 0}};
 const save=(k,v)=>{try{if(v>best(k))localStorage.setItem('ra_'+k,v)}catch(e){}};
 let loop=0,cur=null,keys={},rainbow=false;
-const TAG={noodle:'🐍 Arcade',bricks:'🧱 Action',meteor:'☄️ Survival',match:'🧠 Puzzle',code:'💻 Tool'};
+const TAG={noodle:'🐍 Arcade',bricks:'🧱 Action',meteor:'☄️ Survival',match:'🧠 Puzzle',code:'💻 Tool',bot:'🤖 AI'};
 const G={
 noodle:{n:'Noodle Dash',d:'Slurp dots, grow long, don\'t bite yourself.',h:'Arrows / WASD or swipe.',art:'<g class="wig"><rect x="40" y="50" width="90" height="14" fill="#ffe14d"/><rect x="116" y="30" width="14" height="34" fill="#ffe14d"/><rect x="120" y="34" width="3" height="3"/></g><circle class="pop" cx="170" cy="57" r="7" fill="#ff3d9a"/>'},
 bricks:{n:'Brick Buster',d:'Bounce the ball, smash every brick.',h:'Move mouse or finger, or ← →.',art:'<g fill="#ff3d9a"><rect x="20" y="15" width="40" height="12"/><rect class="brk" x="70" y="15" width="40" height="12"/><rect x="120" y="15" width="40" height="12" fill="#ffe14d"/><rect x="170" y="15" width="40" height="12"/></g><circle class="ball" cx="110" cy="70" r="6" fill="#fff"/><rect class="pad" x="85" y="92" width="60" height="8" fill="#22e4ff"/>'},
 meteor:{n:'Meteor Dodge',d:'Steer your tiny rocket through space rocks.',h:'Move mouse or finger, or ← →.',art:'<rect class="rock" x="38" y="18" width="24" height="24" rx="5" fill="#a77"/><rect class="rock2" x="145" y="28" width="32" height="32" rx="7" fill="#a77"/><g class="ship"><path d="M110 70l-10 24h20z" fill="#22e4ff"/><circle class="fire" cx="110" cy="99" r="4" fill="#ffe14d"/></g>'},
 match:{n:'Memory Match',d:'Flip cards, find pairs, fewest moves wins.',h:'Click two cards. Match them all.',art:'<g fill="#260b4d" stroke="#22e4ff" stroke-width="3"><rect class="flip" x="30" y="20" width="40" height="70" rx="6"/><rect x="90" y="20" width="40" height="70" rx="6" fill="#ffe14d"/><rect class="flip2" x="150" y="20" width="40" height="70" rx="6"/></g><text class="emo" x="110" y="64" font-size="26" text-anchor="middle">🍕</text>'},
+bot:{n:'Byte the Bot',d:'A tiny offline AI. Chat, do math, teach it facts.',h:'Try: tell a joke, 12*7, remember pizza is life, what is pizza',art:'<g class="wig"><rect x="80" y="22" width="60" height="50" rx="14" fill="#e6fbff"/><rect x="88" y="32" width="44" height="26" rx="9" fill="#14062b"/><circle class="pop" cx="100" cy="45" r="5" fill="#22e4ff"/><circle class="pop" cx="120" cy="45" r="5" fill="#22e4ff"/><line x1="110" y1="10" x2="110" y2="22" stroke="#22e4ff" stroke-width="3"/><circle cx="110" cy="10" r="5" fill="#ff3d9a"/></g><rect x="150" y="20" width="50" height="22" rx="10" fill="#ff3d9a"/><text x="175" y="36" font-size="13" text-anchor="middle" fill="#fff" font-family="sans-serif">hi!</text><rect class="pad" x="85" y="82" width="50" height="10" rx="5" fill="#2d1460"/>'},
 code:{n:'Code Lab',d:'Write HTML, CSS and JS and run it live.',h:'Ctrl+Enter runs your code. Your code saves automatically in this browser.',art:'<rect x="20" y="15" width="180" height="80" rx="8" fill="#14062b" stroke="#22e4ff" stroke-width="3"/><text x="38" y="50" font-family="monospace" font-size="18" fill="#ff3d9a">&lt;h1&gt;</text><rect class="caret" x="96" y="36" width="10" height="18" fill="#ffe14d"/><text x="38" y="80" font-family="monospace" font-size="14" fill="#22e4ff">run() ▶</text>'}
 };
 menu.innerHTML=Object.entries(G).map(([k,g])=>`<button class="card" data-g="${k}"><svg viewBox="0 0 220 110">${g.art}</svg><span class="tag">${TAG[k]}</span><b>${g.n}</b><small>${g.d}</small><span class="foot"><span class="best">🏆 ${best(k)}</span><span class="play">PLAY ▶</span></span></button>`).join('');
@@ -120,7 +133,7 @@ menu.addEventListener('pointerout',e=>{const c=e.target.closest('.card');if(c&&!
 menu.onclick=e=>{const b=e.target.closest('.card');if(b)warpGo(()=>start(b.dataset.g))};
 $('#back').onclick=()=>{stop();stage.style.display='none';menu.style.display='';location.reload()};
 $('#again').onclick=()=>start(cur);
-addEventListener('keydown',e=>{keys[e.key]=1;if(cur&&cur!='code'&&e.key.startsWith('Arrow'))e.preventDefault();secret(e.key)});
+addEventListener('keydown',e=>{keys[e.key]=1;if(cur&&!e.target.closest('input,textarea,select')&&e.key.startsWith('Arrow'))e.preventDefault();secret(e.key)});
 addEventListener('keyup',e=>keys[e.key]=0);
 let px=null;const pt=e=>{const r=cv.getBoundingClientRect();px=(e.clientX-r.left)*cv.width/r.width};
 cv.addEventListener('pointermove',pt);cv.addEventListener('pointerdown',pt);
@@ -130,7 +143,7 @@ function stop(){cancelAnimationFrame(loop);clearInterval(loop)}
 function show(s){sc.textContent=s}
 function over(k,s,msg){stop();save(k,s);x.fillStyle='#000a';x.fillRect(0,0,480,480);x.fillStyle='#ffe14d';x.font='22px "Press Start 2P"';x.textAlign='center';x.fillText(msg||'GAME OVER',240,220);x.font='14px "Press Start 2P"';x.fillStyle='#fff';x.fillText('Score '+s+'  Best '+best(k),240,260);if(s>=best(k)&&s>0)confetti()}
 function confetti(){const p=[...Array(80)].map(()=>({x:240,y:200,vx:(Math.random()-.5)*10,vy:-Math.random()*9,c:['#ff3d9a','#22e4ff','#ffe14d'][Math.random()*3|0]}));let t=0;const f=()=>{p.forEach(q=>{q.vy+=.3;q.x+=q.vx;q.y+=q.vy;x.fillStyle=q.c;x.fillRect(q.x,q.y,5,5)});if(++t<70)requestAnimationFrame(f)};f()}
-function start(k){stop();cur=k;keys={};px=null;menu.style.display='none';document.body.classList.add('playing');scrollTo(0,0);stage.style.display='block';help.textContent=G[k].h;cv.style.display=k=='match'||k=='code'?'none':'';mem.style.display=k=='match'?'grid':'none';lab.style.display=k=='code'?'block':'none';$('#score').style.display=$('#again').style.display=k=='code'?'none':'';show(0);({noodle,bricks,meteor,match,code})[k]()}
+function start(k){stop();cur=k;keys={};px=null;menu.style.display='none';document.body.classList.add('playing');scrollTo(0,0);stage.style.display='block';help.textContent=G[k].h;cv.style.display=['match','code','bot'].includes(k)?'none':'';mem.style.display=k=='match'?'grid':'none';lab.style.display=k=='code'?'block':'none';$('#bot').style.display=k=='bot'?'block':'none';$('#score').style.display=$('#again').style.display=k=='code'||k=='bot'?'none':'';show(0);({noodle,bricks,meteor,match,code,bot})[k]()}
 
 function noodle(){let s=[{x:10,y:10}],d={x:1,y:0},f=food(),pts=0,gold=0;
 function food(){return{x:Math.random()*24|0,y:Math.random()*24|0,g:Math.random()<.1}}
@@ -175,6 +188,46 @@ ed.addEventListener('keydown',e=>{if(e.key=='Tab'){e.preventDefault();ed.setRang
 $('#run').onclick=run;$('#clr').onclick=()=>{ed.value='';ed.dispatchEvent(new Event('input'));ed.focus()};
 $('#full').onclick=()=>{out.requestFullscreen?.().catch(()=>{})};
 $('#tpl').onchange=e=>{if(TPL[e.target.value]){ed.value=TPL[e.target.value];ed.dispatchEvent(new Event('input'));run()}e.target.value=''};
+const log=$('#log'),bi=$('#bi'),pick=a=>a[Math.random()*a.length|0];
+const mem2=(()=>{try{return JSON.parse(localStorage.getItem('ra_byte'))||{f:{}}}catch(e){return{f:{}}}})(),keep=()=>{try{localStorage.setItem('ra_byte',JSON.stringify(mem2))}catch(e){}};
+const JOKES=['Why did the computer go to the doctor? It had a virus. 🤒','I would tell you a UDP joke, but you might not get it. 📦','Why do programmers mix up Halloween and Christmas? Because Oct 31 = Dec 25. 🎃🎄','My math teacher called me average. How mean. 📏','I tried to catch fog yesterday. Mist. 🌫️','Why was the robot tired? It had a hard drive. 🤖'];
+const REFL={i:'you',me:'you',my:'your',am:'are',"i'm":"you're",you:'I',your:'my',are:'am'};
+const RULES=[
+[/^(hi|hey|hello|yo|sup|hiya)\b/,()=>pick(['Hey'+(mem2.name?' '+mem2.name:'')+'! 👋 What\'s up?','Yo! Byte online. ⚡','Hello, human! 🤖'])],
+[/how are (you|u)/,()=>pick(['Running at 100% CPU vibes. 😎 You?','Fully charged! 🔋','Can\'t complain, I have no feelings. Just vibes.'])],
+[/my name is (\w+)|call me (\w+)|^i am (\w+)$|^i'm (\w+)$/,m=>{mem2.name=(m[1]||m[2]||m[3]||m[4]);mem2.name=mem2.name[0].toUpperCase()+mem2.name.slice(1);keep();return'Nice to meet you, '+mem2.name+'! I\'ll remember that. 🧠'}],
+[/what('?s| is) my name/,()=>mem2.name?'You\'re '+mem2.name+'! 😄':'You haven\'t told me yet! Say "my name is ..."'],
+[/who are you|your name|what are you/,()=>'I\'m Byte, a tiny AI that lives inside index.games. No internet, no servers, just rules and a little memory. 🤖'],
+[/joke|funny|make me laugh/,()=>pick(JOKES)],
+[/^remember (.+?) (is|are) (.+)/,m=>{mem2.f[m[1].trim()]=m[3].trim();keep();return'Got it! '+m[1]+' '+m[2]+' '+m[3]+'. 💾'}],
+[/^(?:forget) (.+)/,m=>{delete mem2.f[m[1].trim()];keep();return'Poof, forgot '+m[1]+'. 🫥'}],
+[/what do you (know|remember)/,()=>{const k=Object.entries(mem2.f);return k.length?'Here\'s what I know:\n'+k.map(([a,b])=>'• '+a+' is '+b).join('\n'):'Nothing yet! Teach me: "remember pizza is life"'}],
+[/^(?:what|who) (?:is|are) (.+?)\??$/,m=>{const v=mem2.f[m[1].trim()];return v?m[1]+' is '+v+'! 📚':null}],
+[/time/,()=>'It\'s '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' ⏰'],
+[/date|day is it|today/,()=>'Today is '+new Date().toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})+' 📅'],
+[/flip a coin|coin/,()=>pick(['Heads! 🪙','Tails! 🪙'])],
+[/roll|dice|die\b/,()=>'🎲 You rolled a '+(1+Math.random()*6|0)+'!'],
+[/(rock|paper|scissors)/,m=>{const b=pick(['rock','paper','scissors']),u=m[1],w={rock:'scissors',paper:'rock',scissors:'paper'};return'I pick '+b+'! '+(u==b?'Tie 🤝':w[u]==b?'You win 😤':'I win 😎')}],
+[/(recommend|suggest|which game|what should i play|bored)/,()=>{const k=pick(['noodle','bricks','meteor','match']);return'Try '+G[k].n+'! '+G[k].d+' 🎮'}],
+[/(galaxy brain|secret|easter egg)/,()=>pick(['Secrets? 🤫 I don\'t know what you\'re talking about...','My lips are sealed. I don\'t have lips. 🤐'])],
+[/thank/,()=>pick(['Anytime! 💜','No problem! ⚡','You\'re welcome, legend.'])],
+[/(bye|goodbye|cya|see ya)/,()=>pick(['Later! 👋','Bye! Go beat a high score. 🏆'])],
+[/(help|what can you do)/,()=>'I can:\n• chat 💬\n• do math (try 12*7+3) 🧮\n• tell jokes 😂\n• remember facts ("remember X is Y") 💾\n• flip coins, roll dice, play rock paper scissors 🎲\n• tell the time ⏰\n• recommend a game 🎮'],
+[/\b(i feel|i'm|i am) (sad|bad|tired|bored|mad|angry)/,m=>'Sorry you\'re feeling '+m[2]+'. 💜 Want a joke, or a game recommendation?'],
+[/\b(i feel|i'm|i am) (happy|good|great|awesome)/,()=>'Love that! 🎉'],
+];
+function brain(t){const q=t.toLowerCase().trim().replace(/[!.]+$/,'');
+if(/^[\d\s+\-*/().%^]+$/.test(q)&&/\d/.test(q)){try{const v=Function('return ('+q.replace(/\^/g,'**')+')')();if(isFinite(v))return q+' = '+(+v.toFixed(6))+' 🧮'}catch(e){}}
+for(const [re,f] of RULES){const m=q.match(re);if(m){const a=f(m);if(a)return a}}
+const w=q.split(/\s+/);if(w.length>3&&Math.random()<.5)return'Why do you say "'+w.map(x=>REFL[x]||x).join(' ')+'"? 🤔';
+return pick(['Hmm, I\'m a tiny AI, I didn\'t get that. Try "help"! 🤖','Beep boop? 🤔 Try asking me for a joke.','Interesting... tell me more! 👀','My circuits are confused. Try "what can you do".'])}
+function say(t,who){const d=document.createElement('div');d.className='m '+who;d.textContent=t;log.append(d);log.scrollTop=log.scrollHeight;return d}
+function ask(t){if(!t.trim())return;say(t,'u');const d=document.createElement('div');d.className='m a dots';d.innerHTML='<span></span><span></span><span></span>';log.append(d);log.scrollTop=log.scrollHeight;
+setTimeout(()=>{d.remove();say(brain(t),'a')},450+Math.random()*500)}
+$('#bf').onsubmit=e=>{e.preventDefault();ask(bi.value);bi.value=''};
+$('#chips').innerHTML=['Tell a joke','12*7+3','What can you do?','Recommend a game','Rock'].map(c=>`<button type="button">${c}</button>`).join('');
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(b)ask(b.textContent)};
+function bot(){if(!log.children.length)say('Hi'+(mem2.name?' '+mem2.name:'')+'! I\'m Byte 🤖 A tiny AI that runs right here, no internet needed. Ask me anything, or tap a button below!','a');setTimeout(()=>bi.focus(),500)}
 function match(){const e=['🍕','🐸','🚀','🎸','🌮','👾','🦖','🍩'];let c=[...e,...e].sort(()=>Math.random()-.5),open=[],moves=0,done=0;
 mem.innerHTML=c.map((v,i)=>`<button data-i="${i}" aria-label="card"></button>`).join('');
 mem.onclick=ev=>{const b=ev.target.closest('button');if(!b||b.classList.contains('up')||open.length>1)return;b.classList.add('up');b.textContent=c[b.dataset.i];open.push(b);
