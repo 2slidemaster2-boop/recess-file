@@ -9,7 +9,9 @@ service cloud.firestore {
       allow read: if true;
 
       // Anyone can add a wish, but only with these fields and sizes
-      allow create: if request.resource.data.keys().hasOnly(['t', 'n', 'k', 'v', 'd', 'c'])
+      // 🚀 b = "skip the line": only allowed when a boost ticket is spent in the same batch
+      allow create: if request.resource.data.keys().hasOnly(['t', 'n', 'k', 'v', 'd', 'c', 'b'])
+        && (!('b' in request.resource.data) || (request.resource.data.b == true && existsAfter(/databases/$(database)/documents/boosts/$(id))))
         && request.resource.data.t is string
         && request.resource.data.t.size() > 0
         && request.resource.data.t.size() <= 120
@@ -34,9 +36,11 @@ service cloud.firestore {
       allow read: if true;
 
       // Anyone can send a message: short text, short nickname, real timestamp
-      allow create: if request.resource.data.keys().hasOnly(['m', 'n', 'c', 'k'])
+      // p = photo id (photo itself waits in /photos for admin approval)
+      allow create: if request.resource.data.keys().hasOnly(['m', 'n', 'c', 'k', 'p'])
         && request.resource.data.m is string
-        && request.resource.data.m.size() > 0
+        && (request.resource.data.m.size() > 0
+            || (request.resource.data.get('p', '') == id && existsAfter(/databases/$(database)/documents/photos/$(id))))
         && request.resource.data.m.size() <= 200
         && request.resource.data.n is string
         && request.resource.data.n.size() > 0
@@ -50,6 +54,100 @@ service cloud.firestore {
       // Nobody can edit messages; only the admin can delete them
       allow update: if false;
       allow delete: if isAdmin();
+    }
+
+    // ⚡ index-points --------------------------------------------------
+    function now() { return request.time.toMillis(); }
+    function fresh(c) { return c is int && c > now() - 300000 && c < now() + 300000; }
+    function games() { return ['noodle', 'bricks', 'meteor', 'match', 'quiz', 'boom']; }
+    function lbDoc(g) { return /databases/$(database)/documents/lb/$(g); }
+    function playerDoc(u) { return /databases/$(database)/documents/players/$(u); }
+
+    // 👑 champion per game: only a higher score can take the crown
+    match /lb/{g} {
+      allow read: if true;
+      allow create, update: if g in games()
+        && request.resource.data.keys().hasOnly(['s', 'n', 'c'])
+        && request.resource.data.s is int
+        && request.resource.data.s > (resource == null ? 0 : resource.data.s)
+        && request.resource.data.n is string
+        && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 16
+        && fresh(request.resource.data.c);
+      allow delete: if isAdmin();
+    }
+
+    // 🎮 players: id is a secret random code kept in each browser
+    match /players/{u} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['n', 'p', 'ph', 'sk', 'lc', 'lg'])
+        && request.resource.data.n is string
+        && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 16
+        && request.resource.data.p == 0 && request.resource.data.ph == false
+        && request.resource.data.sk == 0 && request.resource.data.lc == 0 && request.resource.data.lg == '';
+      allow update: if isAdmin() || (request.resource.data.p >= 0 && request.resource.data.sk >= 0 && (
+        // rename
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n'])
+          && request.resource.data.n is string
+          && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 16)
+        // +1 point: must take a crown in the same batch
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p', 'lc', 'lg'])
+          && request.resource.data.p == resource.data.p + 1
+          && request.resource.data.lg in games()
+          && fresh(request.resource.data.lc)
+          && request.resource.data.lc > resource.data.lc
+          && getAfter(lbDoc(request.resource.data.lg)).data.c == request.resource.data.lc
+          && (!exists(lbDoc(request.resource.data.lg)) || get(lbDoc(request.resource.data.lg)).data.c != request.resource.data.lc))
+        // 📸 buy photo pass (1 point)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p', 'ph'])
+          && resource.data.ph == false && request.resource.data.ph == true
+          && request.resource.data.p == resource.data.p - 1)
+        // 🚀 buy skip ticket (2 points)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p', 'sk'])
+          && request.resource.data.sk == resource.data.sk + 1
+          && request.resource.data.p == resource.data.p - 2)
+        // 🚀 spend a skip ticket
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sk'])
+          && request.resource.data.sk == resource.data.sk - 1)
+      ));
+      allow delete: if isAdmin();
+    }
+
+    // 🚀 boost receipt: proves a ticket was spent on this wish
+    match /boosts/{id} {
+      allow read: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['u'])
+        && request.resource.data.u is string
+        && getAfter(playerDoc(request.resource.data.u)).data.sk == get(playerDoc(request.resource.data.u)).data.sk - 1
+        && getAfter(/databases/$(database)/documents/wishes/$(id)).data.b == true;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // 📸 photo receipt: proves the sender owns a photo pass
+    match /photoReq/{id} {
+      allow read: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['u'])
+        && request.resource.data.u is string
+        && get(playerDoc(request.resource.data.u)).data.ph == true
+        && existsAfter(/databases/$(database)/documents/photos/$(id));
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // 📸 photos: hidden until the admin approves (ok == true)
+    match /photos/{id} {
+      allow get: if resource == null || resource.data.ok == true || isAdmin();
+      allow list: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['img', 'ok', 'n', 'c'])
+        && request.resource.data.ok == false
+        && request.resource.data.img is string
+        && request.resource.data.img.size() < 350000
+        && request.resource.data.img.split(',')[0] == 'data:image/jpeg;base64'
+        && request.resource.data.n is string && request.resource.data.n.size() <= 16
+        && fresh(request.resource.data.c)
+        && existsAfter(/databases/$(database)/documents/photoReq/$(id));
+      allow update, delete: if isAdmin();
     }
   }
 }

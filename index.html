@@ -127,6 +127,18 @@ button.ghost{background:#ffffff18;border:2px solid #ffffff40}
 #cl .sys{align-self:center;background:none;border:0;opacity:.6;font-size:13px;animation:none}
 .emo{display:flex;gap:4px;margin:8px 0;overflow-x:auto}.emo button{flex:none;background:#ffffff10;border:1px solid #ffffff22;border-radius:10px;min-width:40px;min-height:40px;font-size:20px;cursor:pointer}.emo button:hover{background:#ffffff22}
 #cf{display:flex;gap:8px}#cf .b{min-width:52px;font-size:20px}.crule{font-size:12px;opacity:.6;margin:8px 2px 0}
+#ptsb{background:linear-gradient(135deg,#ffe14d33,#ff3d9a33);border:1px solid var(--yl);border-radius:14px;padding:10px 18px;min-width:110px;color:#fff;font:inherit;cursor:pointer;box-shadow:0 0 18px #ffe14d44;transition:transform .2s}#ptsb:hover{transform:translateY(-4px) scale(1.04)}#ptsb b{display:block;font:900 22px Orbitron;color:var(--yl)}#ptsb span{font-size:13px;opacity:.85}
+#ptsb.gain{animation:pop .5s 3}
+#pts{width:min(94vw,520px);max-height:90vh;background:#1a0838;color:#fff;border:3px solid var(--yl);border-radius:20px;padding:18px;text-align:left;box-shadow:0 0 50px #ffe14d44}#pts::backdrop{background:#07021acc;backdrop-filter:blur(4px)}
+#pts h3{font:900 22px Orbitron;margin:0 0 8px}#pts h4{margin:16px 0 6px}.pbal{text-align:center;margin:6px 0}.pbal b{display:block;font:900 54px Orbitron;color:var(--yl);text-shadow:0 0 24px #ffe14d}.phow{font-size:14px;opacity:.9}
+.shop{display:grid;gap:8px}.item{display:flex;gap:12px;align-items:center;background:#2d1460;border-radius:14px;padding:10px}.item i{font-size:30px;font-style:normal}.item div{flex:1}.item b{display:block}.item small{opacity:.75}.item .b:disabled{opacity:.45;cursor:not-allowed}
+#champs{list-style:none;padding:0;margin:0;display:grid;gap:4px}#champs li{display:flex;justify-content:space-between;background:#ffffff0d;border-radius:10px;padding:6px 12px;font-size:14px}#champs li.me{background:#ffe14d33}
+#pts .wr{margin-top:12px}#pts .wr input{font:16px Rubik;min-height:44px;border-radius:12px;border:2px solid var(--yl);background:#0b0220;color:#fff;padding:0 12px;flex:1}#pmsg{font-weight:800;color:var(--yl);min-height:1.2em}
+.champ{display:block;margin-top:6px;font-size:12px;color:var(--yl);opacity:.9}
+#wl li.boost{border-color:var(--yl);box-shadow:0 0 18px #ffe14d55;background:linear-gradient(90deg,#4a2a00aa,#2d1460)}#wl li.boost p::before{content:'🚀 '}
+.wboost{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--yl)}.wboost input{width:20px;height:20px;accent-color:var(--yl)}
+#cl li img{display:block;max-width:100%;max-height:260px;border-radius:10px;margin-top:4px}#cl li .pw{display:block;font-size:13px;opacity:.7;font-style:italic;margin-top:4px}
+#pq{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}#pq figure{margin:0;background:#2d1460;border-radius:12px;padding:6px;text-align:center}#pq img{width:100%;border-radius:8px;max-height:140px;object-fit:cover}#pq figcaption{font-size:12px;opacity:.7;margin:4px 0}#pq button{min-height:40px;min-width:44px;border-radius:10px;border:2px solid #ffffff30;background:#0b0220;color:#fff;cursor:pointer;margin:2px}
 #wleft{margin:10px 2px 0;font-weight:700;color:var(--yl);font-size:14px}
 #mail{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:#07021ab3;backdrop-filter:blur(3px)}#mail.on{display:grid}
 .mstage{position:relative;width:min(80vw,300px);aspect-ratio:3/2;perspective:800px}
@@ -163,7 +175,7 @@ footer{text-align:center;padding:24px;opacity:.6;font-size:13px}
 <canvas id="sky" aria-hidden="true"></canvas><div id="toast" role="status"></div>
 <div id="mail" aria-hidden="true"><div class="mstage"><div class="env"><div class="eback"></div><div class="mcard"><b>🌠 I wish…</b><p id="mtext"></p></div><div class="efront"></div><div class="flap"></div><button class="seal" id="seal" tabindex="-1">⭐</button></div><div class="ring"></div><div class="mlabel" id="mlabel"></div></div></div>
 <header><div class="logo" id="logo"><canvas id="zap" aria-hidden="true"></canvas><h1 id="ttl">index<span>.</span>games</h1></div><p class="cap">made by <b>Claude</b>, published by <b>Isaiah</b></p><p class="sub">Original games. Zero homework. Infinite vibes.</p>
-<div class="hud"><div><b id="ngm">6</b><span>games</span></div><div><b id="tot">0</b><span>total best</span></div><div><b id="rank">Rookie</b><span>your rank</span></div></div>
+<div class="hud"><button id="ptsb" type="button"><b id="ptsn">0</b><span>⚡ index-points</span></button><div><b id="ngm">6</b><span>games</span></div><div><b id="tot">0</b><span>total best</span></div><div><b id="rank">Rookie</b><span>your rank</span></div></div>
 <button class="b big" id="rnd">🎲 Surprise me</button> <button class="b ghost" id="svb" type="button">💾 Save code</button>
 <dialog id="sv" aria-labelledby="svh"><h3 id="svh">💾 Your save code</h3><p>Copy this and keep it somewhere safe. It holds your best scores, Byte's memory and your Code Lab work.</p><textarea id="svout" readonly aria-label="Your save code"></textarea><div class="svr"><button class="b" id="svcopy" type="button">📋 Copy</button></div><p>Got a code from before? Paste it here to load it.</p><textarea id="svin" placeholder="IDXG-…" aria-label="Paste a save code"></textarea><div class="svr"><span id="svmsg" role="status"></span><button class="b" id="svload" type="button">⬆️ Load</button><form method="dialog"><button class="b ghost">Close</button></form></div></dialog>
 </header>
@@ -177,10 +189,10 @@ footer{text-align:center;padding:24px;opacity:.6;font-size:13px}
 <div id="quiz"><div class="qh"><span id="qn">Q1</span><span id="qhp"></span></div><div id="qq"></div><div id="qa"></div><div id="qfb" role="status"></div></div>
 <div id="chat"><div class="wh"><b>💬 Chat</b><small id="cmode">Connecting…</small></div>
 <form id="cnick"><p>Pick a nickname to join the chat 👇</p><div class="wr"><input id="cnn" maxlength="16" autocomplete="off" placeholder="Nickname" aria-label="Nickname" required><button class="b">Join 🚀</button></div></form>
-<div id="croom" hidden><ul id="cl" aria-live="polite"></ul><div class="emo" id="cemo"></div><form id="cf"><input id="ci" maxlength="200" autocomplete="off" placeholder="Say something nice…" aria-label="Message"><button class="b" aria-label="Send">➤</button></form>
+<div id="croom" hidden><ul id="cl" aria-live="polite"></ul><div class="emo" id="cemo"></div><form id="cf"><input type="file" id="cfile" accept="image/*" hidden><button class="b ghost" type="button" id="cph" hidden aria-label="Send a photo">📷</button><input id="ci" maxlength="200" autocomplete="off" placeholder="Say something nice…" aria-label="Message"><button class="b" aria-label="Send">➤</button></form>
 <p class="crule">🛡️ Be kind. No personal info (links, emails and phone numbers get blocked). The admin can delete messages.</p></div></div>
 <div id="wish"><div class="wh"><b>🌠 Wishlist</b><small id="wmode">Loading…</small></div>
-<form id="wf"><input id="wt" maxlength="120" autocomplete="off" placeholder="I wish index.games had…" aria-label="Your wish" required><div class="wr"><select id="wk" aria-label="Type"><option value="game">🎮 Game</option><option value="feature">✨ Feature</option><option value="fix">🔧 Fix</option></select><input id="wn" maxlength="20" autocomplete="off" placeholder="Your name (optional)" aria-label="Your name"><button class="b">⭐ Wish it</button></div></form>
+<form id="wf"><input id="wt" maxlength="120" autocomplete="off" placeholder="I wish index.games had…" aria-label="Your wish" required><div class="wr"><select id="wk" aria-label="Type"><option value="game">🎮 Game</option><option value="feature">✨ Feature</option><option value="fix">🔧 Fix</option></select><input id="wn" maxlength="20" autocomplete="off" placeholder="Your name (optional)" aria-label="Your name"><button class="b">⭐ Wish it</button></div><label class="wboost" id="wbl" hidden><input type="checkbox" id="wbx"> 🚀 Skip the line (uses 1 of your <span id="wbn">0</span>)</label></form>
 <p id="wleft"></p><div class="wsort" id="wsort"><button data-s="top" aria-pressed="true">🔥 Top</button><button data-s="new" aria-pressed="false">🆕 New</button><button data-s="done" aria-pressed="false">✅ Shipped</button></div>
 <ul id="wl" aria-live="polite"></ul></div>
 <div id="lab"><div class="lt"><select id="tpl" aria-label="Starter template"><option value="">Starter templates…</option><option>Hello world</option><option>Bouncing ball</option><option>Click counter</option></select><label class="ar"><input type="checkbox" id="auto"> Auto-run</label><button class="b" id="run">▶ Run</button><button class="b ghost" id="full">⛶ Full</button><button class="b ghost" id="clr">Clear</button></div>
@@ -192,16 +204,23 @@ footer{text-align:center;padding:24px;opacity:.6;font-size:13px}
 <p id="help"></p>
 </section>
 </main>
+<dialog id="pts" aria-labelledby="ptsh"><h3 id="ptsh">⚡ index-points</h3><div class="pbal"><b id="pbal">0</b><span>points</span></div>
+<p class="phow">🏆 <b>How to earn:</b> beat the 👑 champion's score in any game. Take the #1 spot and you get <b>+1 point</b>!</p>
+<div class="shop"><div class="item"><i>📸</i><div><b>Photo pass</b><small>Send photos in chat, forever. Photos show after the admin approves them.</small></div><button class="b" id="buyph" type="button">1 ⚡</button></div>
+<div class="item"><i>🚀</i><div><b>Skip the line</b><small>Your next wish jumps to the top of the Wishlist. You have <span id="psk">0</span>.</small></div><button class="b" id="buysk" type="button">2 ⚡</button></div></div>
+<h4>👑 Champions</h4><ul id="champs"></ul>
+<div class="wr"><input id="pname" maxlength="16" autocomplete="off" placeholder="Your champion name" aria-label="Champion name"><button class="b ghost" id="pren" type="button">Save name</button></div>
+<p id="pmsg" role="status"></p><form method="dialog" class="svr"><button class="b ghost">Close</button></form></dialog>
 <dialog id="adm" aria-labelledby="admh"><h3 id="admh">🔐 Admin panel</h3>
 <form id="alog"><p>Log in with the admin account you made in Firebase.</p><input id="aem" type="email" autocomplete="username" placeholder="Email" required><input id="apw" type="password" autocomplete="current-password" placeholder="Password" required><div class="svr"><span id="amsg" role="status"></span><button class="b">Log in</button></div></form>
-<div id="apanel" hidden><div class="astats" id="astats"></div><div class="svr"><button class="b ghost" id="aclr" type="button">🧹 Clear chat</button><button class="b ghost" id="aref" type="button">🔄 Refresh</button><button class="b ghost" id="aout" type="button">Log out</button></div><ul id="alist"></ul></div>
+<div id="apanel" hidden><div class="astats" id="astats"></div><div class="svr"><button class="b ghost" id="aclr" type="button">🧹 Clear chat</button><button class="b ghost" id="aref" type="button">🔄 Refresh</button><button class="b ghost" id="aout" type="button">Log out</button></div><h4 id="pqh">📸 Photo queue</h4><div id="pq"></div><h4>🌠 Wishes</h4><ul id="alist"></ul></div>
 <form method="dialog" class="svr"><button class="b ghost">Close</button></form></dialog>
 <footer><button id="lock" aria-label="Admin panel" title="Admin">🔐</button> index.games · made by Claude, published by Isaiah · best scores save in this browser only</footer>
 <script>
 {
 const $=s=>document.querySelector(s),cv=$('#c'),x=cv.getContext('2d'),menu=$('#menu'),stage=$('#stage'),sc=$('#score'),help=$('#help'),mem=$('#mem');
 const best=k=>{try{return +localStorage.getItem('ra_'+k)||0}catch(e){return 0}};
-const save=(k,v)=>{try{if(v>best(k))localStorage.setItem('ra_'+k,v)}catch(e){}};
+const save=(k,v)=>{try{if(v>best(k))localStorage.setItem('ra_'+k,v)}catch(e){}if(window.idxScore)idxScore(k,v)};
 let loop=0,cur=null,keys={},rainbow=false;
 const TAG={noodle:'🐍 Arcade',boom:'🪃 Action',bricks:'🧱 Action',meteor:'☄️ Survival',match:'🧠 Puzzle',chat:'💬 Social',wish:'🌠 Tool',quiz:'🤪 Trick',code:'💻 Tool',bot:'🤖 AI'};
 const G={
@@ -216,7 +235,7 @@ quiz:{n:'No-Way Quiz',d:'Trick questions. Sneaky answers. 3 hearts. Good luck.',
 bot:{n:'Byte the Bot',d:'A tiny offline AI. Chat, do math, teach it facts.',h:'Try: tell a joke, 12*7, remember pizza is life, what is pizza',art:'<g class="wig"><rect x="80" y="22" width="60" height="50" rx="14" fill="#e6fbff"/><rect x="88" y="32" width="44" height="26" rx="9" fill="#14062b"/><circle class="pop" cx="100" cy="45" r="5" fill="#22e4ff"/><circle class="pop" cx="120" cy="45" r="5" fill="#22e4ff"/><line x1="110" y1="10" x2="110" y2="22" stroke="#22e4ff" stroke-width="3"/><circle cx="110" cy="10" r="5" fill="#ff3d9a"/></g><rect x="150" y="20" width="50" height="22" rx="10" fill="#ff3d9a"/><text x="175" y="36" font-size="13" text-anchor="middle" fill="#fff" font-family="sans-serif">hi!</text><rect class="pad" x="85" y="82" width="50" height="10" rx="5" fill="#2d1460"/>'},
 code:{n:'Code Lab',d:'Write HTML, CSS and JS and run it live.',h:'Ctrl+Enter runs your code. Your code saves automatically in this browser.',art:'<rect x="20" y="15" width="180" height="80" rx="8" fill="#14062b" stroke="#22e4ff" stroke-width="3"/><text x="38" y="50" font-family="monospace" font-size="18" fill="#ff3d9a">&lt;h1&gt;</text><rect class="caret" x="96" y="36" width="10" height="18" fill="#ffe14d"/><text x="38" y="80" font-family="monospace" font-size="14" fill="#22e4ff">run() ▶</text>'}
 };
-menu.innerHTML=Object.entries(G).map(([k,g])=>`<button class="card" data-g="${k}"><svg viewBox="0 0 220 110">${g.art}</svg><span class="tag">${TAG[k]}</span><b>${g.n}</b><small>${g.d}</small><span class="foot"><span class="best">🏆 ${best(k)}</span><span class="play">PLAY ▶</span></span></button>`).join('');
+menu.innerHTML=Object.entries(G).map(([k,g])=>`<button class="card" data-g="${k}"><svg viewBox="0 0 220 110">${g.art}</svg><span class="tag">${TAG[k]}</span><b>${g.n}</b><small>${g.d}</small><span class="foot"><span class="best">🏆 ${best(k)}<small class="champ" data-champ="${k}"></small></span><span class="play">PLAY ▶</span></span></button>`).join('');
 {const t=Object.keys(G).reduce((a,k)=>a+best(k),0);{const el=$('#tot'),t0=performance.now();const up=n=>{const k=Math.min(1,(n-t0)/1200);el.textContent=Math.round(t*(1-(1-k)**3));if(k<1)requestAnimationFrame(up)};setTimeout(()=>requestAnimationFrame(up),900)}$('#rank').textContent=t<50?'Rookie':t<200?'Pro':t<500?'Legend':'Galaxy Brain'}
 {const SV=$('#sv'),msg=t=>$('#svmsg').textContent=t;
 $('#svb').onclick=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('ra_'))o[k]=localStorage.getItem(k)}}catch(e){}$('#svout').value='IDXG-'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));$('#svin').value='';msg('');SV.showModal()};
@@ -490,13 +509,13 @@ for(const [dl,sz] of [[0,180],[120,280]]){const g=fxEl('bring',tx,ty);g.animate(
 const dg=fxEl('ding',Math.min(innerWidth-90,tx),ty+48,'DING! ✨');dg.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.25)',opacity:1,offset:.25},{transform:'scale(1)',opacity:1,offset:.7},{transform:'translateY(-14px)',opacity:0}],{duration:1500}).finished.then(()=>dg.remove());
 await sleep(1100);await M.animate([{opacity:1},{opacity:0}],{duration:350}).finished;M.classList.remove('on');env.style.opacity='';toast('🌠 Wish sent into the universe!')}
 const WK={game:'🎮 Game',feature:'✨ Feature',fix:'🔧 Fix'};
-function wdraw(){const L=$('#wl');let a=WS.list.filter(w=>WS.sort=='done'?w.d:!w.d);a.sort(WS.sort=='new'?(p,q)=>q.c-p.c:(p,q)=>q.v-p.v||q.c-p.c);
-L.replaceChildren(...(a.length?a.map(w=>{const li=document.createElement('li');li.className=w.d?'done':'';li.dataset.id=w.id;
+function wdraw(){const L=$('#wl');let a=WS.list.filter(w=>WS.sort=='done'?w.d:!w.d);a.sort(WS.sort=='new'?(p,q)=>(!!q.b-!!p.b)||q.c-p.c:(p,q)=>(!!q.b-!!p.b)||q.v-p.v||q.c-p.c);
+L.replaceChildren(...(a.length?a.map(w=>{const li=document.createElement('li');li.className=(w.d?'done':'')+(w.b?' boost':'');li.dataset.id=w.id;
 const vb=document.createElement('button');vb.className='vb'+(WS.voted.has(w.id)?' on':'');vb.setAttribute('aria-label','Upvote');vb.textContent='▲\n';vb.style.whiteSpace='pre';vb.append(String(w.v||0));
 const wx=document.createElement('div');wx.className='wx';const pp=document.createElement('p');pp.textContent=w.t;const sm=document.createElement('small');sm.textContent=(WK[w.k]||'✨')+' · '+(w.n?'by '+w.n+' · ':'')+ago(w.c);wx.append(pp,sm);
 const dn=document.createElement('button');dn.className='dn';if(WS.fb)dn.hidden=true;dn.title=w.d?'Mark not done':'Mark shipped';dn.setAttribute('aria-label',dn.title);dn.textContent=w.d?'✅':'☑️';li.append(vb,wx,dn);return li}):[(()=>{const li=document.createElement('li');li.className='empty';li.textContent=WS.sort=='done'?'Nothing shipped yet… 👀':'No wishes yet. Be the first! 🌠';return li})()]))}
-async function wput(w){if(WS.fb)return fb.add(w);if(WS.db)await WS.db.doc('wishes/'+w.id).set({t:w.t,n:w.n,k:w.k,v:w.v,d:w.d,c:w.c});else wsaveL()}
-$('#wf').onsubmit=async e=>{e.preventDefault();const t=$('#wt').value.trim();if(!t)return;if(BAD.test(t)||BAD.test($('#wn').value))return toast('🧼 Keep it school-friendly!');if(wleft()<1)return toast('🌙 You used all 3 wishes today! Come back tomorrow.');if(WS.fb&&Date.now()-WS.last<20000)return toast('⏳ Slow down a sec!');WS.last=Date.now();wuse();mailFx(t);const w={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,n:$('#wn').value.trim().slice(0,20),k:$('#wk').value,v:1,d:false,c:Date.now()};
+async function wput(w){if(WS.fb&&w.b)return PT.boostWish(w);if(WS.fb)return fb.add(w);if(WS.db)await WS.db.doc('wishes/'+w.id).set({t:w.t,n:w.n,k:w.k,v:w.v,d:w.d,c:w.c});else wsaveL()}
+$('#wf').onsubmit=async e=>{e.preventDefault();const t=$('#wt').value.trim();if(!t)return;if(BAD.test(t)||BAD.test($('#wn').value))return toast('🧼 Keep it school-friendly!');if(wleft()<1)return toast('🌙 You used all 3 wishes today! Come back tomorrow.');if(WS.fb&&Date.now()-WS.last<20000)return toast('⏳ Slow down a sec!');WS.last=Date.now();wuse();mailFx(t);const w={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,n:$('#wn').value.trim().slice(0,20),k:$('#wk').value,v:1,d:false,c:Date.now()};if(WS.fb&&$('#wbx').checked&&PT.me.sk>0)w.b=true;$('#wbx').checked=false;
 WS.voted.add(w.id);try{localStorage.setItem('ra_wvoted',JSON.stringify([...WS.voted]));localStorage.setItem('ra_wname',w.n)}catch(_){}
 if(/unicorn/i.test(t))toast('🦄 WISH GRANTED! (well... wished.)');
 if(!WS.db){WS.list.push(w);wdraw()}$('#wt').value='';try{await wput(w)}catch(err){toast('😵 Couldn\'t save that wish. Try again!')}};
@@ -510,11 +529,50 @@ if(WS.fb){$('#wmode').textContent='Connecting…';const pull=()=>fb.list().then(
 if(!window.claude||!claude.use)return local();$('#wmode').textContent='Connecting…';let done=0;const tm=setTimeout(()=>{if(!done){done=1;local()}},10000);
 claude.use('db').then(db=>{if(!db){clearTimeout(tm);done=1;return local()}WS.db=db;db.collection('wishes').onSnapshot(sn=>{clearTimeout(tm);done=1;WS.list=sn.docs.map(d=>({id:d.id,...d.data()}));$('#wmode').textContent='🌐 Shared with everyone who opens this page';wdraw()},()=>{clearTimeout(tm);if(!done){done=1;WS.db=null;local()}})}).catch(()=>{clearTimeout(tm);if(!done){done=1;local()}})}
 function wish(){wshow();try{$('#wn').value=localStorage.getItem('ra_wname')||''}catch(e){}winit();setTimeout(()=>$('#wt').focus(),500)}
+// ⚡ index-points: champions per game, points per browser, shop, photo queue (Firebase only)
+const PGAMES=['noodle','bricks','meteor','match','quiz','boom'];
+const PT={me:{p:0,ph:false,sk:0,n:''},pid:'',champs:{},ready:0,photo:{}};
+const DOC=path=>`projects/${FB.projectId}/databases/(default)/documents/${path}`;
+const enc=o=>{const f={};for(const[k,v]of Object.entries(o))f[k]=typeof v=='boolean'?{booleanValue:v}:typeof v=='number'?{integerValue:String(Math.round(v))}:{stringValue:String(v)};return f};
+const dec=d=>{const o={id:d.name.split('/').pop()};for(const k in d.fields||{})o[k]=fbv(d.fields[k]);return o};
+async function fcommit(writes){const r=await fetch(FBU.replace(/\/documents$/,'/documents:commit')+'?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes})});if(!r.ok)throw r.status;return r.json()}
+const fset=(path,o,ex)=>({update:{name:DOC(path),fields:enc(o)},...(ex!=null?{currentDocument:{exists:ex}}:{})});
+const fpatch=(path,o)=>({update:{name:DOC(path),fields:enc(o)},updateMask:{fieldPaths:Object.keys(o)},currentDocument:{exists:true}});
+async function fget(path,tok){const r=await fetch(FBU+'/'+path+'?key='+FB.apiKey,tok?{headers:{Authorization:'Bearer '+tok}}:{});if(r.status==404)return null;if(!r.ok)throw r.status;return r.json()}
+const nm=()=>PT.me.n||'Player';
+function pshow(){$('#ptsn').textContent=PT.me.p;$('#pbal').textContent=PT.me.p;$('#psk').textContent=PT.me.sk;$('#wbn').textContent=PT.me.sk;$('#wbl').hidden=!(PT.me.sk>0);
+const bp=$('#buyph');bp.disabled=PT.me.ph||PT.me.p<1;bp.textContent=PT.me.ph?'✅ Owned':'1 ⚡';$('#buysk').disabled=PT.me.p<2;$('#cph').hidden=!PT.me.ph;
+document.querySelectorAll('[data-champ]').forEach(el=>{const c=PT.champs[el.dataset.champ];el.textContent=c?'👑 '+c.n+' · '+c.s:''});
+$('#champs').replaceChildren(...PGAMES.map(g=>{const li=document.createElement('li'),c=PT.champs[g],a=document.createElement('span'),b=document.createElement('b');a.textContent=G[g].n;b.textContent=c?'👑 '+c.n+' · '+c.s:'— no champion yet —';li.append(a,b);return li}))}
+async function pload(){if(!WS.fb)return;try{PT.pid=localStorage.getItem('ra_pid')}catch(e){}
+if(!PT.pid){PT.pid=[...crypto.getRandomValues(new Uint8Array(15))].map(b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');try{localStorage.setItem('ra_pid',PT.pid)}catch(e){}}
+try{const[me,lb]=await Promise.all([fget('players/'+PT.pid),fetch(FBU+'/lb?key='+FB.apiKey).then(r=>r.ok?r.json():{})]);
+for(const d of lb.documents||[]){const c=dec(d);PT.champs[c.id]=c}
+if(me)PT.me=dec(me);else{let n='';try{n=localStorage.getItem('ra_cnick')||localStorage.getItem('ra_wname')||''}catch(e){}n=(n&&!BAD.test(n)?n:'Player'+(1000+Math.random()*9000|0)).slice(0,16);await fcommit([fset('players/'+PT.pid,{n,p:0,ph:false,sk:0,lc:0,lg:''},false)]);PT.me={n,p:0,ph:false,sk:0}}
+PT.ready=1;$('#pname').value=PT.me.n;pshow()}catch(e){console.error('points',e)}}
+window.idxScore=async(g,v)=>{if(!PT.ready||!PGAMES.includes(g)||!(v>0))return;const c=PT.champs[g];if(c&&v<=c.s)return;
+try{const me=await fget('players/'+PT.pid);if(me)PT.me=dec(me);const now=Date.now();
+await fcommit([fset('lb/'+g,{s:v,n:nm(),c:now}),fpatch('players/'+PT.pid,{p:PT.me.p+1,lc:now,lg:g})]);
+PT.me.p++;PT.champs[g]={id:g,s:v,n:nm(),c:now};pshow();const b=$('#ptsb');b.classList.remove('gain');void b.offsetWidth;b.classList.add('gain');toast('👑 NEW CHAMPION of '+G[g].n+'! +1 ⚡ index-point');try{confetti()}catch(e){}}
+catch(e){console.error('claim',e);fetch(FBU+'/lb/'+g+'?key='+FB.apiKey).then(r=>r.ok&&r.json()).then(d=>{if(d){PT.champs[g]=dec(d);pshow()}})}};
+const pmsg=t=>$('#pmsg').textContent=t;
+$('#ptsb').onclick=()=>{if(!WS.fb){toast('⚡ index-points live on the GitHub site!');return}pmsg('');pshow();$('#pts').showModal();PT.tap=(PT.tap||0)+1;clearTimeout(PT.tt);PT.tt=setTimeout(()=>PT.tap=0,2500);if(PT.tap>=7){PT.tap=0;storm=1;toast('⚡⚡ OVERCHARGED! ⚡⚡');setTimeout(()=>storm=0,3000)}};
+$('#buyph').onclick=async()=>{if(PT.me.ph||PT.me.p<1)return;pmsg('Buying…');try{await fcommit([fpatch('players/'+PT.pid,{p:PT.me.p-1,ph:true})]);PT.me.p--;PT.me.ph=true;pshow();pmsg('📸 Photo pass unlocked! Look for 📷 in chat.')}catch(e){pmsg('😵 Didn\'t work, try again')}};
+$('#buysk').onclick=async()=>{if(PT.me.p<2)return;pmsg('Buying…');try{await fcommit([fpatch('players/'+PT.pid,{p:PT.me.p-2,sk:PT.me.sk+1})]);PT.me.p-=2;PT.me.sk++;pshow();pmsg('🚀 Got it! Tick "Skip the line" on your next wish.')}catch(e){pmsg('😵 Didn\'t work, try again')}};
+$('#pren').onclick=async()=>{const n=$('#pname').value.trim().slice(0,16);if(!n||BAD.test(n))return pmsg('🧼 Pick a nicer name');try{await fcommit([fpatch('players/'+PT.pid,{n})]);PT.me.n=n;pmsg('✅ Saved! New titles use this name.')}catch(e){pmsg('😵 Didn\'t save')}};
+PT.boostWish=async w=>{await fcommit([fset('wishes/'+w.id,{t:w.t,n:w.n,k:w.k,v:1,d:false,c:w.c,b:true},false),fset('boosts/'+w.id,{u:PT.pid},false),fpatch('players/'+PT.pid,{sk:PT.me.sk-1})]);PT.me.sk--;pshow();if(WS.ready)fb.list().then(x=>{WS.list=x;wdraw()})};
+// photos: compress, queue for approval, show once approved
+const shrink=f=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{let q=.75,s=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas'),out;do{c.width=im.width*s|0;c.height=im.height*s|0;const x2=c.getContext('2d');x2.fillStyle='#fff';x2.fillRect(0,0,c.width,c.height);x2.drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);q-=.12;if(q<.35){s*=.75;q=.6}}while(out.length>300000&&s>.1);URL.revokeObjectURL(im.src);res(out)};im.onerror=rej;im.src=URL.createObjectURL(f)});
+$('#cph').onclick=()=>$('#cfile').click();
+$('#cfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!PT.me.ph)return;if(Date.now()-CH.last<3000)return toast('⏳ Slow mode: wait a sec!');CH.last=Date.now();toast('📸 Sending photo…');
+try{const img=await shrink(f),id=Date.now().toString(36)+Math.random().toString(36).slice(2,8),now=Date.now();await fcommit([fset('photos/'+id,{img,ok:false,n:CH.me,c:now},false),fset('photoReq/'+id,{u:PT.pid},false),fset('chat/'+id,{m:'',n:CH.me,c:now,k:CH.k,p:id},false)]);toast('📸 Sent! It shows after the admin approves it.')}catch(er){console.error(er);toast('😵 Photo didn\'t send')}};
+PT.photoInto=async(li,id)=>{const box=document.createElement('span');box.className='pw';li.append(box);const show=async()=>{let st=PT.photo[id];if(!st||st=='wait'){try{const d=await fget('photos/'+id);st=d?fbv(d.fields.img):'gone'}catch(e){st='wait'}PT.photo[id]=st}
+if(st=='gone')box.textContent='🚫 Photo removed';else if(st=='wait'){box.textContent='⏳ Photo waiting for admin approval';setTimeout(()=>{if(box.isConnected)show()},20000)}else if(typeof st=='string'&&st.startsWith('data:image/jpeg;base64,')){const im=document.createElement('img');im.alt='Photo from '+li.querySelector('b').firstChild.textContent;im.src=st;box.replaceWith(im)}};show()};
 // 💬 Chat: Firebase realtime on the GitHub site, the page's own db in the Claude preview
 const CH={on:0,send:null,last:0,me:'',k:0,ids:new Set()};const CC=['#22e4ff','#ff9ad5','#ffe14d','#9dff7a','#ffb84d','#c39bff','#7fe8ff','#ff7a8a'];
 const PII=/(https?:\/\/|www\.|\.(com|net|org|io|gg|co|me)\b|@\w+\.\w|\b\d{3}[\s.-]?\d{3}[\s.-]?\d{4}\b|discord\.gg|snap(chat)?\s*:|insta(gram)?\s*:)/i;
 function cdraw(docs){const L=$('#cl'),atBottom=L.scrollHeight-L.scrollTop-L.clientHeight<80;docs.sort((a,b)=>a.c-b.c);
-L.replaceChildren(...docs.map(m=>{const li=document.createElement('li');li.className=m.n==CH.me&&m.k==CH.k?'me':'';const b=document.createElement('b');b.textContent=m.n;b.style.color=CC[m.k%8];const tm=document.createElement('time');tm.textContent=new Date(m.c).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});b.append(tm);const sp=document.createElement('span');sp.textContent=m.m;li.append(b,sp);
+L.replaceChildren(...docs.map(m=>{const li=document.createElement('li');li.className=m.n==CH.me&&m.k==CH.k?'me':'';const b=document.createElement('b');b.textContent=m.n;b.style.color=CC[m.k%8];const tm=document.createElement('time');tm.textContent=new Date(m.c).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});b.append(tm);const sp=document.createElement('span');sp.textContent=m.m;li.append(b,sp);if(m.p&&WS.fb)PT.photoInto(li,m.p);
 if(AD.tok&&WS.fb){const d=document.createElement('button');d.className='cdel';d.textContent='🗑️';d.setAttribute('aria-label','Delete message');d.onclick=async()=>{if(await aDo('/chat/'+m.id,{method:'DELETE'})){li.remove();toast('🗑️ Message deleted')}};li.append(d)}return li}));
 if(!docs.length){const li=document.createElement('li');li.className='sys';li.textContent='No messages yet. Say hi! 👋';L.append(li)}if(atBottom||!CH.drawn)L.scrollTop=L.scrollHeight;CH.drawn=1}
 async function cconnect(){if(CH.on)return;CH.on=1;const mode=$('#cmode');
@@ -528,6 +586,7 @@ $('#cf').onsubmit=async e=>{e.preventDefault();const i=$('#ci'),m=i.value.trim()
 if(Date.now()-CH.last<3000)return toast('⏳ Slow mode: wait a sec!');CH.last=Date.now();i.value='';try{await CH.send({m,n:CH.me,c:Date.now(),k:CH.k})}catch(er){console.error(er);toast('😵 Message didn\'t send');i.value=m}};
 $('#cemo').innerHTML=['👋','😂','🔥','💀','😭','🎮','👀','🏆','❤️','🤯','🫡','💯'].map(x=>`<button type="button">${x}</button>`).join('');
 $('#cemo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=$('#ci');i.value=(i.value+b.textContent).slice(0,200);i.focus()};
+if(WS.fb)setTimeout(pload,600);
 function chat(){try{const n=localStorage.getItem('ra_cnick');if(n){$('#cnn').value=n}}catch(e){}cconnect()}
 // 🔐 Admin (Firebase Auth email/password through REST, rules check your UID)
 const AD={tok:null};try{AD.tok=JSON.parse(sessionStorage.getItem('ra_adm'))}catch(e){}
@@ -535,7 +594,12 @@ const aMsg=t=>$('#amsg').textContent=t;
 async function aTok(){if(!AD.tok)return null;if(Date.now()<AD.tok.exp-60000)return AD.tok.id;const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(AD.tok.rf)});if(!r.ok){aLogout();return null}const j=await r.json();AD.tok={id:j.id_token,rf:j.refresh_token,exp:Date.now()+j.expires_in*1000};try{sessionStorage.setItem('ra_adm',JSON.stringify(AD.tok))}catch(e){}return AD.tok.id}
 function aLogout(){AD.tok=null;try{sessionStorage.removeItem('ra_adm')}catch(e){}$('#apanel').hidden=true;$('#alog').hidden=false}
 async function aDo(path,opt){const t=await aTok();if(!t){aMsg('Logged out, log in again');return false}const r=await fetch(FBU+path+(path.includes('?')?'&':'?')+'key='+FB.apiKey,{...opt,headers:{'Content-Type':'application/json',Authorization:'Bearer '+t}});if(r.status==403){toast('🚫 Not allowed. Did you put your UID in the rules?');return false}if(!r.ok){toast('😵 That didn\'t work ('+r.status+')');return false}return true}
-async function aLoad(){const L=$('#alist');L.textContent='Loading…';let l;try{l=await fb.list()}catch(e){L.textContent='😵 Couldn\'t load wishes';return}l.sort((a,b)=>b.c-a.c);
+async function aPhotos(){const Q=$('#pq');Q.textContent='Loading…';const t=await aTok();if(!t)return;try{const r=await fetch(FBU+':runQuery?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({structuredQuery:{from:[{collectionId:'photos'}],where:{fieldFilter:{field:{fieldPath:'ok'},op:'EQUAL',value:{booleanValue:false}}},limit:30}})});const j=await r.json();const l=j.filter(x=>x.document).map(x=>dec(x.document));
+$('#pqh').textContent='📸 Photo queue ('+l.length+')';Q.replaceChildren(...l.map(ph=>{const fg=document.createElement('figure'),im=document.createElement('img'),cap=document.createElement('figcaption');if(String(ph.img).startsWith('data:image/jpeg;base64,'))im.src=ph.img;im.alt='Pending photo';cap.textContent=(ph.n||'?')+' · '+new Date(ph.c).toLocaleTimeString();
+const ok=document.createElement('button');ok.textContent='✅';ok.setAttribute('aria-label','Approve');ok.onclick=async()=>{if(await aDo('/photos/'+ph.id+'?updateMask.fieldPaths=ok',{method:'PATCH',body:JSON.stringify({fields:{ok:{booleanValue:true}}})})){fg.remove();toast('✅ Photo approved');delete PT.photo[ph.id]}};
+const no=document.createElement('button');no.textContent='🗑️';no.setAttribute('aria-label','Reject');no.onclick=async()=>{if(await aDo('/photos/'+ph.id,{method:'DELETE'})){fg.remove();toast('🗑️ Photo rejected')}};
+fg.append(im,cap,ok,no);return fg}));if(!l.length)Q.textContent='No photos waiting 👍'}catch(e){Q.textContent='😵 Couldn\'t load photos'}}
+async function aLoad(){aPhotos();const L=$('#alist');L.textContent='Loading…';let l;try{l=await fb.list()}catch(e){L.textContent='😵 Couldn\'t load wishes';return}l.sort((a,b)=>b.c-a.c);
 $('#astats').replaceChildren(...[['Wishes',l.length],['Shipped',l.filter(w=>w.d).length],['Votes',l.reduce((a,w)=>a+(w.v||0),0)]].map(([k,v])=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=v;d.append(b,k);return d}));
 L.replaceChildren(...l.map(w=>{const li=document.createElement('li');li.className=w.d?'done':'';const wx=document.createElement('div');wx.className='wx';const p=document.createElement('p');p.textContent=w.t;const sm=document.createElement('small');sm.textContent=(WK[w.k]||'')+' · ▲'+(w.v||0)+' · '+(w.n||'no name')+' · '+new Date(w.c).toLocaleString();wx.append(p,sm);
 const sh=document.createElement('button');sh.textContent=w.d?'↩️ Unship':'✅ Ship';sh.onclick=async()=>{if(await aDo('/wishes/'+w.id+'?updateMask.fieldPaths=d',{method:'PATCH',body:JSON.stringify({fields:{d:{booleanValue:!w.d}}})})){toast(w.d?'↩️ Unshipped':'✅ Shipped!');aLoad();WS.ready&&fb.list().then(x=>{WS.list=x;wdraw()})}};
