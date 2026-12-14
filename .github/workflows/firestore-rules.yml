@@ -1,0 +1,31 @@
+# Publishes firestore.rules to Firebase whenever it changes on main.
+# Needs a repository secret named FIREBASE_SERVICE_ACCOUNT (the JSON key from Firebase).
+name: Publish Firebase rules
+on:
+  push:
+    branches: [main]
+    paths: [firestore.rules, firebase.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip if the Firebase key is not set up yet
+        if: env.SA == ''
+        run: echo "::notice::Add the FIREBASE_SERVICE_ACCOUNT secret to publish rules automatically."
+      - uses: actions/setup-node@v4
+        if: env.SA != ''
+        with:
+          node-version: 20
+      - name: Publish rules
+        if: env.SA != ''
+        run: |
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --yes firebase-tools@14 deploy --only firestore:rules --project index-game-50d9c --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json"
