@@ -691,7 +691,7 @@ const local=model=='local';let stage='lib';try{lab.textContent='Loading AI libra
 if(local){const base=new URL('ai/',location.href).href;AI.T=AI.T||await import(base+'transformers.js');const E=AI.T.env;E.allowRemoteModels=true;E.allowLocalModels=false;E.remoteHost=base;E.remotePathTemplate='{model}/';E.backends.onnx.wasm.wasmPaths=base+'ort/';
 // 🧩 the brain is stored in 3 pieces (GitHub's file size limit) — glue them back together while downloading
 const of=window.fetch.bind(window);E.fetch=async(u,o)=>{const s=String(u&&u.url||u);if(!/\.onnx$/.test(s))return of(u,o);if(o&&o.headers&&new Headers(o.headers).has('Range'))return of(s+'.part0',o);
-const rs=await Promise.all([0,1,2].map(i=>of(s+'.part'+i,o)));if(rs.some(r=>!r.ok))return new Response(null,{status:404});const len=rs.reduce((a,r)=>a+(+r.headers.get('content-length')||0),0),h=len?{'content-length':String(len)}:{};
+const rs=await Promise.all([0,1,2].map(i=>of(s+'.part'+i,o)));if(rs.some(r=>!r.ok))return new Response(null,{status:404});const len=137147981,h=len?{'content-length':String(len)}:{};
 if(o&&o.method=='HEAD')return new Response(null,{headers:h});let k=0,rd=rs[0].body.getReader();return new Response(new ReadableStream({async pull(c){for(;;){const{done,value}=await rd.read();if(!done)return c.enqueue(value);if(++k>=rs.length)return c.close();rd=rs[k].body.getReader()}}}),{headers:h})}}
 else AI.T=AI.T||await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2');stage='model';
 const gpu=!local&&!!navigator.gpu&&await navigator.gpu.requestAdapter().then(a=>!!a).catch(()=>false);
