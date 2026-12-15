@@ -1,0 +1,27 @@
+name: Build download zip
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['index-games.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: build-zip
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build index-games.zip (site + game files + 3D engine + starter, no 500MB AI)
+        run: |
+          find index.html land.html bean.html gary.html watch.html event10k.js health.js vendor tools README.md "START index.games.bat" -exec touch -d '2020-01-01 00:00:00' {} +
+          rm -f index-games.zip
+          zip -qrX index-games.zip index.html land.html bean.html gary.html watch.html event10k.js health.js vendor tools README.md "START index.games.bat"
+      - name: Commit if it changed
+        run: |
+          git config user.name "zip-robot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index-games.zip
+          if git diff --cached --quiet; then echo "zip unchanged"; exit 0; fi
+          git commit -m "📦 Rebuild download zip [skip ci]"
+          git pull --rebase -q origin main && git push -q origin HEAD:main
