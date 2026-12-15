@@ -93,6 +93,75 @@
           }
         }
       }
+    },
+    "watch": {
+      "live": {
+        ".read": true,
+        ".write": "auth != null && auth.uid == 'O9bgwGrjgRVZUgXKbzf6UsyEzTx2'"
+      },
+      "v": {
+        ".read": "auth != null && auth.uid == 'O9bgwGrjgRVZUgXKbzf6UsyEzTx2'",
+        ".write": "auth != null && auth.uid == 'O9bgwGrjgRVZUgXKbzf6UsyEzTx2'",
+        "$vid": {
+          ".write": "$vid.length >= 12 && $vid.length <= 32",
+          ".validate": "newData.hasChildren(['t'])",
+          "t": {
+            ".validate": "newData.val() == now"
+          },
+          "r": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000"
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "sig": {
+        ".read": "auth != null && auth.uid == 'O9bgwGrjgRVZUgXKbzf6UsyEzTx2'",
+        ".write": "auth != null && auth.uid == 'O9bgwGrjgRVZUgXKbzf6UsyEzTx2'",
+        "$vid": {
+          ".read": true,
+          "a": {
+            ".write": "$vid.length >= 12 && $vid.length <= 32",
+            ".validate": "newData.hasChildren(['sid','sdp']) && newData.child('sdp').isString() && newData.child('sdp').val().length < 20000 && newData.child('sid').isString() && newData.child('sid').val().length < 40"
+          },
+          "iv": {
+            "$k": {
+              ".write": "$vid.length >= 12 && $vid.length <= 32 && !data.exists()",
+              ".validate": "newData.isString() && newData.val().length < 1200"
+            }
+          }
+        }
+      },
+      "chat": {
+        ".read": true,
+        ".write": "auth != null && auth.uid == 'O9bgwGrjgRVZUgXKbzf6UsyEzTx2'",
+        "$m": {
+          ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.uid == 'O9bgwGrjgRVZUgXKbzf6UsyEzTx2')",
+          ".validate": "newData.hasChildren(['n','m','t'])",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20 && !newData.val().toLowerCase().matches(/.*(fuck|shit|bitch|asshole|dick|cunt|nigg|fag|retard|porn|kys|https?:|www[.]|discord).*/)"
+          },
+          "m": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200 && !newData.val().toLowerCase().matches(/.*(fuck|shit|bitch|asshole|dick|cunt|nigg|fag|retard|porn|kys|https?:|www[.]|discord).*/)"
+          },
+          "t": {
+            ".validate": "newData.val() == now"
+          },
+          "k": {
+            ".validate": "newData.val() == 'r'"
+          },
+          "a": {
+            ".validate": "newData.val() == true && auth != null && auth.uid == 'O9bgwGrjgRVZUgXKbzf6UsyEzTx2'"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }

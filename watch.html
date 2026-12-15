@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Watch · index.games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff3d9a;--cy:#22e4ff;--yl:#ffe14d;--pu:#9147ff;--bg:#0e0e10;--pan:#18181b;--line:#2f2f35}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:#efeff1;font-family:Rubik,system-ui,sans-serif}
+[hidden]{display:none!important}
+a{color:inherit}
+.b{font:800 14px Rubik;border:0;border-radius:8px;padding:9px 14px;background:var(--pu);color:#fff;cursor:pointer;transition:filter .15s,transform .1s}
+.b:hover{filter:brightness(1.15)}.b:active{transform:translateY(1px)}.b.g{background:#2f2f35}.b.red{background:#e91916}.b.on{outline:2px solid var(--yl)}
+input,select{font:600 14px Rubik;background:#0e0e10;color:#fff;border:2px solid var(--line);border-radius:8px;padding:9px 11px;outline:none}input:focus{border-color:var(--pu)}
+#top{height:50px;display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--pan);border-bottom:1px solid #000;box-shadow:0 1px 4px #0008;position:relative;z-index:3}
+#top .logo{font:900 17px Orbitron;color:#fff;text-decoration:none}#top .logo span{color:var(--pu)}
+#top .tag{font-weight:800;font-size:13px;background:#2f2f35;padding:4px 9px;border-radius:6px}
+#app{display:grid;grid-template-columns:1fr 340px;height:calc(100% - 50px)}
+#main{overflow:auto;min-width:0}
+#player{position:relative;background:#000;aspect-ratio:16/9;max-height:calc(100vh - 170px);width:100%;overflow:hidden}
+#player video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+#cam{position:absolute;right:14px;bottom:14px;width:24%;min-width:120px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:3px solid var(--pu);box-shadow:0 8px 24px #000a;cursor:grab;touch-action:none;background:#111}
+#cam video{object-fit:cover}#cam.solo{inset:0;width:100%;height:100%;border:0;border-radius:0;cursor:default}#cam.solo video{object-fit:contain}
+#off{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 50% 40%,#2a1060,#0e0e10 70%);overflow:hidden}
+#off .tv{font-size:64px;animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-10px) rotate(-4deg)}}
+#off h2{font:900 26px Orbitron;margin:8px 0 4px}#off p{opacity:.75;font-weight:600;margin:0}
+#off .zz{position:absolute;font:900 22px Orbitron;color:#9147ff88;animation:zz 3s linear infinite}@keyframes zz{0%{transform:translate(0,0);opacity:0}20%{opacity:1}100%{transform:translate(40px,-90px);opacity:0}}
+.badge{position:absolute;left:12px;top:12px;display:flex;gap:6px;z-index:2}
+.badge span{font:800 12.5px Rubik;padding:4px 8px;border-radius:5px;background:#000b}.badge .live{background:#e91916;animation:lp 1.6s infinite}@keyframes lp{50%{filter:brightness(1.3)}}
+#ctl{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;align-items:center;padding:10px 12px;background:linear-gradient(transparent,#000c);opacity:0;transition:opacity .25s;z-index:2}
+#player:hover #ctl,#ctl:focus-within{opacity:1}
+#ctl button{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;padding:4px 6px}#ctl input{width:90px;padding:0;accent-color:var(--pu)}#ctl .sp{flex:1}
+#unmute{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;font-size:18px;padding:14px 22px;box-shadow:0 8px 30px #000c}
+#gary{position:absolute;bottom:6%;left:-120px;font-size:60px;z-index:2;pointer-events:none;animation:gary 6s linear forwards}@keyframes gary{to{left:110%}}
+#gary i{display:inline-block;animation:waddle .3s ease-in-out infinite alternate;font-style:normal}@keyframes waddle{from{transform:rotate(-12deg)}to{transform:rotate(12deg) translateY(-6px)}}
+.fl{position:absolute;bottom:8%;font-size:34px;pointer-events:none;z-index:2;animation:fl 3.2s ease-out forwards}@keyframes fl{0%{transform:translate(0,0) scale(.5);opacity:0}10%{opacity:1;transform:translate(0,-20px) scale(1.2)}100%{transform:translate(var(--dx),-300px) scale(1);opacity:0}}
+#info{display:flex;gap:14px;align-items:center;padding:14px 18px;flex-wrap:wrap}
+#info .av{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,var(--pu),var(--pink));position:relative;flex:none}
+#info .av.live::after{content:'LIVE';position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:#e91916;font:800 10px Rubik;padding:1px 5px;border-radius:4px;border:2px solid var(--bg)}
+#info h1{font:900 19px Rubik;margin:0}#info .tt{font-weight:700;margin-top:2px}#info .cat{color:#bf94ff;font-weight:700;font-size:14px;margin-top:3px}
+#info .st{margin-left:auto;display:flex;gap:16px;font-weight:800;color:#ff8080}#info .st b{color:#fff}
+#rx{display:flex;gap:6px;padding:0 18px 12px;flex-wrap:wrap}#rx button{font-size:22px;background:#2f2f35;border:0;border-radius:10px;padding:6px 10px;cursor:pointer;transition:transform .12s}#rx button:hover{transform:scale(1.15) rotate(-6deg)}#rx button:active{transform:scale(.9)}
+#adm{margin:4px 18px 18px;padding:14px;border-radius:12px;background:var(--pan);border:2px solid #e9191655}
+#adm h3{margin:0 0 10px;font:900 14px Orbitron;color:var(--yl)}#adm .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+#adm .src button{min-width:120px}#adm small{opacity:.65;font-weight:600}
+#admlog{margin:4px 18px 24px;opacity:.85}#admlog summary{cursor:pointer;font-weight:800;opacity:.7}#admlog form{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#amsg{font-weight:700;margin-top:6px;min-height:1.2em}
+#side{display:flex;flex-direction:column;background:var(--pan);border-left:1px solid #000;min-height:0}
+#side .hd{padding:12px;text-align:center;font:800 13px Rubik;letter-spacing:1px;border-bottom:1px solid var(--line);position:relative}
+#msgs{flex:1;overflow-y:auto;padding:8px 6px 8px 10px;font-size:14px;line-height:1.45;min-height:0;scrollbar-width:thin}
+.m{padding:3px 6px;border-radius:5px;word-wrap:break-word;position:relative;animation:min .25s ease-out}@keyframes min{from{opacity:0;transform:translateX(-8px)}}
+.m:hover{background:#ffffff0d}.m .n{font-weight:800;cursor:default}.m .bd{margin-right:3px}.m.sys{color:#adadb8;font-style:italic;font-size:13px}
+.m .del{position:absolute;right:4px;top:2px;display:none;background:#e91916;border:0;color:#fff;border-radius:4px;font-size:11px;padding:2px 5px;cursor:pointer}.admin .m:hover .del{display:block}
+.m.mine{background:#9147ff1a}
+#more{position:absolute;left:50%;transform:translateX(-50%);bottom:110px;z-index:2}
+#cin{padding:10px;border-top:1px solid var(--line);position:relative}
+#cin .rw{display:flex;gap:6px}#cin input{flex:1;min-width:0}
+#cin .meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-top:6px;opacity:.75;font-weight:700}
+#emo{position:absolute;bottom:100%;left:10px;right:10px;background:#1f1f23;border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;grid-template-columns:repeat(8,1fr);gap:4px;box-shadow:0 -8px 30px #0008}
+#emo button{font-size:20px;background:none;border:0;cursor:pointer;border-radius:6px;padding:4px}#emo button:hover{background:#ffffff14}
+#toast{position:fixed;left:50%;top:62px;transform:translate(-50%,-30px);opacity:0;background:#1f1f23;border:2px solid var(--pu);padding:10px 16px;border-radius:10px;font-weight:800;z-index:9;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:520px){#net{display:none}#top .tag{display:none}}@media (max-width:900px){#app{display:block;height:auto}#side{height:70vh;border-left:0;border-top:1px solid #000}#player{max-height:none}#info .st{margin-left:0}}
+</style>
+</head>
+<body>
+<div id="top"><a class="logo" href="index.html">index<span>.</span>games</a><span class="tag">📺 Admin Watch</span><span style="flex:1"></span><span id="net" style="font-size:13px;font-weight:700;opacity:.8">connecting…</span><a class="b g" href="index.html" style="text-decoration:none;padding:7px 12px">⬅ Back</a></div>
+<div id="app">
+ <div id="main">
+  <div id="player">
+   <video id="scr" playsinline autoplay muted></video>
+   <div id="cam" hidden><video id="camv" playsinline autoplay muted></video></div>
+   <audio id="mic" autoplay></audio>
+   <div class="badge"><span class="live" id="bLive" hidden>LIVE</span><span id="bView" hidden>👀 0</span><span id="bUp" hidden>0:00</span></div>
+   <div id="off"><div><div class="tv">📺</div><h2 id="offT">ISAIAH IS OFFLINE</h2><p id="offS">Hang out in chat until the next stream 💜</p></div><span class="zz" style="left:58%;top:38%">z</span><span class="zz" style="left:62%;top:34%;animation-delay:1s">z</span><span class="zz" style="left:66%;top:30%;animation-delay:2s">Z</span></div>
+   <button class="b" id="unmute" hidden>🔊 Click to unmute</button>
+   <div id="ctl"><button id="cPlay" title="Pause">⏸</button><button id="cMute" title="Mute">🔇</button><input id="cVol" type="range" min="0" max="1" step=".05" value="1"><span class="sp"></span><button id="cCam" title="Move camera bubble">🔁</button><button id="cFs" title="Full screen">⛶</button></div>
+  </div>
+  <div id="info"><div class="av" id="av">👑</div><div><h1>Isaiah</h1><div class="tt" id="iTitle">Offline</div><div class="cat">🎮 index.games</div></div><div class="st"><span>👀 <b id="iView">0</b></span><span>⏱ <b id="iUp">--</b></span></div></div>
+  <div id="rx" title="Send a reaction everyone sees"><button>🔥</button><button>😂</button><button>💜</button><button>😮</button><button>👏</button><button>🫘</button><button>🐔</button><button>💀</button></div>
+  <div id="adm" hidden>
+   <h3>👑 STREAMER CONTROLS</h3>
+   <div class="row"><input id="aTitle" maxlength="80" placeholder="Stream title" style="flex:1;min-width:200px" value="Playing index.games!"><button class="b red" id="aGo">🔴 GO LIVE</button></div>
+   <div class="row src"><button class="b g" id="sS">🖥 Share screen</button><button class="b g" id="sC">📷 Camera</button><button class="b g" id="sM">🎤 Mic</button></div>
+   <div class="row"><button class="b g" id="aClear">🧹 Clear chat</button><small id="aStat">Not live. Pick your sources, then hit GO LIVE.</small></div>
+   <small>Viewers connect straight to your computer, so it works best with up to ~20 viewers. Some school networks block video calls, and then a viewer may only see chat.</small>
+  </div>
+  <details id="admlog"><summary>🔐 Admin</summary><form id="alog"><input id="aem" type="email" autocomplete="username" placeholder="Admin email"><input id="apw" type="password" autocomplete="current-password" placeholder="Password"><button class="b">Log in</button></form><div id="amsg"></div></details>
+ </div>
+ <div id="side">
+  <div class="hd">STREAM CHAT</div>
+  <div id="msgs"></div>
+  <button class="b" id="more" hidden>⬇ More messages</button>
+  <div id="cin">
+   <div id="emo" hidden></div>
+   <div class="rw"><input id="ci" maxlength="200" placeholder="Send a message" autocomplete="off"><button class="b g" id="ce" title="Emotes">😀</button></div>
+   <div class="meta"><span id="cn">chatting as <b id="cnm">?</b> <a href="#" id="cnc">change</a></span><button class="b" id="cs" style="padding:6px 14px">Chat</button></div>
+  </div>
+ </div>
+</div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const DB='https://index-game-50d9c-default-rtdb.firebaseio.com',ADMIN_UID='O9bgwGrjgRVZUgXKbzf6UsyEzTx2',APIKEY='AIzaSyB1_akTmDfQE5pxazuamTBdXQvuNdvJvbE';
+const Q=new URLSearchParams(location.search),LOCAL=Q.get('net')=='local';
+const BAD=/\b(fuck|shit|bitch|ass(hole)?|dick|cunt|nigg|fag|retard|porn|sex|kys)\w*/i,LINK=/(https?:|www\.|\.(com|net|org|io|gg|ly|xyz)\b|discord)/i;
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']}]};
+const MAXV=25,TS={'.sv':'timestamp'};
+let tT=0;function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),ms||Math.max(2600,1500+m.split(' ').length*440))}
+const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
+
+/* ---------- admin login (same token as the rest of index.games) ---------- */
+const ADM={tok:null,on:false};
+function admCheck(){try{const pl=JSON.parse(atob(ADM.tok.id.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));ADM.on=pl.user_id==ADMIN_UID}catch(e){ADM.on=false}return ADM.on}
+try{ADM.tok=JSON.parse(sessionStorage.getItem('ra_adm')||'null');if(ADM.tok)admCheck()}catch(e){ADM.tok=null}
+if(LOCAL&&Q.get('admin'))ADM.on=true; // local test only
+async function admTok(){if(LOCAL)return 'x';if(!ADM.tok)return null;if(Date.now()<ADM.tok.exp-60000)return ADM.tok.id;
+ const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+APIKEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(ADM.tok.rf)});
+ if(!r.ok){ADM.on=false;return null}const j=await r.json();ADM.tok={id:j.id_token,rf:j.refresh_token,exp:Date.now()+(+j.expires_in)*1000};try{sessionStorage.setItem('ra_adm',JSON.stringify(ADM.tok))}catch(e){}return ADM.tok.id}
+$('#alog').onsubmit=async e=>{e.preventDefault();const m=$('#amsg');m.textContent='Logging in…';
+ try{const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+APIKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('#aem').value.trim(),password:$('#apw').value,returnSecureToken:true})});const j=await r.json();
+  if(!r.ok)throw j.error&&j.error.message||'fail';ADM.tok={id:j.idToken,rf:j.refreshToken,exp:Date.now()+j.expiresIn*1000};try{sessionStorage.setItem('ra_adm',JSON.stringify(ADM.tok))}catch(_){}$('#apw').value='';
+  if(!admCheck()){m.textContent='🙅 That account is not the admin';return}m.textContent='';admUI()}catch(err){m.textContent=/PASSWORD|EMAIL|CREDENTIAL/.test(err)?'❌ Wrong email or password':/Failed to fetch/i.test(err)?'📡 Login blocked by the network':'😵 Login failed: '+err}};
+
+/* ---------- tiny realtime database layer: REST + EventSource (or BroadcastChannel in ?net=local) ---------- */
+const setAt=(o,ks,v)=>{if(!ks.length)return v;o=o&&typeof o=='object'?o:{};const[k,...r]=ks;const nv=setAt(o[k],r,v);if(nv==null)delete o[k];else o[k]=nv;return o};
+const getAt=(o,ks)=>{for(const k of ks){if(o==null)return null;o=o[k]}return o};
+const fixTS=v=>JSON.parse(JSON.stringify(v),(k,x)=>x&&typeof x=='object'&&x['.sv']=='timestamp'?Date.now():x);
+const NET={subs:[]};let STORE={},BC=null;
+if(LOCAL){BC=new BroadcastChannel('watch');BC.onmessage=e=>{const m=e.data;if(m.hello)BC.postMessage({sync:STORE});else if(m.sync){if(!Object.keys(STORE).length){STORE=m.sync;fireAll()}}else if(m.w){STORE=setAt(STORE,m.w[0],m.w[1])||{};fireAll()}};setTimeout(()=>{BC.postMessage({hello:1});netUI(1)},30)}
+function fireAll(){for(const s of NET.subs)s.cb(getAt(STORE,s.ks)||null)}
+function lw(path,val){const ks=path.split('/').filter(Boolean);val=val==null?null:fixTS(val);STORE=setAt(STORE,ks,val)||{};BC.postMessage({w:[ks,val]});fireAll()}
+// sub(path, cb, {auth, query}) -> calls cb(tree) on every change
+function sub(path,cb,o={}){const ks=path.split('/').filter(Boolean);
+ if(LOCAL){const s={ks,cb};NET.subs.push(s);setTimeout(()=>cb(getAt(STORE,ks)||null),60);return{close(){NET.subs.splice(NET.subs.indexOf(s),1)}}}
+ let tree=null,es=null,dead=false,timer=0;
+ const open=async()=>{if(dead)return;const q=[];if(o.query)q.push(o.query);if(o.auth){const t=await admTok();if(!t)return;q.push('auth='+encodeURIComponent(t))}
+  es&&es.close();es=new EventSource(DB+path+'.json'+(q.length?'?'+q.join('&'):''));
+  es.addEventListener('put',e=>{const d=JSON.parse(e.data);tree=d.path=='/'?d.data:setAt(tree,d.path.split('/').filter(Boolean),d.data);netUI(1);cb(tree)});
+  es.addEventListener('patch',e=>{const d=JSON.parse(e.data),ks=d.path.split('/').filter(Boolean);for(const k in d.data)tree=setAt(tree,[...ks,k],d.data[k]);cb(tree)});
+  es.addEventListener('auth_revoked',()=>open());es.addEventListener('cancel',()=>netUI(0,'🔐 locked'));es.onerror=()=>netUI(0);
+  if(o.auth){clearTimeout(timer);timer=setTimeout(open,45*60*1000)}};
+ open();return{close(){dead=true;es&&es.close();clearTimeout(timer)}}}
+async function put(path,val,auth){if(LOCAL)return lw(path,val);const q=auth?'?auth='+encodeURIComponent(await admTok()||''):'';const r=await fetch(DB+path+'.json'+q,{method:val==null?'DELETE':'PUT',body:val==null?undefined:JSON.stringify(val),keepalive:JSON.stringify(val||'').length<60000});if(!r.ok)throw new Error('write '+path+' '+r.status);return r}
+async function push(path,val,auth){if(LOCAL){const k=Date.now().toString(36)+rid(4);lw(path+'/'+k,val);return k}const q=auth?'?auth='+encodeURIComponent(await admTok()||''):'';const r=await fetch(DB+path+'.json'+q,{method:'POST',body:JSON.stringify(val)});if(!r.ok)throw new Error('push '+r.status);return (await r.json()).name}
+function netUI(ok,msg){$('#net').textContent=msg||(ok?(LOCAL?'🧪 local test':'🟢 connected'):'🔴 reconnecting…')}
+
+/* ---------- live state (everyone) ---------- */
+let LIVE={on:false},me=null;try{me=sessionStorage.getItem('w_id')}catch(e){}if(!me){me=rid(20);try{sessionStorage.setItem('w_id',me)}catch(e){}}
+const fmt=ms=>{const s=Math.max(0,ms/1000|0),h=s/3600|0,m=(s/60|0)%60,x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+sub('/watch/live',v=>{const was=LIVE.on;LIVE=v||{on:false};render();if(!ADM.on){if(LIVE.on&&!was){joinStream();if(was===false&&seenLive)toast('🔴 Isaiah just went LIVE!')}if(!LIVE.on&&was)leaveStream()}seenLive=1});
+let seenLive=0;
+function render(){const on=!!LIVE.on,src=LIVE.src||{};
+ const off=$('#off');if(ADM.on){off.hidden=!!(scrStream||camStream);$('#offT').textContent=micStream?'🎙 MIC ONLY':'YOUR STREAM PREVIEW';$('#offS').textContent=micStream?'Viewers hear you, but see this screen':'Turn on your screen or camera below 👇'}
+ else if(!on){off.hidden=false;$('#offT').textContent='ISAIAH IS OFFLINE';$('#offS').textContent='Hang out in chat until the next stream 💜'}
+ else{off.hidden=!!(src.s||src.c);$('#offT').textContent='🎙 AUDIO ONLY';$('#offS').textContent='Isaiah is live with just the mic 🎤'}
+ $('#bLive').hidden=$('#bView').hidden=$('#bUp').hidden=!on;$('#av').classList.toggle('live',on);
+ $('#iTitle').textContent=on?(LIVE.title||'Live!'):'Offline';$('#bView').textContent='👀 '+(LIVE.vc||0);$('#iView').textContent=LIVE.vc||0;
+ const c=$('#cam');if(ADM.on){c.hidden=!camStream;c.classList.toggle('solo',!scrStream&&!!camStream)}else{c.hidden=!on||!src.c;c.classList.toggle('solo',on&&!src.s&&!!src.c)}}
+setInterval(()=>{const up=LIVE.on&&LIVE.st?fmt(Date.now()-LIVE.st):'--';$('#bUp').textContent=up;$('#iUp').textContent=up},1000);
+
+/* ---------- viewer side ---------- */
+let vpc=null,vsid=null,vSig=null,vHb=0,vRetry=0,vIce=new Set(),vPend=[];
+async function joinStream(){if(ADM.on)return;leaveStream(true);
+ vSig=sub('/watch/sig/'+me,onViewerSig);await hb();vHb=setInterval(hb,15000)}
+async function hb(){try{await put('/watch/v/'+me,{t:TS,r:vRetry,n:(myName||'viewer').slice(0,20)})}catch(e){}}
+function leaveStream(quiet){clearInterval(vHb);vSig&&vSig.close();vSig=null;if(vpc){vpc.close();vpc=null}vsid=null;$('#scr').srcObject=null;$('#camv').srcObject=null;$('#mic').srcObject=null;if(!quiet)put('/watch/v/'+me,null).catch(()=>{});$('#unmute').hidden=true}
+async function onViewerSig(s){if(!s||!s.o)return;
+ if(s.o.sid!==vsid){vsid=s.o.sid;vIce=new Set();vPend=[];if(vpc)vpc.close();const pc=vpc=new RTCPeerConnection(ICE);
+  const ms={scr:new MediaStream(),cam:new MediaStream(),mic:new MediaStream()};$('#scr').srcObject=ms.scr;$('#camv').srcObject=ms.cam;$('#mic').srcObject=ms.mic;
+  pc.ontrack=e=>{const mid=e.transceiver.mid;const tgt=mid=='0'||mid=='1'?ms.scr:mid=='2'?ms.cam:ms.mic;tgt.addTrack(e.track);if(mid=='3'||mid=='1')tryUnmute()};
+  pc.onicecandidate=e=>{if(e.candidate)push('/watch/sig/'+me+'/iv',JSON.stringify({sid:vsid,c:e.candidate.toJSON()})).catch(()=>{})};
+  pc.onconnectionstatechange=()=>{const st=pc.connectionState;if(st=='connected')toast('📺 Connected to the stream!');if(st=='failed'&&pc===vpc){vRetry++;toast('😵 Video connection failed. Retrying…');hb()}};
+  try{await pc.setRemoteDescription({type:'offer',sdp:s.o.sdp});const an=await pc.createAnswer();await pc.setLocalDescription(an);await put('/watch/sig/'+me+'/a',{sid:vsid,sdp:an.sdp});for(const c of vPend)pc.addIceCandidate(c).catch(()=>{});vPend=[]}catch(e){console.warn(e)}}
+ for(const k in s.ia||{}){if(vIce.has(k))continue;vIce.add(k);try{const d=JSON.parse(s.ia[k]);if(d.sid!==vsid)continue;if(vpc.remoteDescription)vpc.addIceCandidate(d.c).catch(()=>{});else vPend.push(d.c)}catch(e){}}}
+function tryUnmute(){const a=$('#mic'),v=$('#scr');a.muted=false;v.muted=false;const p=a.play();if(p)p.catch(()=>{if(!vpc)return;a.muted=true;$('#unmute').hidden=false})}
+$('#unmute').onclick=()=>{const a=$('#mic');a.muted=false;$('#scr').muted=false;a.play();$('#scr').play();$('#unmute').hidden=true;$('#cMute').textContent='🔊'};
+addEventListener('pagehide',()=>{if(!ADM.on)put('/watch/v/'+me,null).catch(()=>{})});
+
+/* ---------- streamer side ---------- */
+let scrStream=null,camStream=null,micStream=null,PEERS=new Map(),aSubV=null,aSubS=null,aSid=null,VSEEN=new Map();
+const K=['sv','sa','cv','ma'];
+function curTracks(){return{sv:scrStream&&scrStream.getVideoTracks()[0]||null,sa:scrStream&&scrStream.getAudioTracks()[0]||null,cv:camStream&&camStream.getVideoTracks()[0]||null,ma:micStream&&micStream.getAudioTracks()[0]||null}}
+function srcState(){return{s:!!scrStream,c:!!camStream,m:!!micStream}}
+function admUI(){if(!ADM.on)return;$('#adm').hidden=false;$('#admlog').hidden=true;document.body.classList.add('admin');render();toast('👑 Streamer mode ON');}
+async function toggleSrc(k){try{
+ if(k=='s'){if(scrStream){scrStream.getTracks().forEach(t=>t.stop());scrStream=null}else{scrStream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30,width:{ideal:1920},height:{ideal:1080}},audio:true});scrStream.getVideoTracks()[0].onended=()=>{scrStream=null;srcChanged()}}}
+ if(k=='c'){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}else camStream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:360},frameRate:24}})}
+ if(k=='m'){if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}else micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+ srcChanged()}catch(e){toast(e.name=='NotAllowedError'?'🙅 Permission blocked. Allow it in the address bar.':'😵 Could not start: '+e.message)}}
+function srcChanged(){$('#sS').classList.toggle('on',!!scrStream);$('#sC').classList.toggle('on',!!camStream);$('#sM').classList.toggle('on',!!micStream);
+ $('#sS').textContent=scrStream?'🖥 Screen ON':'🖥 Share screen';$('#sC').textContent=camStream?'📷 Camera ON':'📷 Camera';$('#sM').textContent=micStream?'🎤 Mic ON':'🎤 Mic';
+ $('#scr').srcObject=scrStream;$('#camv').srcObject=camStream;render();
+ const tr=curTracks();for(const p of PEERS.values())p.tx.forEach((t,i)=>t.sender.replaceTrack(tr[K[i]]).catch(()=>{}));
+ if(LIVE.on&&ADM.on)put('/watch/live/src',srcState(),true).catch(()=>{})}
+$('#sS').onclick=()=>toggleSrc('s');$('#sC').onclick=()=>toggleSrc('c');$('#sM').onclick=()=>toggleSrc('m');
+$('#aGo').onclick=async()=>{if(LIVE.on&&aSid)return endStream();if(!scrStream&&!camStream&&!micStream)return toast('🎛 Turn on your screen, camera or mic first!');
+ aSid=rid(10);try{await put('/watch/sig',null,true);await put('/watch/v',null,true);await put('/watch/live',{on:true,title:($('#aTitle').value||'Live!').slice(0,80),st:Date.now(),src:srcState(),vc:0,sid:aSid},true)}catch(e){aSid=null;return toast('😵 Could not go live ('+e.message+'). Are the rules published?')}
+ $('#aGo').textContent='⏹ END STREAM';$('#aStat').textContent='🔴 You are LIVE!';toast('🔴 You are LIVE!');sysMsg('🔴 Stream started!');
+ aSubV=sub('/watch/v',onViewers,{auth:1});aSubS=sub('/watch/sig',onSigAll,{auth:1})};
+async function endStream(){aSubV&&aSubV.close();aSubS&&aSubS.close();for(const id of [...PEERS.keys()])closePeer(id);aSid=null;
+ try{await put('/watch/live',{on:false},true);await put('/watch/sig',null,true);await put('/watch/v',null,true)}catch(e){}$('#aGo').textContent='🔴 GO LIVE';$('#aStat').textContent='Stream ended. GG 👋';toast('⏹ Stream ended')}
+$('#aTitle').onchange=()=>{if(LIVE.on&&ADM.on)put('/watch/live/title',$('#aTitle').value.slice(0,80),true).catch(()=>{})};
+addEventListener('pagehide',()=>{if(ADM.on&&aSid&&!LOCAL&&ADM.tok)fetch(DB+'/watch/live.json?auth='+encodeURIComponent(ADM.tok.id),{method:'PUT',body:JSON.stringify({on:false}),keepalive:true})});
+function onViewers(V){V=V||{};const now=Date.now();
+ for(const id in V){const v=V[id];const seen=VSEEN.get(id);if(!seen||seen.t!==v.t)VSEEN.set(id,{t:v.t,at:now});
+  const p=PEERS.get(id);if(!p&&PEERS.size<MAXV)makePeer(id,v.r||0);else if(p&&p.r!==(v.r||0)){closePeer(id);makePeer(id,v.r||0)}}
+ for(const id of PEERS.keys())if(!V[id])closePeer(id,true);vcUpdate()}
+setInterval(()=>{if(!aSid)return;const now=Date.now();for(const [id,s] of VSEEN)if(now-s.at>45000){VSEEN.delete(id);if(PEERS.has(id)){closePeer(id);put('/watch/v/'+id,null,true).catch(()=>{})}}vcUpdate()},10000);
+let lastVc=-1;function vcUpdate(){const n=[...PEERS.values()].filter(p=>p.pc.connectionState!='failed').length;$('#aStat').textContent=aSid?`🔴 LIVE · ${n} viewer${n==1?'':'s'}`:$('#aStat').textContent;if(n!==lastVc&&aSid){lastVc=n;put('/watch/live/vc',n,true).catch(()=>{})}}
+async function makePeer(id,r){const pc=new RTCPeerConnection(ICE),sid=aSid+'-'+r+'-'+rid(4),tr=curTracks();
+ const tx=K.map(k=>pc.addTransceiver(k=='sa'||k=='ma'?'audio':'video',{direction:'sendonly'}));tx.forEach((t,i)=>t.sender.replaceTrack(tr[K[i]]));
+ const p={pc,tx,sid,r,ice:new Set(),ans:false,pend:[]};PEERS.set(id,p);
+ pc.onicecandidate=e=>{if(e.candidate)push('/watch/sig/'+id+'/ia',JSON.stringify({sid,c:e.candidate.toJSON()}),true).catch(()=>{})};
+ pc.onconnectionstatechange=()=>{if(pc.connectionState=='connected'){setBitrates(p)}vcUpdate()};
+ const of=await pc.createOffer();await pc.setLocalDescription(of);await put('/watch/sig/'+id+'/o',{sid,sdp:of.sdp},true).catch(e=>console.warn(e))}
+function setBitrates(p){[[0,1500000],[2,400000]].forEach(([i,b])=>{const s=p.tx[i].sender,pa=s.getParameters();if(!pa.encodings||!pa.encodings.length)pa.encodings=[{}];pa.encodings[0].maxBitrate=b;s.setParameters(pa).catch(()=>{})})}
+function closePeer(id){const p=PEERS.get(id);if(!p)return;p.pc.close();PEERS.delete(id);put('/watch/sig/'+id,null,true).catch(()=>{});vcUpdate()}
+async function onSigAll(S){S=S||{};for(const [id,p] of PEERS){const s=S[id];if(!s)continue;
+ if(s.a&&s.a.sid===p.sid&&!p.ans){p.ans=true;try{await p.pc.setRemoteDescription({type:'answer',sdp:s.a.sdp});for(const c of p.pend)p.pc.addIceCandidate(c).catch(()=>{});p.pend=[]}catch(e){console.warn(e)}}
+ for(const k in s.iv||{}){if(p.ice.has(k))continue;p.ice.add(k);try{const d=JSON.parse(s.iv[k]);if(d.sid!==p.sid)continue;if(p.ans)p.pc.addIceCandidate(d.c).catch(()=>{});else p.pend.push(d.c)}catch(e){}}}}
+
+/* ---------- player controls ---------- */
+$('#cPlay').onclick=()=>{const v=[$('#scr'),$('#camv'),$('#mic')];const paused=$('#scr').paused&&$('#camv').paused;v.forEach(x=>paused?x.play().catch(()=>{}):x.pause());$('#cPlay').textContent=paused?'⏸':'▶'};
+$('#cMute').onclick=()=>{const a=$('#mic'),m=!a.muted;a.muted=m;$('#scr').muted=m||ADM.on;$('#cMute').textContent=m?'🔇':'🔊';$('#unmute').hidden=true};
+$('#cVol').oninput=e=>{$('#mic').volume=$('#scr').volume=+e.target.value};
+$('#cFs').onclick=()=>{const p=$('#player');document.fullscreenElement?document.exitFullscreen():p.requestFullscreen&&p.requestFullscreen()};
+{const CP=[['auto','auto','14px','14px'],['14px','auto','auto','14px'],['14px','14px','auto','auto'],['auto','14px','14px','auto']];let ci=0;$('#cCam').onclick=()=>{ci=(ci+1)%4;const c=$('#cam'),[t,l,b,r]=[CP[ci][0],CP[ci][1],CP[ci][2],CP[ci][3]];Object.assign(c.style,{top:ci==1||ci==2?'14px':'auto',bottom:ci==0||ci==3?'14px':'auto',left:ci==2||ci==3?'14px':'auto',right:ci==0||ci==1?'14px':'auto'})}}
+{// drag the camera bubble
+ const c=$('#cam');let d=null;c.addEventListener('pointerdown',e=>{if(c.classList.contains('solo'))return;const r=c.getBoundingClientRect(),pr=$('#player').getBoundingClientRect();d={ox:e.clientX-r.left,oy:e.clientY-r.top,pr};c.setPointerCapture(e.pointerId);c.style.cursor='grabbing'});
+ c.addEventListener('pointermove',e=>{if(!d)return;const x=Math.max(0,Math.min(d.pr.width-c.offsetWidth,e.clientX-d.pr.left-d.ox)),y=Math.max(0,Math.min(d.pr.height-c.offsetHeight,e.clientY-d.pr.top-d.oy));Object.assign(c.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto'})});
+ c.addEventListener('pointerup',()=>{d=null;c.style.cursor=''})}
+
+/* ---------- chat ---------- */
+let myName='';try{myName=localStorage.getItem('ra_cnick')||''}catch(e){}
+const COLS=['#ff4a4a','#3d9bff','#2fbf4f','#ff7f50','#b980ff','#ff69b4','#1ec8c8','#daa520','#9acd32','#ff9f1a','#7fdbff','#e05ab8'];
+const col=n=>{let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return COLS[h%COLS.length]};
+const EMO={':fire:':'🔥',':lol:':'😂',':heart:':'💜',':pog:':'😮',':bean:':'🫘',':gary:':'🐔',':dead:':'💀',':gg:':'🏆',':clap:':'👏',':cool:':'😎',':dino:':'🦖',':zap:':'⚡',':cry:':'😭',':hype:':'🎉',':wave:':'👋',':think:':'🤔'};
+const emo=t=>t.replace(/:[a-z]+:/g,m=>EMO[m]||m);
+function setName(force){if(myName&&!force)return true;let n=prompt('Pick a chat name (1-20 letters):',myName||'')||'';n=n.trim().slice(0,20);if(!n)return false;if(BAD.test(n)||LINK.test(n)){toast('🙅 Pick a school-friendly name');return false}myName=n;try{localStorage.setItem('ra_cnick',n)}catch(e){}nameUI();return true}
+function nameUI(){$('#cnm').textContent=myName||'?';$('#cnm').style.color=myName?col(myName):''}nameUI();
+$('#cnc').onclick=e=>{e.preventDefault();setName(true)};
+let lastSend=0;
+async function send(text,kind){text=(text||'').trim();if(!text)return;if(!setName())return;
+ if(BAD.test(text)||BAD.test(text.replace(/[^a-z]/gi,'')))return toast('🙅 Keep it school-friendly!');if(LINK.test(text))return toast('🔗 No links in chat');
+ if(!kind&&secretCmd(text))return;
+ const now=Date.now();if(now-lastSend<(kind?600:2000))return toast('🐢 Slow mode: wait a sec');lastSend=now;
+ const msg={n:myName,m:text.slice(0,200),t:TS};if(kind)msg.k=kind;if(ADM.on&&!LOCAL)msg.a=true;if(LOCAL&&ADM.on)msg.a=true;
+ try{await push('/watch/chat',msg,ADM.on)}catch(e){toast('😵 Message blocked or offline')}}
+$('#cs').onclick=()=>{send($('#ci').value);$('#ci').value=''};$('#ci').onkeydown=e=>{if(e.key=='Enter'){send($('#ci').value);$('#ci').value=''}};
+{const em=$('#emo');for(const k in EMO){const b=document.createElement('button');b.textContent=EMO[k];b.title=k;b.onclick=()=>{$('#ci').value+=k+' ';$('#ci').focus()};em.append(b)}$('#ce').onclick=()=>em.hidden=!em.hidden}
+document.querySelectorAll('#rx button').forEach(b=>b.onclick=()=>send(b.textContent,'r'));
+const MS=$('#msgs');let SEEN=new Set(),first=true,stick=true;
+MS.addEventListener('scroll',()=>{stick=MS.scrollHeight-MS.scrollTop-MS.clientHeight<40;$('#more').hidden=stick});$('#more').onclick=()=>{MS.scrollTop=MS.scrollHeight;stick=true;$('#more').hidden=true};
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}
+function sysMsg(t){const d=document.createElement('div');d.className='m sys';d.textContent=t;MS.append(d);if(stick)MS.scrollTop=MS.scrollHeight}
+sub('/watch/chat',C=>{C=C||{};const keys=Object.keys(C).sort();
+ for(const el of [...MS.querySelectorAll('.m[data-k]')])if(!C[el.dataset.k])el.remove();
+ for(const k of keys){if(SEEN.has(k))continue;SEEN.add(k);const c=C[k];if(!c||typeof c.m!='string')continue;
+  if(c.k=='r'){if(!first)floatRx(c.m);continue}
+  const d=document.createElement('div');d.className='m'+(c.n===myName?' mine':'');d.dataset.k=k;
+  d.innerHTML=`${c.a?'<span class="bd" title="Streamer">👑</span>':''}<span class="n" style="color:${c.a?'#ffd23f':col(c.n||'?')}">${esc(c.n||'?')}</span>: <span>${esc(emo(c.m))}</span><button class="del" title="Delete">🗑</button>`;
+  d.querySelector('.del').onclick=()=>put('/watch/chat/'+k,null,true).catch(()=>toast('😵 Could not delete'));
+  MS.append(d)}
+ while(MS.children.length>150)MS.firstChild.remove();
+ if(first&&!keys.length)sysMsg('Welcome to the chat! Be nice 💜');first=false;if(stick)MS.scrollTop=MS.scrollHeight},{query:'orderBy=%22%24key%22&limitToLast=80'});
+function floatRx(e){const p=$('#player'),f=document.createElement('div');f.className='fl';f.textContent=e;f.style.left=(10+Math.random()*80)+'%';f.style.setProperty('--dx',(Math.random()*120-60)+'px');p.append(f);setTimeout(()=>f.remove(),3300)}
+$('#aClear').onclick=async()=>{if(!confirm('Clear the whole chat for everyone?'))return;try{await put('/watch/chat',null,true);MS.innerHTML='';SEEN.clear();sysMsg('🧹 Chat was cleared by the streamer')}catch(e){toast('😵 Could not clear')}};
+function secretCmd(t){if(t.toLowerCase()=='!gary'){const g=document.createElement('div');g.id='gary';g.innerHTML='<i>🐔</i>';document.getElementById('gary')?.remove();$('#player').append(g);setTimeout(()=>g.remove(),6200);return true}return false}
+
+if(ADM.on)admUI();
+window.__w={get LIVE(){return LIVE},PEERS,ADM,get vpc(){return vpc},toggleSrc,send};
+</script>
+</body>
+</html>
