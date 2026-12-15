@@ -1553,6 +1553,13 @@ let buf='';function secret(k){buf=(buf+k).slice(-20);if(buf.toLowerCase().endsWi
 </script><!-- 📜 UPDATE LOG: only add entries when Isaiah says so -->
 <button id="ulb" title="Update log">📜 Updates<i></i></button>
 <div id="ulp"><h3>📜 Update Log</h3>
+<div class="ue"><span class="uv">v1.1</span><b>Dec 15, 2026</b><ul>
+<li>🫘 NEW GAME: Belevultion! Beans with real neural-network brains evolve to survive</li>
+<li>🦖 Spawn dinos, ⚡ smite beans, 🍎 drop food, and 🎮 BECOME any bean or dino</li>
+<li>👑 The top eater becomes the parent of the next generation (you pick the mutation ±)</li>
+<li>🚀 1000x turbo speed, ⏭ Next gen button and 🙈 Hide GEN popup</li>
+<li>📜 This update log!</li>
+</ul></div>
 <div class="ue"><span class="uv">v1.0</span><b>Dec 15, 2026</b><ul>
 <li>🎬 Featured spotlight: every game gets its own live mini-movie</li>
 <li>🔥 Featured shows NEW games + the most played ones</li>
@@ -1565,5 +1572,5 @@ let buf='';function secret(k){buf=(buf+k).slice(-20);if(buf.toLowerCase().endsWi
 <li>🏡 3D Land: houses you can walk into</li>
 </ul></div>
 </div>
-<script>{const b=document.getElementById('ulb'),p=document.getElementById('ulp'),V='v1.0';try{if(localStorage.getItem('ra_ulog')==V)b.querySelector('i').remove()}catch(e){}
+<script>{const b=document.getElementById('ulb'),p=document.getElementById('ulp'),V='v1.1';try{if(localStorage.getItem('ra_ulog')==V)b.querySelector('i').remove()}catch(e){}
 b.onclick=e=>{e.stopPropagation();p.classList.toggle('on');b.querySelector('i')?.remove();try{localStorage.setItem('ra_ulog',V)}catch(e){}};document.addEventListener('click',e=>{if(!p.contains(e.target))p.classList.remove('on')})}</script></body></html>
