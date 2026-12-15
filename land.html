@@ -64,6 +64,10 @@ canvas#v{display:block;width:100vw;height:100vh}
 #knob{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:#ffffff66}
 #tbtn{position:fixed;right:18px;bottom:22px;display:grid;gap:10px;z-index:6}
 #tbtn button{width:64px;height:64px;border-radius:50%;border:2px solid #fff6;background:#0b0220aa;color:#fff;font:900 18px Rubik}
+#adm{border-color:#ff3d6a;color:#ffb3c5}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:8;background:radial-gradient(circle,transparent 30%,#ff1a3acc);opacity:0;transition:opacity .25s}
+#zapped{position:fixed;inset:0;display:grid;place-items:center;z-index:9;pointer-events:none;font:900 clamp(26px,6vw,48px) Orbitron;color:#fff;text-shadow:0 0 20px #ff1a3a,0 0 40px #ff1a3a;text-align:center}
+#zapped small{display:block;font:800 16px Rubik;margin-top:8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -71,12 +75,12 @@ canvas#v{display:block;width:100vw;height:100vh}
 <canvas id="v"></canvas>
 
 <div id="hud" hidden>
-  <div id="top"><a class="pill" id="back" href="./">← index.games</a><span class="pill" id="online">🌐 0 online</span><span class="pill" id="net">⏳ Connecting…</span></div>
+  <div id="top"><a class="pill" id="back" href="./">← index.games</a><span class="pill" id="online">🌐 0 online</span><span class="pill" id="net">⏳ Connecting…</span><span class="pill" id="adm" hidden>👑 ADMIN · L = laser eyes 👁️</span></div>
   <div id="zone">🔨 BAN ARENA · press V to vote</div>
   <div id="cross"></div>
   <div id="prompt" hidden></div>
   <div id="watch" hidden></div>
-  <div id="toasts" aria-live="polite"></div>
+  <div id="toasts" aria-live="polite"></div><div id="flash"></div><div id="zapped" hidden>💥 DISINTEGRATED 💥<small>The admin hit you with laser eyes. Respawning…</small></div>
   <div id="hint">Click to look around · WASD move · Shift run · Space jump · 1 wave · Esc frees the mouse</div>
 </div>
 
@@ -120,7 +124,7 @@ canvas#v{display:block;width:100vw;height:100vh}
   </div>
 </div>
 
-<div id="touch" hidden><div id="joy"><div id="knob"></div></div><div id="tbtn"><button id="tJ" aria-label="Jump">⤒</button><button id="tE" aria-label="Use">E</button><button id="tV" aria-label="Vote">V</button><button id="tW" aria-label="Wave">👋</button></div></div>
+<div id="touch" hidden><div id="joy"><div id="knob"></div></div><div id="tbtn"><button id="tJ" aria-label="Jump">⤒</button><button id="tE" aria-label="Use">E</button><button id="tV" aria-label="Vote">V</button><button id="tW" aria-label="Wave">👋</button><button id="tL" aria-label="Laser eyes" hidden>👁️</button></div></div>
 
 <script type="module">
 import * as THREE from './vendor/three.min.js';
@@ -131,6 +135,13 @@ const Q=new URLSearchParams(location.search);
 const LOCAL=Q.get('net')=='local';
 const VOTE_SHARE=.75,MIN_VOTERS=3,BAN_MS=30*60*1000,ONLINE_MS=10000;
 const TS={'.sv':'timestamp'};
+const ADMIN_UID='O9bgwGrjgRVZUgXKbzf6UsyEzTx2',APIKEY='AIzaSyB1_akTmDfQE5pxazuamTBdXQvuNdvJvbE';
+const ADM={tok:null,on:false};
+try{ADM.tok=JSON.parse(sessionStorage.getItem('ra_adm')||'null');const pl=ADM.tok&&JSON.parse(atob(ADM.tok.id.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));ADM.on=!!pl&&pl.user_id==ADMIN_UID}catch(e){ADM.tok=null}
+if(Q.get('net')=='local'&&Q.get('admin'))ADM.on=true; // test mode only, no real power
+async function admTok(){if(!ADM.tok)return null;if(Date.now()<ADM.tok.exp-60000)return ADM.tok.id;
+  const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+APIKEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(ADM.tok.rf)});
+  if(!r.ok){ADM.on=false;return null}const j=await r.json();ADM.tok={id:j.id_token,rf:j.refresh_token,exp:Date.now()+(+j.expires_in)*1000};try{sessionStorage.setItem('ra_adm',JSON.stringify(ADM.tok))}catch(e){}return ADM.tok.id}
 let me=null;try{me=localStorage.getItem('ra_landid')}catch(e){}
 if(!me||Q.get('fresh')){me=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');try{if(!Q.get('fresh'))localStorage.setItem('ra_landid',me)}catch(e){}}
 
@@ -161,7 +172,7 @@ if(LOCAL){ // test mode: tabs talk through BroadcastChannel
 }
 function localWrite(path,val,remote){const ks=path.split('/').filter(Boolean),which=ks.shift();val=fixTS(val);NET[which]=setAt(NET[which],ks,val)||{};fire(which=='board');if(!remote)BC.postMessage({w:[[path,val]]})}
 // write(path,value) and patch({path:value}) with paths under /land
-NET.write=(path,val)=>{if(LOCAL)return localWrite(path,val);return fetch(`${DB}/land/${path}.json`,{method:val==null?'DELETE':'PUT',body:val==null?undefined:JSON.stringify(val),keepalive:true}).then(r=>{if(!r.ok)throw r.status}).catch(e=>console.warn('write',path,e))};
+NET.write=async(path,val,auth)=>{if(LOCAL)return localWrite(path,val);const q=auth?'?auth='+encodeURIComponent(await admTok()||''):'';return fetch(`${DB}/land/${path}.json${q}`,{method:val==null?'DELETE':'PUT',body:val==null?undefined:JSON.stringify(val),keepalive:true}).then(r=>{if(!r.ok)throw r.status}).catch(e=>console.warn('write',path,e))};
 NET.patch=obj=>{if(LOCAL){for(const p in obj)localWrite(p,obj[p]);return}return fetch(`${DB}/land.json`,{method:'PATCH',body:JSON.stringify(obj)}).catch(e=>console.warn('patch',e))};
 function netUI(msg){$('#net').textContent=msg||(NET.ok?(LOCAL?'🧪 Local test':'🟢 Live'):'🔴 Reconnecting…')}
 
@@ -272,8 +283,10 @@ function animatePerson(P,dt,speed){P.ph+=dt*(speed>.1?4+speed*1.6:0);const sw=Ma
 const ME={x:6,z:8,y:0,vy:0,yaw:Math.PI*.75,pitch:0,name:'',in:0,sentAt:0,sx:0,sz:0,sr:0,beat:0,wave:0};
 const keys={};let locked=false,modal=null;
 addEventListener('keydown',e=>{if(modal||document.activeElement.tagName=='INPUT')return;keys[e.code]=1;
-  if(e.code=='KeyE')useE();if(e.code=='KeyV')openVote();if(e.code=='Digit1')wave();if(e.code=='Space'&&ME.y<=0.001){ME.vy=5.2;e.preventDefault()}});
+  if(e.code=='KeyE')useE();if(e.code=='KeyV')openVote();if(e.code=='Digit1')wave();if(e.code=='KeyL')fireLaser();if(e.code=='Space'&&ME.y<=0.001){ME.vy=5.2;e.preventDefault()}});
 addEventListener('keyup',e=>keys[e.code]=0);
+cv.addEventListener('contextmenu',e=>{if(ADM.on){e.preventDefault();fireLaser()}});
+cv.addEventListener('mousedown',e=>{if(e.button==2&&ADM.on&&locked)fireLaser()});
 cv.addEventListener('click',()=>{if(ME.in&&!modal&&!TOUCH&&cv.requestPointerLock)cv.requestPointerLock()});
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement==cv});
 addEventListener('mousemove',e=>{if(!locked)return;ME.yaw-=e.movementX*.0024;ME.pitch=Math.max(-1.45,Math.min(1.45,ME.pitch-e.movementY*.0024))});
@@ -286,7 +299,7 @@ if(TOUCH){const j=$('#joy'),kn=$('#knob');
   cv.addEventListener('pointerdown',e=>{lookId=e.pointerId;lx=e.clientX;ly=e.clientY});
   addEventListener('pointermove',e=>{if(e.pointerId!=lookId)return;ME.yaw-=(e.clientX-lx)*.005;ME.pitch=Math.max(-1.4,Math.min(1.4,ME.pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY});
   addEventListener('pointerup',e=>{if(e.pointerId==lookId)lookId=null});
-  $('#tJ').onclick=()=>{if(ME.y<=.001)ME.vy=5.2};$('#tE').onclick=useE;$('#tV').onclick=openVote;$('#tW').onclick=wave}
+  $('#tJ').onclick=()=>{if(ME.y<=.001)ME.vy=5.2};$('#tE').onclick=useE;$('#tV').onclick=openVote;$('#tW').onclick=wave;$('#tL').onclick=fireLaser;$('#tL').hidden=!ADM.on}
 function collide(x,z){const r=.4;x=Math.max(-118,Math.min(118,x));z=Math.max(-118,Math.min(118,z));
   for(const b of COL){if(x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r){const dl=x-(b[0]-r),dr=b[1]+r-x,dn=z-(b[2]-r),df=b[3]+r-z,m=Math.min(dl,dr,dn,df);if(m==dl)x=b[0]-r;else if(m==dr)x=b[1]+r;else if(m==dn)z=b[2]-r;else z=b[3]+r}}
   // arena stands: a ring you can only pass through the 4 gaps
@@ -304,7 +317,7 @@ const isBanned=id=>(statusOf(id).b||0)>NET.now();
 function syncPeople(){const on=players();
   for(const[id,P]of PEOPLE)if(!on[id]||id==me||isBanned(id)){scene.remove(P.g);PEOPLE.delete(id)}
   for(const id in on){if(id==me||isBanned(id))continue;const q=on[id];let P=PEOPLE.get(id);if(!P){P=makePerson(id);P.x=P.tx=q.x;P.z=P.tz=q.z;P.r=P.tr=q.r||0;PEOPLE.set(id,P)}
-    P.tx=q.x;P.tz=q.z;P.tr=q.r||0;P.ty=q.y||0;const w=!!statusOf(id).w,label=(w?'👀 ':'')+String(q.n||'?').slice(0,16);
+    if(Math.hypot(q.x-P.x,q.z-P.z)>12){P.x=q.x;P.z=q.z}P.tx=q.x;P.tz=q.z;P.tr=q.r||0;P.ty=q.y||0;const w=!!statusOf(id).w,label=(q.a?'👑 ':'')+(w?'👀 ':'')+String(q.n||'?').slice(0,16);if(q.a&&!P.eyes)P.eyes=evilEyes(P);
     if(P.label!==label){if(P.tag)P.g.remove(P.tag);P.tag=nameTag(label,w);P.tag.position.y=2.15;P.g.add(P.tag);P.label=label}
     if(q.e&&q.e!==P.lastE){P.lastE=q.e;if(NET.now()-q.e<4000)P.wave=2}}
   const n=Object.keys(on).length+(on[me]?0:ME.in?1:0);$('#online').textContent='🌐 '+n+' online';
@@ -352,13 +365,46 @@ function quack(){try{const a=new AudioContext(),o=a.createOscillator(),g=a.creat
   duck.userData.hop=1;toast('🦆 QUACK! You found the secret duck!')}
 function wave(){if(!ME.in)return;ME.wave=Math.round(NET.now());ME.sentAt=0;toast('👋 You waved!')}
 
+/* ---------------- 👁️ admin laser eyes + disintegration ---------------- */
+function evilEyes(P){const m=new THREE.MeshBasicMaterial({color:0xff1a3a});const out=[];for(const sx of[-.045,.045]){const e=new THREE.Mesh(new THREE.SphereGeometry(.026,8,6),m);e.position.set(sx,.01,.12);P.head.add(e);out.push(e)}return out}
+const FXL=[];const beamMat=new THREE.MeshBasicMaterial({color:0xff2a4a,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}),glowMat=new THREE.MeshBasicMaterial({color:0xff7a8a,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false});
+const beamGeo=new THREE.CylinderGeometry(1,.12,1,8,1,true);beamGeo.rotateX(Math.PI/2);beamGeo.translate(0,0,.5);
+function beam(from,to){const d=from.distanceTo(to);for(const[mt,r]of[[beamMat,.022],[glowMat,.07]]){const b=new THREE.Mesh(beamGeo,mt.clone());b.position.copy(from);b.lookAt(to);b.scale.set(r,r,d);scene.add(b);FXL.push({o:b,life:.35,max:.35,beam:1})}
+  const spark=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),new THREE.MeshBasicMaterial({color:0xffd0d8,transparent:true,blending:THREE.AdditiveBlending}));spark.position.copy(to);scene.add(spark);FXL.push({o:spark,life:.3,max:.3,grow:1})}
+const DUST_N=260,dustGeo=new THREE.BoxGeometry(.07,.07,.07);
+function disintegrate(x,y,z,cols){const mesh=new THREE.InstancedMesh(dustGeo,new THREE.MeshBasicMaterial({transparent:true}),DUST_N),parts=[],c=new THREE.Color();
+  for(let i=0;i<DUST_N;i++){const a=Math.random()*6.28,rr=Math.random()*.28,h=Math.random()*1.8;parts.push({x:x+Math.cos(a)*rr,y:y+h,z:z+Math.sin(a)*rr,vx:Math.cos(a)*(.3+Math.random()*.8),vy:.6+Math.random()*1.8+h*.4,vz:Math.sin(a)*(.3+Math.random()*.8),d:Math.random()*.5});
+    c.set(Math.random()<.35?0xff2a4a:Math.random()<.5?0xffb050:cols[i%cols.length]);mesh.setColorAt(i,c)}
+  scene.add(mesh);FXL.push({o:mesh,life:2,max:2,parts})}
+function tickFX(dt){const o=new THREE.Object3D();for(let i=FXL.length-1;i>=0;i--){const f=FXL[i];f.life-=dt;const k=Math.max(0,f.life/f.max);
+  if(f.beam)f.o.material.opacity=k*(f.o.scale.x>.05?.4:1);else if(f.grow){f.o.scale.setScalar(1+(1-k)*3);f.o.material.opacity=k}
+  else if(f.parts){f.parts.forEach((p,j)=>{if(f.max-f.life>p.d){p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vx*=.98;p.vz*=.98}o.position.set(p.x,p.y,p.z);o.rotation.set(p.x*9,p.y*7,0);o.scale.setScalar(Math.min(1,k*1.4));o.updateMatrix();f.o.setMatrixAt(j,o.matrix)});f.o.instanceMatrix.needsUpdate=true}
+  if(f.life<=0){scene.remove(f.o);f.o.geometry!==beamGeo&&f.o.geometry!==dustGeo&&f.o.geometry.dispose();f.o.material.dispose();FXL.splice(i,1)}}}
+const ray=new THREE.Raycaster(),tmpS=new THREE.Sphere();let lastFire=0;
+function fireLaser(){if(!ADM.on||!ME.in||modal)return;const t=performance.now();if(t-lastFire<650)return;lastFire=t;
+  ray.setFromCamera({x:0,y:0},cam);let best=null,bd=90;for(const[id,P]of PEOPLE){if(!P.g.visible)continue;for(const hy of[.5,1.1,1.65]){tmpS.set(new THREE.Vector3(P.x,P.y+hy,P.z),.38);const hit=ray.ray.intersectSphere(tmpS,new THREE.Vector3());if(hit){const d=hit.distanceTo(cam.position);if(d<bd){bd=d;best={id,hit}}}}}
+  const to=best?best.hit:cam.position.clone().add(ray.ray.direction.clone().multiplyScalar(60));
+  for(const sx of[-.12,.12]){const from=new THREE.Vector3(sx*1.6,-.25,-.6).applyMatrix4(cam.matrixWorld);beam(from,to)}
+  if(best){fireLaser.n=(fireLaser.n||0)+1;if(fireLaser.n==5)toast('🔥👁️ LASER LEGEND: 5 zaps! The Ban Arena trembles 😤')}const fl=$('#flash');fl.style.opacity=.35;setTimeout(()=>fl.style.opacity=0,120);zapSound();
+  NET.write(`live/fx/${me}`,{t:TS,x:+to.x.toFixed(2),y:+to.y.toFixed(2),z:+to.z.toFixed(2),g:best?best.id:''},true)}
+function zapSound(){try{const a=zapSound.a||(zapSound.a=new AudioContext()),o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.setValueAtTime(1400,a.currentTime);o.frequency.exponentialRampToValueAtTime(120,a.currentTime+.35);g.gain.setValueAtTime(.07,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.4);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.4)}catch(e){}}
+const seenFx={};
+function watchFx(){const fx=NET.live.fx||{},now=NET.now();for(const by in fx){const f=fx[by];if(!f||typeof f.t!='number'||seenFx[by]==f.t)continue;const fresh=now-f.t<5000;seenFx[by]=f.t;if(!fresh)continue;
+  const to=new THREE.Vector3(f.x,f.y,f.z);
+  if(by!=me){const A=PEOPLE.get(by);if(A){for(const sx of[-.045,.045]){const from=new THREE.Vector3(sx,.01,.14);A.head.localToWorld(from);beam(from,to)}zapSound()}}
+  if(f.g==me&&ME.in&&!ME.dead)getZapped();
+  else if(f.g){const P=PEOPLE.get(f.g);if(P&&P.g.visible){disintegrate(P.x,P.y,P.z,[P.g.children[0].material.color.getHex(),0xffe0c0]);P.g.visible=false;P.hideTill=performance.now()+3500}}}}
+NET.subs.add(watchFx);
+function getZapped(){ME.dead=1;document.exitPointerLock?.();disintegrate(ME.x,ME.y,ME.z,[0xff3d9a,0xffe0c0]);const fl=$('#flash');fl.style.opacity=1;$('#zapped').hidden=false;zapSound();
+  setTimeout(()=>{ME.x=6;ME.z=8;ME.y=0;ME.vy=0;ME.pitch=0;ME.roll=0;ME.dead=0;fl.style.opacity=0;$('#zapped').hidden=true;ME.sentAt=0;toast('😵 You respawned. Maybe behave? 👀')},3000)}
+
 /* ---------------- toasts ---------------- */
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('#toasts').append(d);setTimeout(()=>d.remove(),Math.max(2600,t.length*75))}
 
 /* ---------------- join / ban flow ---------------- */
 let nick='';try{nick=localStorage.getItem('ra_cnick')||localStorage.getItem('ra_wname')||''}catch(e){}$('#nick').value=nick;
 $('#go').onclick=()=>{const n=$('#nick').value.trim();if(!n)return $('#err').textContent='Pick a name first 🙂';if(BAD.test(n))return $('#err').textContent='🧼 Pick a nicer name';
-  if(isBanned(me))return showBan();ME.name=n.slice(0,16);try{localStorage.setItem('ra_cnick',ME.name)}catch(e){}$('#start').hidden=true;$('#hud').hidden=false;$('#touch').hidden=!TOUCH;ME.in=1;
+  if(isBanned(me))return showBan();ME.name=n.slice(0,16);try{localStorage.setItem('ra_cnick',ME.name)}catch(e){}$('#start').hidden=true;$('#hud').hidden=false;$('#touch').hidden=!TOUCH;ME.in=1;if(ADM.on){$('#adm').hidden=false;setTimeout(()=>toast('👑 Admin powers on: aim and press L (or right-click) for laser eyes 👁️👁️'),2800)}
   if(TOUCH)$('#hint').textContent='Left stick: walk · drag: look · E: use · V: vote';else cv.requestPointerLock?.();toast('👋 Welcome to 3D Land, '+ME.name+'!');setTimeout(()=>toast('🖍️ Whiteboard: south plaza · 🔨 Ban Arena: north'),1400);sendMe(1)};
 $('#nick').addEventListener('keydown',e=>{if(e.key=='Enter')$('#go').click()});
 let banTimer=null;
@@ -371,20 +417,22 @@ NET.subs.add(()=>{const mine=(NET.live.p||{})[me];if(mine&&typeof mine.t=='numbe
 // my position: send when moving (4/s max) + a heartbeat every 3 s; stale players get tidied up
 function sendMe(force){if(!ME.in)return;const t=performance.now(),moved=Math.hypot(ME.x-ME.sx,ME.z-ME.sz)>.05||Math.abs(ME.yaw-ME.sr)>.05;
   if(!force&&!(moved&&t-ME.sentAt>250)&&t-ME.sentAt<3000)return;ME.sentAt=t;ME.sx=ME.x;ME.sz=ME.z;ME.sr=ME.yaw;ME.lastSend=Date.now();
-  const v={n:ME.name,x:+ME.x.toFixed(2),z:+ME.z.toFixed(2),r:+ME.yaw.toFixed(2),y:+ME.y.toFixed(2),t:TS};if(ME.wave)v.e=ME.wave;NET.write(`live/p/${me}`,v)}
+  const v={n:ME.name,x:+ME.x.toFixed(2),z:+ME.z.toFixed(2),r:+ME.yaw.toFixed(2),y:+ME.y.toFixed(2),t:TS};if(ME.wave)v.e=ME.wave;if(ADM.on)v.a=true;NET.write(`live/p/${me}`,v,ADM.on)}
 setInterval(()=>{const p=NET.live.p||{},now=NET.now(),del={};let n=0;for(const id in p)if(id!=me&&p[id]&&now-(p[id].t||0)>120000&&n++<20)del[`live/p/${id}`]=null;if(n)NET.patch(del)},30000);
 addEventListener('pagehide',()=>{if(ME.in)NET.write(`live/p/${me}`,null)});
 
 /* ---------------- game loop ---------------- */
 const clock=new THREE.Clock();let zoneWas=false;
 function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
-  if(ME.in&&!modal){let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-JOY.y,s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+JOY.x;
+  if(ME.dead){ME.roll=Math.min(1.4,(ME.roll||0)+dt*1.2);ME.pitch=Math.max(-1.2,ME.pitch-dt*.6)}
+  if(ME.in&&!modal&&!ME.dead){let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-JOY.y,s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+JOY.x;
     if(keys.ArrowLeft)ME.yaw+=dt*2.2;if(keys.ArrowRight)ME.yaw-=dt*2.2;
     const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const sp=keys.ShiftLeft||keys.ShiftRight?8:4.5,sy=Math.sin(ME.yaw),cy=Math.cos(ME.yaw);
     [ME.x,ME.z]=collide(ME.x+(-sy*f+cy*s)*sp*dt,ME.z+(-cy*f-sy*s)*sp*dt);ME.bob=(ME.bob||0)+l*dt*(sp>5?13:9);
     ME.vy-=15*dt;ME.y=Math.max(0,ME.y+ME.vy*dt);if(ME.y==0)ME.vy=0}
-  cam.position.set(ME.x,1.62+ME.y+Math.sin(ME.bob||0)*.04,ME.z);cam.rotation.set(ME.pitch,ME.yaw,0,'YXZ');
-  sendMe();
+  cam.position.set(ME.x,1.62+ME.y+Math.sin(ME.bob||0)*.04,ME.z);cam.position.y-=(ME.roll||0)*.9;cam.rotation.set(ME.pitch,ME.yaw,ME.roll||0,'YXZ');
+  sendMe();tickFX(dt);
+  for(const P of PEOPLE.values())if(!P.g.visible&&performance.now()>(P.hideTill||0))P.g.visible=true;
   for(const P of PEOPLE.values()){const k=Math.min(1,dt*8),ox=P.x,oz=P.z;P.x+=(P.tx-P.x)*k;P.z+=(P.tz-P.z)*k;P.y+=(P.ty-P.y)*k;P.r=lerpA(P.r,P.tr,Math.min(1,dt*10));
     const spd=Math.hypot(P.x-ox,P.z-oz)/Math.max(dt,1e-3);P.g.position.set(P.x,P.y,P.z);P.g.rotation.y=P.r+Math.PI;animatePerson(P,dt,spd)}
   for(const fl of AR.fl||[])fl.scale.set(1,.8+Math.sin(t*12+fl.userData.fl)*.25,1);
@@ -396,7 +444,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta
 drawBoards();loop();
 setInterval(()=>{syncPeople();checkVotes()},2000);
 if(isBanned(me))showBan();
-window.__land={ME,NET,players,tally,me,PEOPLE,inArena};
+window.__land={ME,NET,players,tally,me,PEOPLE,inArena,ADM,fireLaser};
 </script>
 </body>
 </html>
