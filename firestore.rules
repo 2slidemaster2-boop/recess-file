@@ -144,7 +144,7 @@ service cloud.firestore {
     // 📊 play counter per game: anyone can add exactly 1
     match /plays/{g} {
       allow read: if true;
-      allow create: if g in ['land', 'pboard', 'blast', 'orb', 'noodle', 'bricks', 'meteor', 'match', 'chat', 'wish', 'quiz', 'bot', 'code', 'boom']
+      allow create: if g in ['bean', 'land', 'pboard', 'blast', 'orb', 'noodle', 'bricks', 'meteor', 'match', 'chat', 'wish', 'quiz', 'bot', 'code', 'boom']
         && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
       allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
       allow delete: if isAdmin();
