@@ -1595,6 +1595,13 @@ let buf='';function secret(k){buf=(buf+k).slice(-20);if(buf.toLowerCase().endsWi
 </script><script>{const ln=document.getElementById('livenow');ln.onclick=()=>start('watch');const chk=()=>fetch('https://index-game-50d9c-default-rtdb.firebaseio.com/watch/live.json').then(r=>r.json()).then(v=>{ln.hidden=!(v&&v.on);if(v&&v.on)document.getElementById('lnt').textContent='Isaiah is LIVE: '+(v.title||'streaming now!')+(v.vc?' · 👀 '+v.vc:'')}).catch(()=>{});if(!(window.claude&&claude.use)){chk();setInterval(chk,60000)}}</script><!-- 📜 UPDATE LOG: only add entries when Isaiah says so -->
 <button id="ulb" title="Update log">📜<span class="t"> Updates</span><i></i></button>
 <div id="ulp"><h3>📜 Update Log</h3>
+<div class="ue"><span class="uv">v1.2</span><b>Dec 15, 2026</b><ul>
+<li>📺 NEW: Admin Watch! Watch Isaiah stream live (screen, camera and mic)</li>
+<li>💬 Twitch-style stream chat with emotes, slow mode and a 👑 streamer badge</li>
+<li>🔥 Reactions that float over the stream for everyone</li>
+<li>🔴 A LIVE banner on the home page when Isaiah is streaming</li>
+<li>✨ Polish: cleaner game screens, better phone layouts, readable Belevultion graphs</li>
+</ul></div>
 <div class="ue"><span class="uv">v1.1</span><b>Dec 15, 2026</b><ul>
 <li>🫘 NEW GAME: Belevultion! Beans with real neural-network brains evolve to survive</li>
 <li>🦖 Spawn dinos, ⚡ smite beans, 🍎 drop food, and 🎮 BECOME any bean or dino</li>
@@ -1614,5 +1621,5 @@ let buf='';function secret(k){buf=(buf+k).slice(-20);if(buf.toLowerCase().endsWi
 <li>🏡 3D Land: houses you can walk into</li>
 </ul></div>
 </div>
-<script>{const b=document.getElementById('ulb'),p=document.getElementById('ulp'),V='v1.1';try{if(localStorage.getItem('ra_ulog')==V)b.querySelector('i').remove()}catch(e){}
+<script>{const b=document.getElementById('ulb'),p=document.getElementById('ulp'),V='v1.2';try{if(localStorage.getItem('ra_ulog')==V)b.querySelector('i').remove()}catch(e){}
 b.onclick=e=>{e.stopPropagation();p.classList.toggle('on');b.querySelector('i')?.remove();try{localStorage.setItem('ra_ulog',V)}catch(e){}};document.addEventListener('click',e=>{if(!p.contains(e.target))p.classList.remove('on')})}</script></body></html>
