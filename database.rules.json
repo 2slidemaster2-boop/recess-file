@@ -176,6 +176,27 @@
           }
         }
       }
+    },
+    "gary": {
+      "c": {
+        ".read": true,
+        "$gid": {
+          ".write": "$gid.length >= 16 && $gid.length <= 32 && newData.exists()",
+          ".validate": "newData.hasChildren(['n','c','t'])",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16 && !newData.val().toLowerCase().matches(/.*(fuck|shit|bitch|asshole|dick|cunt|nigg|fag|retard|porn|kys|https?:|www[.]|discord).*/) && (!data.exists() || newData.val() == data.val())"
+          },
+          "c": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && ((!data.exists() && newData.val() >= 1 && newData.val() <= 60) || (data.exists() && newData.val() - data.val() >= 1 && newData.val() - data.val() <= 60 && now >= data.parent().child('t').val() + 800))"
+          },
+          "t": {
+            ".validate": "newData.val() == now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }

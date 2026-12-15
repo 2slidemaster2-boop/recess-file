@@ -112,6 +112,12 @@ service cloud.firestore {
           && request.resource.data.bl is string
           && request.resource.data.bl != resource.data.get('bl', '')
           && existsAfter(/databases/$(database)/documents/pboardReq/$(request.resource.data.bl)))
+        // 🐔 spend 1 point on +/-1000 Gary clicks (receipt + bombs doc in the same batch)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p', 'gy'])
+          && request.resource.data.p == resource.data.p - 1
+          && request.resource.data.gy is string
+          && request.resource.data.gy != resource.data.get('gy', '')
+          && existsAfter(/databases/$(database)/documents/garyReq/$(request.resource.data.gy)))
         // 🚀 spend a skip ticket
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sk'])
           && request.resource.data.sk == resource.data.sk - 1)
@@ -141,10 +147,36 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // 🐔 Gary Clicker: +/-1000 bombs bought with an index-point
+    match /garyReq/{id} {
+      allow read: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['u', 'd'])
+        && request.resource.data.u is string
+        && (request.resource.data.d == 1000 || request.resource.data.d == -1000)
+        && getAfter(playerDoc(request.resource.data.u)).data.p == get(playerDoc(request.resource.data.u)).data.p - 1
+        && getAfter(playerDoc(request.resource.data.u)).data.gy == id
+        && getAfter(/databases/$(database)/documents/gary/bombs).data.r == id;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+    match /gary/{d} {
+      allow read: if true;
+      allow create, update: if d == 'bombs'
+        && request.resource.data.keys().hasOnly(['s', 'r', 'ln', 'ld'])
+        && request.resource.data.r is string
+        && request.resource.data.r != (resource == null ? '' : resource.data.r)
+        && !exists(/databases/$(database)/documents/garyReq/$(request.resource.data.r))
+        && existsAfter(/databases/$(database)/documents/garyReq/$(request.resource.data.r))
+        && request.resource.data.ld == getAfter(/databases/$(database)/documents/garyReq/$(request.resource.data.r)).data.d
+        && request.resource.data.s == (resource == null ? 0 : resource.data.s) + request.resource.data.ld
+        && request.resource.data.ln is string && request.resource.data.ln.size() > 0 && request.resource.data.ln.size() <= 16;
+      allow delete: if isAdmin();
+    }
+
     // 📊 play counter per game: anyone can add exactly 1
     match /plays/{g} {
       allow read: if true;
-      allow create: if g in ['watch', 'bean', 'land', 'pboard', 'blast', 'orb', 'noodle', 'bricks', 'meteor', 'match', 'chat', 'wish', 'quiz', 'bot', 'code', 'boom']
+      allow create: if g in ['gary', 'watch', 'bean', 'land', 'pboard', 'blast', 'orb', 'noodle', 'bricks', 'meteor', 'match', 'chat', 'wish', 'quiz', 'bot', 'code', 'boom']
         && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
       allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
       allow delete: if isAdmin();
