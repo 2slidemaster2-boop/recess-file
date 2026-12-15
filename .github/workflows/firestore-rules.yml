@@ -4,7 +4,7 @@ name: Publish Firebase rules
 on:
   push:
     branches: [main]
-    paths: [firestore.rules, firebase.json]
+    paths: [firestore.rules, firebase.json, scripts/publish-rules.mjs]
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,5 +29,5 @@ jobs:
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           # Check the key without printing it (only the account email and project are shown)
           node -e 'const k=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log("key type:",k.type,"| project:",k.project_id,"| account:",k.client_email,"| has private key:",String(k.private_key||"").includes("PRIVATE KEY"))' "$RUNNER_TEMP/sa.json" || { echo "::error::The FIREBASE_SERVICE_ACCOUNT secret is not valid JSON. Paste the whole downloaded .json file."; exit 1; }
-          npx --yes firebase-tools@14 deploy --only firestore:rules --project index-game-50d9c --non-interactive --debug 2>&1 | grep -viE 'private_key|BEGIN PRIVATE' | grep -iE 'auth|token|credential|error|deploy|released|rules|permission' | head -60; test ${PIPESTATUS[0]} -eq 0
+          node scripts/publish-rules.mjs
           rm -f "$RUNNER_TEMP/sa.json"
