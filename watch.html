@@ -67,6 +67,8 @@ input,select{font:600 14px Rubik;background:#0e0e10;color:#fff;border:2px solid 
 #poll .pf{font-size:12px;font-weight:700;opacity:.75;margin-top:4px;display:flex;justify-content:space-between}
 .cf{position:absolute;width:7px;height:11px;top:-12px;animation:cf 1.6s ease-in forwards;z-index:2}@keyframes cf{to{transform:translate(var(--dx),260px) rotate(720deg);opacity:0}}
 #pmk .opt{display:flex;gap:6px;margin:5px 0}#pmk .opt input{flex:1}
+#hype{position:absolute;left:12px;top:42px;z-index:2;width:270px;white-space:nowrap;padding:6px 9px;border-radius:8px;background:#000b;font:800 12px Rubik;transition:opacity .4s}#hype .hb{height:7px;border-radius:4px;background:#ffffff22;margin-top:4px;overflow:hidden}#hype .hb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffe14d,#ff3d9a,#9147ff);transition:width .3s}#hype.lv{animation:hz .5s 3}@keyframes hz{50%{transform:scale(1.12)}}
+#train{position:absolute;top:18%;left:100%;z-index:3;font-size:46px;white-space:nowrap;pointer-events:none;animation:train 4.2s linear forwards;filter:drop-shadow(0 4px 10px #000)}#train b{font:900 20px Orbitron;color:#ffe14d;-webkit-text-stroke:1px #000;margin-left:14px;vertical-align:middle}@keyframes train{to{left:-160%}}
 #toast{position:fixed;left:50%;top:62px;transform:translate(-50%,-30px);opacity:0;background:#1f1f23;border:2px solid var(--pu);padding:10px 16px;border-radius:10px;font-weight:800;z-index:9;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:520px){#net{display:none}#top .tag{display:none}}@media (max-width:900px){#app{display:block;height:auto}#side{height:70vh;border-left:0;border-top:1px solid #000}#player{max-height:none}#info .st{margin-left:0}}
 </style>
@@ -81,7 +83,7 @@ input,select{font:600 14px Rubik;background:#0e0e10;color:#fff;border:2px solid 
    <audio id="mic" autoplay></audio>
    <div class="badge"><span class="live" id="bLive" hidden>LIVE</span><span id="bView" hidden>👀 0</span><span id="bUp" hidden>0:00</span></div>
    <div id="off"><div><div class="tv">📺</div><h2 id="offT">ISAIAH IS OFFLINE</h2><p id="offS">Hang out in chat until the next stream 💜</p></div><span class="zz" style="left:58%;top:38%">z</span><span class="zz" style="left:62%;top:34%;animation-delay:1s">z</span><span class="zz" style="left:66%;top:30%;animation-delay:2s">Z</span></div>
-   <button class="b" id="unmute" hidden>🔊 Click to unmute</button>
+   <div id="hype" hidden><span id="hyT">🚂 HYPE TRAIN</span><div class="hb"><i id="hyB"></i></div></div><button class="b" id="unmute" hidden>🔊 Click to unmute</button>
    <div id="ctl"><button id="cPlay" title="Pause">⏸</button><button id="cMute" title="Mute">🔇</button><input id="cVol" type="range" min="0" max="1" step=".05" value="1"><span class="sp"></span><button id="cCam" title="Move camera bubble">🔁</button><button id="cFs" title="Full screen">⛶</button></div>
   </div>
   <div id="info"><div class="av" id="av">👑</div><div><h1>Isaiah</h1><div class="tt" id="iTitle">Offline</div><div class="cat">🎮 index.games</div></div><div class="st"><span>👀 <b id="iView">0</b></span><span>⏱ <b id="iUp">--</b></span></div></div>
@@ -276,7 +278,7 @@ sub('/watch/chat',C=>{C=C||{};const keys=Object.keys(C).sort();
   MS.append(d)}
  while(MS.children.length>150)MS.firstChild.remove();
  if(first&&!keys.length)sysMsg('Welcome to the chat! Be nice 💜');first=false;if(stick)MS.scrollTop=MS.scrollHeight},{query:'orderBy=%22%24key%22&limitToLast=80'});
-function floatRx(e){const p=$('#player'),f=document.createElement('div');f.className='fl';f.textContent=e;f.style.left=(10+Math.random()*80)+'%';f.style.setProperty('--dx',(Math.random()*120-60)+'px');p.append(f);setTimeout(()=>f.remove(),3300)}
+function floatRx(e){hype();const p=$('#player'),f=document.createElement('div');f.className='fl';f.textContent=e;f.style.left=(10+Math.random()*80)+'%';f.style.setProperty('--dx',(Math.random()*120-60)+'px');p.append(f);setTimeout(()=>f.remove(),3300)}
 $('#aClear').onclick=async()=>{if(!confirm('Clear the whole chat for everyone?'))return;try{await put('/watch/chat',null,true);MS.innerHTML='';SEEN.clear();sysMsg('🧹 Chat was cleared by the streamer')}catch(e){toast('😵 Could not clear')}};
 function secretCmd(t){if(t.toLowerCase()=='!gary'){const g=document.createElement('div');g.id='gary';g.innerHTML='<i>🐔</i>';document.getElementById('gary')?.remove();$('#player').append(g);setTimeout(()=>g.remove(),6200);return true}return false}
 
@@ -305,6 +307,14 @@ $('#pGo').onclick=async()=>{const q=$('#pQ').value.trim(),o=[...$('#pOpts').quer
  try{await put('/watch/poll',{id,q:q.slice(0,90),o:o.slice(0,5).map(x=>x.slice(0,40)),n:o.length,st:TS,dur,end:Date.now()+dur},true);toast('📊 Poll started!');sysMsg('📊 New poll: '+q)}catch(e){toast('😵 Could not start poll ('+e.message+')')}};
 $('#pEnd').onclick=async()=>{try{await put('/watch/poll/x',true,true);await put('/watch/poll/end',Date.now(),true)}catch(e){toast('😵 '+e.message)}};
 $('#pDel').onclick=async()=>{try{const id=POLL&&POLL.id;await put('/watch/poll',null,true);if(id)await put('/watch/votes/'+id,null,true)}catch(e){toast('😵 '+e.message)}};
+
+/* ---------- 🚂 hype train: reactions fill the meter, every 12 = level up ---------- */
+let HY={h:0,lv:0,at:0};const HN=['','🚂 Choo choo!','🔥 Getting HOT','⚡ HYPE OVERLOAD','🌋 ERUPTION','👑 LEGENDARY'];
+function hype(){HY.h=Math.min(HY.h+1,60);HY.at=Date.now();const lv=Math.min(5,Math.floor(HY.h/12));if(lv>HY.lv){HY.lv=lv;train(lv)}hyUI()}
+function hyUI(){const el=$('#hype');el.hidden=HY.h<=0;$('#hyT').textContent=`🚂 HYPE TRAIN · LV ${HY.lv}${HY.lv?' · '+HN[HY.lv]:''}`;$('#hyB').style.width=(HY.lv>=5?100:(HY.h%12)/12*100)+'%'}
+function train(lv){document.getElementById('train')?.remove();const t=document.createElement('div');t.id='train';t.innerHTML='🚂'+'🚃'.repeat(lv+1)+`<b>HYPE TRAIN LV ${lv}!</b>`;$('#player').append(t);setTimeout(()=>t.remove(),4300);const h=$('#hype');h.classList.remove('lv');void h.offsetWidth;h.classList.add('lv');if(lv==5)for(const e of ['👑','🎉','🔥','💜','🎉'])setTimeout(()=>floatOnly(e),Math.random()*800)}
+function floatOnly(e){const p=$('#player'),f=document.createElement('div');f.className='fl';f.textContent=e;f.style.left=(10+Math.random()*80)+'%';f.style.setProperty('--dx',(Math.random()*120-60)+'px');p.append(f);setTimeout(()=>f.remove(),3300)}
+setInterval(()=>{if(HY.h>0&&Date.now()-HY.at>3000){HY.h=Math.max(0,HY.h-1);if(HY.h<HY.lv*12-6)HY.lv=Math.floor(HY.h/12);hyUI()}},700);
 if(ADM.on)admUI();
 window.__w={get LIVE(){return LIVE},PEERS,ADM,get vpc(){return vpc},toggleSrc,send};
 </script>
