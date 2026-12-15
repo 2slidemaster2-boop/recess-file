@@ -691,8 +691,7 @@ const local=model=='local';let stage='lib';try{lab.textContent='Loading AI libra
 if(local){const base=new URL('ai/',location.href).href;AI.T=AI.T||await import(base+'transformers.js');const E=AI.T.env;E.allowRemoteModels=true;E.allowLocalModels=false;E.remoteHost=base;E.remotePathTemplate='{model}/';E.backends.onnx.wasm.wasmPaths=base+'ort/';
 // 🧩 the brain is stored in 3 pieces (GitHub's file size limit) — glue them back together while downloading
 const of=window.fetch.bind(window);E.fetch=async(u,o)=>{const s=String(u&&u.url||u);if(!/\.onnx$/.test(s))return of(u,o);if(o&&o.headers&&new Headers(o.headers).has('Range'))return of(s+'.part0',o);
-const rs=await Promise.all([0,1,2].map(i=>of(s+'.part'+i,o)));if(rs.some(r=>!r.ok))return new Response(null,{status:404});const len=137147981,h=len?{'content-length':String(len)}:{};
-if(o&&o.method=='HEAD')return new Response(null,{headers:h});let k=0,rd=rs[0].body.getReader();return new Response(new ReadableStream({async pull(c){for(;;){const{done,value}=await rd.read();if(!done)return c.enqueue(value);if(++k>=rs.length)return c.close();rd=rs[k].body.getReader()}}}),{headers:h})}}
+const first=await of(s+'.part0',o);if(!first.ok)return new Response(null,{status:404});const h={'content-length':'137147981'};if(o&&o.method=='HEAD')return new Response(null,{headers:h});let k=0,rd=first.body.getReader();return new Response(new ReadableStream({async pull(c){for(;;){const{done,value}=await rd.read();if(!done)return c.enqueue(value);if(++k>2)return c.close();const r=await of(s+'.part'+k,o);if(!r.ok)return c.error(new Error('brain piece '+k+' missing'));rd=r.body.getReader()}}}),{headers:h})}}
 else AI.T=AI.T||await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2');stage='model';
 const gpu=!local&&!!navigator.gpu&&await navigator.gpu.requestAdapter().then(a=>!!a).catch(()=>false);
 AI.gen=await AI.T.pipeline('text-generation',local?'SmolLM2-135M-Instruct':model,{dtype:local?'q8':gpu?'q4f16':'q4',device:gpu?'webgpu':'wasm',progress_callback:prog});stage='done';
@@ -702,7 +701,7 @@ catch(e){btn.disabled=$('#msel').disabled=false;pb.hidden=true;const why=String(
 const reach=async u=>{try{await fetch(u,{mode:'no-cors',cache:'no-store'});return 1}catch(_){return 0}};
 const hf=stage=='model'&&!local?await reach('https://huggingface.co/api/models/'+model):1,cdn=stage=='lib'&&!local?await reach('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/package.json'):1;
 say(window.claude&&claude.use?'😵 The Claude preview blocks AI downloads. Open the GitHub version of index.games to load my real brain! (Basic mode still works.)'
-:local?'😵 The school brain didn\'t load ('+why.slice(0,80)+'). Try refreshing, or try again later!'
+:location.protocol=='file:'?'📁 Browsers block AI brains opened straight from a file. In the index.games folder, double-click START index.games.bat instead (or use the GitHub site)!':local?'😵 The school brain didn\'t load ('+why.slice(0,80)+'). Try refreshing, or try again later!'
 :!cdn?'🚫 Your Wi-Fi is blocking cdn.jsdelivr.net, where my AI library lives. School networks do this a lot 😔 Try at home! (Basic mode still works.)'
 :!hf?'🚫 Your Wi-Fi is blocking huggingface.co, where AI brains are stored. School networks do this a lot 😔 Try it at home! (Basic mode still works.)'
 :/memory|allocation|out of/i.test(why)?'🥵 This device ran out of memory. Pick the 🐣 Tiny brain and try again!'
