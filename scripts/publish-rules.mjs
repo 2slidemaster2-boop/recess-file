@@ -8,7 +8,7 @@ const project = key.project_id;
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 const now = Math.floor(Date.now() / 1000);
 const unsigned = b64({ alg: 'RS256', typ: 'JWT' }) + '.' + b64({
-  iss: key.client_email, scope: 'https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/cloud-platform',
+  iss: key.client_email, scope: 'https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email',
   aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 600,
 });
 const jwt = unsigned + '.' + createSign('RSA-SHA256').update(unsigned).sign(key.private_key, 'base64url');
@@ -36,3 +36,14 @@ console.log('✅ Rules compiled:', ruleset.name);
 const release = `projects/${project}/releases/cloud.firestore`;
 await api('PATCH', release, { release: { name: release, rulesetName: ruleset.name } });
 console.log('🚀 Rules published to', project);
+
+// Realtime Database rules (3D Land). Skipped with a note if the database hasn't been created yet.
+import { existsSync } from 'node:fs';
+if (existsSync('database.rules.json')) {
+  const url = `https://${project}-default-rtdb.firebaseio.com/.settings/rules.json`;
+  const r = await fetch(url, { method: 'PUT', headers: { Authorization: 'Bearer ' + tok.access_token }, body: readFileSync('database.rules.json', 'utf8') });
+  const body = await r.text();
+  if (r.ok) console.log('🚀 Realtime Database rules published');
+  else if (r.status === 404) console.log('::warning::Realtime Database not created yet, so its rules were skipped. Create it in the Firebase console (United States location).');
+  else { console.error('Realtime Database rules failed:', r.status, body.slice(0, 400)); process.exit(1); }
+}

@@ -4,7 +4,7 @@ name: Publish Firebase rules
 on:
   push:
     branches: [main]
-    paths: [firestore.rules, firebase.json, scripts/publish-rules.mjs]
+    paths: [firestore.rules, database.rules.json, firebase.json, scripts/publish-rules.mjs]
   workflow_dispatch:
 permissions:
   contents: read
