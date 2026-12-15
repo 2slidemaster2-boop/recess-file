@@ -106,6 +106,12 @@ service cloud.firestore {
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p', 'sk'])
           && request.resource.data.sk == resource.data.sk + 1
           && request.resource.data.p == resource.data.p - 2)
+        // 🧑‍🏫 spend 1 point on the Person Board (the post and its receipt are in the same batch)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p', 'bl'])
+          && request.resource.data.p == resource.data.p - 1
+          && request.resource.data.bl is string
+          && request.resource.data.bl != resource.data.get('bl', '')
+          && existsAfter(/databases/$(database)/documents/pboardReq/$(request.resource.data.bl)))
         // 🚀 spend a skip ticket
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sk'])
           && request.resource.data.sk == resource.data.sk - 1)
@@ -133,6 +139,42 @@ service cloud.firestore {
         && existsAfter(/databases/$(database)/documents/photos/$(id));
       allow update: if false;
       allow delete: if isAdmin();
+    }
+
+    // 🧑‍🏫 Person Board receipt: proves 1 point was spent on this post (secret player id stays private)
+    match /pboardReq/{id} {
+      allow read: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['u'])
+        && request.resource.data.u is string
+        && getAfter(playerDoc(request.resource.data.u)).data.p == get(playerDoc(request.resource.data.u)).data.p - 1
+        && getAfter(playerDoc(request.resource.data.u)).data.bl == id
+        && existsAfter(/databases/$(database)/documents/pboard/$(id));
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // 🧑‍🏫 Person Board posts: words + erasing go live at once (words are censored here too),
+    // drawings + photos wait for the admin (ok == false)
+    function cleanText(t) {
+      return !t.lower().matches('.*(fuck|shit|bitch|asshole|dick|cunt|nigg|fag|retard|porn|sex|kys|https?://|www[.]|[.](com|net|org|io|gg)|discord).*')
+        && !t.matches('.*[0-9]{3}[ .-]?[0-9]{3}[ .-]?[0-9]{4}.*');
+    }
+    match /pboard/{id} {
+      allow get, list: if resource.data.ok == true || isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['k', 'n', 'c', 'ok', 't', 'x', 'y', 'col', 'sz', 's', 'img', 'w', 'r'])
+        && request.resource.data.k in ['t', 'd', 'e', 'p']
+        && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 16
+        && fresh(request.resource.data.c)
+        && request.resource.data.ok == (request.resource.data.k in ['t', 'e'])
+        && (request.resource.data.k != 't' || (request.resource.data.t is string
+              && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 60 && cleanText(request.resource.data.t)))
+        && (!(request.resource.data.k in ['d', 'e']) || (request.resource.data.s is string
+              && request.resource.data.s.size() > 0 && request.resource.data.s.size() <= 8000))
+        && (request.resource.data.k != 'p' || (request.resource.data.img is string
+              && request.resource.data.img.size() < 200000
+              && request.resource.data.img.split(',')[0] == 'data:image/jpeg;base64'))
+        && existsAfter(/databases/$(database)/documents/pboardReq/$(id));
+      allow update, delete: if isAdmin();
     }
 
     // 📸 photos: hidden until the admin approves (ok == true)
