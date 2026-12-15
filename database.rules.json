@@ -197,6 +197,17 @@
           }
         }
       }
+    },
+    "event": {
+      ".read": true,
+      ".write": "auth != null && auth.uid == 'O9bgwGrjgRVZUgXKbzf6UsyEzTx2'",
+      "g10k": {
+        ".write": "!data.exists() || data.child('t').val() < now - 600000 || auth != null && auth.uid == 'O9bgwGrjgRVZUgXKbzf6UsyEzTx2'",
+        ".validate": "newData.hasChildren(['t']) && newData.child('t').val() == now",
+        "$o": {
+          ".validate": false
+        }
+      }
     }
   }
 }
