@@ -7,11 +7,11 @@ const page=(location.pathname.split('/').pop()||'index.html').replace('.html',''
 // what each page needs
 const NEED={index:['js','store','fs'],land:['js','gl','three','db','store'],bean:['js','gl','three','store'],gary:['js','gl','three','db','store'],watch:['js','db','rtc','store']}[page]||['js'];
 const T=(ms,p)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r('timeout'),ms))]);
-const ping=async u=>{try{const r=await T(8000,fetch(u,{cache:'no-store'}));return r.status<500}catch(e){return false}};
+const ping=async(u,head)=>{try{const r=await T(15000,fetch(u,{cache:'no-store',method:head?'HEAD':'GET'}));return r.status<500}catch(e){return false}};
 const CHECK={
  js:{n:'Modern JavaScript',fix:'Your browser is too old. Update your phone, or use Chrome.',t:()=>{try{new Function('class A{static{}};let b=null;b??=1;return b?.x');return typeof Promise=='function'&&'noModule' in document.createElement('script')}catch(e){return false}}},
  gl:{n:'3D graphics (WebGL)',fix:'Turn on hardware acceleration in browser settings, or try another browser.',t:()=>{try{const c=document.createElement('canvas');return!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}},
- three:{n:'3D engine file',fix:'The game file did not download. Refresh, or the Wi-Fi may be blocking it.',t:()=>ping(new URL('vendor/three.min.js',location.href).href)},
+ three:{n:'3D engine file',fix:'Blocked on all 3 servers (this site + 2 backups). Try mobile data or another Wi-Fi.',t:async()=>{for(const u of window.THREE_SRC||[new URL('vendor/three.min.js',location.href).href])if(await ping(u,1))return true;return false}},
  db:{n:'Live database (firebaseio.com)',fix:'This Wi-Fi blocks the live server. Try mobile data or another network.',t:()=>ping(DB+'/watch/live.json')},
  fs:{n:'Save server (googleapis.com)',fix:'Leaderboards and saves are blocked on this Wi-Fi. Try mobile data.',t:()=>ping(FSU+'/plays/x?key='+KEY)},
  rtc:{n:'Live video (WebRTC)',fix:'Your browser cannot play live video. Update it or use Chrome/Safari.',t:()=>typeof RTCPeerConnection=='function'},

@@ -130,7 +130,7 @@ canvas#v{display:block;width:100vw;height:100vh}
 <div id="touch" hidden><div id="joy"><div id="knob"></div></div><div id="tbtn"><button id="tJ" aria-label="Jump">⤒</button><button id="tE" aria-label="Use">E</button><button id="tV" aria-label="Vote">V</button><button id="tW" aria-label="Wave">👋</button><button id="tL" aria-label="Laser eyes" hidden>👁️</button></div></div>
 
 <script type="module">
-import * as THREE from './vendor/three.min.js';
+const THREE=await window.loadThree();
 const $=s=>document.querySelector(s);
 const BAD=/\b(fuck|shit|bitch|ass(hole)?|dick|cunt|nigg|fag|retard|porn|sex|kys)\w*/i;
 const DB='https://index-game-50d9c-default-rtdb.firebaseio.com';

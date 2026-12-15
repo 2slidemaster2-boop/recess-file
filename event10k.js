@@ -1,5 +1,8 @@
 /* 🎬 GARY 10K EVENT — pauses every index.games page and plays a cutscene when Gary hits 10,000 clicks.
    Loaded as a classic <script> in <head> of every page, BEFORE the page's own scripts. */
+/* 📦 where the 3D engine can load from: this site first, then backup servers */
+window.THREE_SRC=[new URL('vendor/three.min.js',document.baseURI||location.href).href,'https://cdn.jsdelivr.net/gh/2slidemaster2-boop/recess-file@main/vendor/three.min.js','https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'];
+window.loadThree=async()=>{let err;for(const u of window.THREE_SRC){try{const m=await import(u);if(u!==window.THREE_SRC[0])console.info('3D engine loaded from backup:',u);return m}catch(e){err=e}}const b=document.createElement('div');b.textContent='😵 The 3D engine is blocked on this network (all 3 servers). Try mobile data or another Wi-Fi.';b.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483001;background:#c0182a;color:#fff;font:800 15px system-ui;padding:12px 18px;border-radius:12px;max-width:92vw;text-align:center';(document.body||document.documentElement).append(b);throw err};
 (function(){
 'use strict';
 const DB='https://index-game-50d9c-default-rtdb.firebaseio.com',FSU='https://firestore.googleapis.com/v1/projects/index-game-50d9c/databases/(default)/documents',KEY='AIzaSyB1_akTmDfQE5pxazuamTBdXQvuNdvJvbE',GOAL=10000,WINDOW=150000;
@@ -71,7 +74,7 @@ const SHINE='<svg viewBox="-50 -50 100 100" width="70" height="70"><path d="M0-4
 async function play(o){
  if(playing)return;playing=true;if(!o.preview){ls.s('ev10k_seen','1');EV.happened=true;stopPoll()}
  pause();
- let THREE;try{THREE=await import(new URL('vendor/three.min.js',document.baseURI||location.href).href)}catch(e){THREE=null}
+ let THREE;try{THREE=await window.loadThree()}catch(e){THREE=null}
  const st=document.createElement('style');st.textContent=CSS;document.documentElement.append(st);
  const R=document.createElement('div');R.id='ev10k';R.innerHTML='<canvas></canvas><div class="blk"></div><div class="watch"></div><div class="bar bt"></div><div class="bar bb"></div><div class="stamp">⏸ ALL GAMES PAUSED</div><div class="cap"></div><div class="cnt">9,998</div><div class="flash"></div><div class="title"></div><button class="skip">Skip ⏭</button>';
  document.documentElement.append(R);const $=s=>R.querySelector(s);

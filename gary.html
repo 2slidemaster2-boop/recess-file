@@ -50,7 +50,7 @@ canvas#v{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:po
 <div id="name" hidden><div class="card"><div style="font-size:60px">🐔</div><h2 style="font:900 22px Orbitron;margin:4px 0">GARY CLICKER</h2><p style="font-weight:600;opacity:.85;margin:4px 0">Click Gary. Everyone on Earth shares one count. Your name goes on the leaderboard (and stays the same).</p><input id="nm" maxlength="16" placeholder="Your name"><button class="b" id="nmGo" style="width:100%">🐔 Start clicking</button></div></div>
 
 <script type="module">
-import * as THREE from './vendor/three.min.js';
+const THREE=await window.loadThree();
 const $=s=>document.querySelector(s),TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a);
 const Q=new URLSearchParams(location.search),LOCAL=Q.get('net')=='local';
 const DB='https://index-game-50d9c-default-rtdb.firebaseio.com';
