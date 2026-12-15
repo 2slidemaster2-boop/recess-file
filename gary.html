@@ -193,6 +193,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  ren.render(scene,cam)}
 requestAnimationFrame(loop);
 window.__gary={get C(){return C},get pending(){return pending},get total(){return total},spend,get NAME(){return NAME}};
+window.__3d&&(window.__3d.ok=true,window.__3d.step='running');
 </script>
 </body>
 </html>

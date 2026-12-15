@@ -405,6 +405,7 @@ setInterval(()=>{if(possessed)return;const s=camS.dist*.012,f=(KEY.w||KEY.arrowu
 $('#go').onclick=()=>{$('#start').hidden=true;started=true;toast('🧬 Gen 1: random brains. Expect chaos 🤡',3000)};
 startGen();drawGraph();requestAnimationFrame(loop);
 window.__bel={get beans(){return beans},get dinos(){return dinos},foods,CFG,endGen,possess,smite,spawnDino,get gen(){return gen},get HIST(){return HIST},get golden(){return golden},select(c){selected=c;insp()},camS};
+window.__3d&&(window.__3d.ok=true,window.__3d.step='running');
 </script>
 </body>
 </html>

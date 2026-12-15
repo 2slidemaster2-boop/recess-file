@@ -496,6 +496,7 @@ drawBoards();loop();
 setInterval(()=>{syncPeople();checkVotes()},2000);
 if(isBanned(me))showBan();
 window.__land={ME,NET,players,tally,me,PEOPLE,inArena,ADM,fireLaser,ITEMS,useItem,inHouse,DOORS};
+window.__3d&&(window.__3d.ok=true,window.__3d.step='running');
 </script>
 </body>
 </html>
