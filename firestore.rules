@@ -59,7 +59,7 @@ service cloud.firestore {
     // ⚡ index-points --------------------------------------------------
     function now() { return request.time.toMillis(); }
     function fresh(c) { return c is int && c > now() - 300000 && c < now() + 300000; }
-    function games() { return ['orb', 'noodle', 'bricks', 'meteor', 'match', 'quiz', 'boom']; }
+    function games() { return ['orb', 'blast', 'noodle', 'bricks', 'meteor', 'match', 'quiz', 'boom']; }
     function lbDoc(g) { return /databases/$(database)/documents/lb/$(g); }
     function playerDoc(u) { return /databases/$(database)/documents/players/$(u); }
 
