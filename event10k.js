@@ -19,6 +19,8 @@ function resume(){if(!P)return;off+=oN()-pAt;P=false;const q=Q;Q=[];for(const id
 let playing=false,onKey=null;
 for(const ev of ['keydown','keyup','keypress'])window.addEventListener(ev,e=>{if(!playing)return;e.stopImmediatePropagation();if(ev=='keydown'&&onKey)onKey(e);if(e.key==' '||e.key.startsWith('Arrow'))e.preventDefault()},true);
 
+/* ---------- 🧓 old-browser warning: if a game's script can't even be read, say so instead of dead buttons ---------- */
+addEventListener('error',e=>{if(!/SyntaxError|Unexpected|import/i.test(e.message||'')||document.getElementById('oldbw'))return;const d=document.createElement('div');d.id='oldbw';d.textContent='😵 Your browser is too old for this game. Update your phone/browser (or try Chrome) and it should work!';d.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483001;background:#c0182a;color:#fff;font:800 15px system-ui;padding:12px 18px;border-radius:12px;max-width:92vw;text-align:center';(document.body||document.documentElement).append(d)});
 /* ---------- 📣 the trigger ---------- */
 async function getJ(u){const r=await fetch(u);if(!r.ok)throw r.status;return r.json()}
 async function counts(){const c=await getJ(DB+'/gary/c.json')||{};let b=0;try{const r=await fetch(FSU+'/gary/bombs?key='+KEY);if(r.ok){const f=(await r.json()).fields||{};b=+(f.s&&f.s.integerValue||0)}}catch(e){}

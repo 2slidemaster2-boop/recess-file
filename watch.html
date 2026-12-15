@@ -178,13 +178,15 @@ let vpc=null,vsid=null,vSig=null,vHb=0,vRetry=0,vIce=new Set(),vPend=[];
 async function joinStream(){if(ADM.on)return;leaveStream(true);
  vSig=sub('/watch/sig/'+me,onViewerSig);await hb();vHb=setInterval(hb,15000)}
 async function hb(){try{await put('/watch/v/'+me,{t:TS,r:vRetry,n:(myName||'viewer').slice(0,20)})}catch(e){}}
-function leaveStream(quiet){clearInterval(vHb);vSig&&vSig.close();vSig=null;if(vpc){vpc.close();vpc=null}vsid=null;$('#scr').srcObject=null;$('#camv').srcObject=null;$('#mic').srcObject=null;if(!quiet)put('/watch/v/'+me,null).catch(()=>{});$('#unmute').hidden=true}
+let vSlowT=0;function vStat(m){let e=document.getElementById('vst');if(!e){e=document.createElement('div');e.id='vst';e.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;max-width:86%;background:#000c;color:#fff;font:700 15px system-ui;padding:12px 16px;border-radius:12px;text-align:center;pointer-events:none';$('#scr').parentElement.append(e)}e.textContent=m;e.hidden=!m||ADM.on||!LIVE.on}
+function leaveStream(quiet){clearTimeout(vSlowT);vStat('');clearInterval(vHb);vSig&&vSig.close();vSig=null;if(vpc){vpc.close();vpc=null}vsid=null;$('#scr').srcObject=null;$('#camv').srcObject=null;$('#mic').srcObject=null;if(!quiet)put('/watch/v/'+me,null).catch(()=>{});$('#unmute').hidden=true}
 async function onViewerSig(s){if(!s||!s.o)return;
  if(s.o.sid!==vsid){vsid=s.o.sid;vIce=new Set();vPend=[];if(vpc)vpc.close();const pc=vpc=new RTCPeerConnection(ICE);
   const ms={scr:new MediaStream(),cam:new MediaStream(),mic:new MediaStream()};$('#scr').srcObject=ms.scr;$('#camv').srcObject=ms.cam;$('#mic').srcObject=ms.mic;
   pc.ontrack=e=>{const mid=e.transceiver.mid;const tgt=mid=='0'||mid=='1'?ms.scr:mid=='2'?ms.cam:ms.mic;tgt.addTrack(e.track);if(mid=='3'||mid=='1')tryUnmute()};
   pc.onicecandidate=e=>{if(e.candidate)push('/watch/sig/'+me+'/iv',JSON.stringify({sid:vsid,c:e.candidate.toJSON()})).catch(()=>{})};
-  pc.onconnectionstatechange=()=>{const st=pc.connectionState;if(st=='connected')toast('📺 Connected to the stream!');if(st=='failed'&&pc===vpc){vRetry++;toast('😵 Video connection failed. Retrying…');hb()}};
+  vStat('⏳ Connecting to the stream…');clearTimeout(vSlowT);vSlowT=setTimeout(()=>{if(pc===vpc&&pc.connectionState!='connected')vStat('🐢 Still connecting… school Wi-Fi can block live video. Mobile data usually works!')},12000);
+  pc.onconnectionstatechange=()=>{const st=pc.connectionState;if(st=='connected'){toast('📺 Connected to the stream!');vStat('')}if(st=='failed'&&pc===vpc){vRetry++;vStat(vRetry>=2?'🚫 This Wi-Fi is blocking live video 😭 Try mobile data, or just hang out in chat! Retrying…':'😵 Connection hiccup. Retrying…');hb()}};
   try{await pc.setRemoteDescription({type:'offer',sdp:s.o.sdp});const an=await pc.createAnswer();await pc.setLocalDescription(an);await put('/watch/sig/'+me+'/a',{sid:vsid,sdp:an.sdp});for(const c of vPend)pc.addIceCandidate(c).catch(()=>{});vPend=[]}catch(e){console.warn(e)}}
  for(const k in s.ia||{}){if(vIce.has(k))continue;vIce.add(k);try{const d=JSON.parse(s.ia[k]);if(d.sid!==vsid)continue;if(vpc.remoteDescription)vpc.addIceCandidate(d.c).catch(()=>{});else vPend.push(d.c)}catch(e){}}}
 function tryUnmute(){const a=$('#mic'),v=$('#scr');a.muted=false;v.muted=false;const p=a.play();if(p)p.catch(()=>{if(!vpc)return;a.muted=true;$('#unmute').hidden=false})}
