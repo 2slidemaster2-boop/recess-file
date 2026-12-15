@@ -161,6 +161,20 @@
             ".validate": false
           }
         }
+      },
+      "poll": {
+        ".read": true,
+        ".write": "auth != null && auth.uid == 'O9bgwGrjgRVZUgXKbzf6UsyEzTx2'"
+      },
+      "votes": {
+        ".read": true,
+        ".write": "auth != null && auth.uid == 'O9bgwGrjgRVZUgXKbzf6UsyEzTx2'",
+        "$pid": {
+          "$voter": {
+            ".write": "!data.exists() && $voter.length >= 12 && $voter.length <= 32 && root.child('watch/poll').child('id').val() == $pid && !root.child('watch/poll').child('x').exists() && now < root.child('watch/poll').child('st').val() + root.child('watch/poll').child('dur').val()",
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < root.child('watch/poll').child('n').val() && newData.val() % 1 == 0"
+          }
+        }
       }
     }
   }

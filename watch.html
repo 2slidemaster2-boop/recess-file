@@ -60,6 +60,13 @@ input,select{font:600 14px Rubik;background:#0e0e10;color:#fff;border:2px solid 
 #cin .meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-top:6px;opacity:.75;font-weight:700}
 #emo{position:absolute;bottom:100%;left:10px;right:10px;background:#1f1f23;border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;grid-template-columns:repeat(8,1fr);gap:4px;box-shadow:0 -8px 30px #0008}
 #emo button{font-size:20px;background:none;border:0;cursor:pointer;border-radius:6px;padding:4px}#emo button:hover{background:#ffffff14}
+#poll{margin:8px;padding:12px;border-radius:10px;background:linear-gradient(135deg,#2a1060,#1f1f23);border:2px solid var(--pu);box-shadow:0 6px 20px #0008;position:relative;overflow:hidden;animation:pin .35s cubic-bezier(.3,1.5,.5,1)}@keyframes pin{from{transform:translateY(-14px);opacity:0}}
+#poll .pq{font-weight:800;font-size:15px;margin:2px 0 8px;padding-right:44px}#poll .pt{position:absolute;right:10px;top:10px;font:800 12px Rubik;background:#0008;padding:3px 7px;border-radius:6px}#poll .ph{font:800 10.5px Rubik;letter-spacing:1px;color:#bf94ff}
+.po{position:relative;display:block;width:100%;text-align:left;margin:5px 0;padding:8px 10px;border-radius:8px;border:2px solid #ffffff22;background:#0e0e10;color:#fff;font:700 13.5px Rubik;cursor:pointer;overflow:hidden}.po:hover:not(:disabled){border-color:var(--pu)}.po:disabled{cursor:default}
+.po i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#9147ff88,#ff3d9a66);transition:width .5s;z-index:0}.po span,.po b{position:relative;z-index:1}.po b{float:right}.po.mine{border-color:var(--yl)}.po.win{border-color:#5dff8a;box-shadow:0 0 14px #5dff8a66}
+#poll .pf{font-size:12px;font-weight:700;opacity:.75;margin-top:4px;display:flex;justify-content:space-between}
+.cf{position:absolute;width:7px;height:11px;top:-12px;animation:cf 1.6s ease-in forwards;z-index:2}@keyframes cf{to{transform:translate(var(--dx),260px) rotate(720deg);opacity:0}}
+#pmk .opt{display:flex;gap:6px;margin:5px 0}#pmk .opt input{flex:1}
 #toast{position:fixed;left:50%;top:62px;transform:translate(-50%,-30px);opacity:0;background:#1f1f23;border:2px solid var(--pu);padding:10px 16px;border-radius:10px;font-weight:800;z-index:9;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:520px){#net{display:none}#top .tag{display:none}}@media (max-width:900px){#app{display:block;height:auto}#side{height:70vh;border-left:0;border-top:1px solid #000}#player{max-height:none}#info .st{margin-left:0}}
 </style>
@@ -84,12 +91,16 @@ input,select{font:600 14px Rubik;background:#0e0e10;color:#fff;border:2px solid 
    <div class="row"><input id="aTitle" maxlength="80" placeholder="Stream title" style="flex:1;min-width:200px" value="Playing index.games!"><button class="b red" id="aGo">🔴 GO LIVE</button></div>
    <div class="row src"><button class="b g" id="sS">🖥 Share screen</button><button class="b g" id="sC">📷 Camera</button><button class="b g" id="sM">🎤 Mic</button></div>
    <div class="row"><button class="b g" id="aClear">🧹 Clear chat</button><small id="aStat">Not live. Pick your sources, then hit GO LIVE.</small></div>
+   <h3 style="margin-top:16px">📊 POLL</h3>
+   <div id="pmk"><input id="pQ" maxlength="90" placeholder="Ask a question… (e.g. What game next?)" style="width:100%"><div id="pOpts"></div>
+    <div class="row"><button class="b g" id="pAdd">➕ Option</button><select id="pDur"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select><button class="b" id="pGo">📊 Start poll</button><button class="b g" id="pEnd" hidden>⏹ End poll</button><button class="b g" id="pDel" hidden>🗑 Remove</button></div></div>
    <small>Viewers connect straight to your computer, so it works best with up to ~20 viewers. Some school networks block video calls, and then a viewer may only see chat.</small>
   </div>
   <details id="admlog"><summary>🔐 Admin</summary><form id="alog"><input id="aem" type="email" autocomplete="username" placeholder="Admin email"><input id="apw" type="password" autocomplete="current-password" placeholder="Password"><button class="b">Log in</button></form><div id="amsg"></div></details>
  </div>
  <div id="side">
   <div class="hd">STREAM CHAT</div>
+  <div id="poll" hidden></div>
   <div id="msgs"></div>
   <button class="b" id="more" hidden>⬇ More messages</button>
   <div id="cin">
@@ -269,6 +280,31 @@ function floatRx(e){const p=$('#player'),f=document.createElement('div');f.class
 $('#aClear').onclick=async()=>{if(!confirm('Clear the whole chat for everyone?'))return;try{await put('/watch/chat',null,true);MS.innerHTML='';SEEN.clear();sysMsg('🧹 Chat was cleared by the streamer')}catch(e){toast('😵 Could not clear')}};
 function secretCmd(t){if(t.toLowerCase()=='!gary'){const g=document.createElement('div');g.id='gary';g.innerHTML='<i>🐔</i>';document.getElementById('gary')?.remove();$('#player').append(g);setTimeout(()=>g.remove(),6200);return true}return false}
 
+
+/* ---------- polls ---------- */
+let POLL=null,VOTES={},pTick=0,pDone='';let voter=null;try{voter=localStorage.getItem('w_voter')}catch(e){}if(!voter){voter=rid(20);try{localStorage.setItem('w_voter',voter)}catch(e){}}
+let vSub=null;
+sub('/watch/poll',p=>{POLL=p&&p.id?p:null;if(vSub){vSub.close();vSub=null}VOTES={};if(POLL){vSub=sub('/watch/votes/'+POLL.id,v=>{VOTES=v||{};drawPoll()})}drawPoll();admPollUI()});
+const pOpen=()=>POLL&&!POLL.x&&Date.now()<POLL.end;
+function drawPoll(){const el=$('#poll');if(!POLL){el.hidden=true;return}el.hidden=false;const n=POLL.o.length,c=Array(n).fill(0);for(const k in VOTES){const v=VOTES[k];if(v>=0&&v<n)c[v]++}const tot=c.reduce((a,b)=>a+b,0),mine=VOTES[voter],open=pOpen(),best=Math.max(...c);
+ const left=Math.max(0,POLL.end-Date.now());
+ el.innerHTML=`<div class="ph">📊 ${open?'POLL':'POLL ENDED'}</div><div class="pt">${open?fmt(left):'🏁'}</div><div class="pq">${esc(POLL.q)}</div>`+POLL.o.map((o,i)=>{const pc=tot?Math.round(c[i]/tot*100):0;return`<button class="po${mine===i?' mine':''}${!open&&tot&&c[i]==best?' win':''}" data-i="${i}" ${open&&mine==null&&!ADM.on?'':'disabled'}><i style="width:${mine!=null||!open||ADM.on?pc:0}%"></i><span>${!open&&tot&&c[i]==best?'🏆 ':''}${esc(o)}</span><b>${mine!=null||!open||ADM.on?pc+'%':''}</b></button>`}).join('')+`<div class="pf"><span>🗳 ${tot} vote${tot==1?'':'s'}</span><span>${ADM.on?'you can\'t vote on your own poll':mine!=null?'✅ voted!':open?'tap to vote':''}</span></div>`;
+ el.querySelectorAll('.po:not(:disabled)').forEach(b=>b.onclick=()=>vote(+b.dataset.i));
+ if(!open&&tot&&pDone!==POLL.id){pDone=POLL.id;confetti(el)}}
+setInterval(()=>{if(POLL&&!POLL.x&&Date.now()<POLL.end+1500)drawPoll()},1000);
+async function vote(i){if(!pOpen()||VOTES[voter]!=null)return;VOTES[voter]=i;drawPoll();try{await put('/watch/votes/'+POLL.id+'/'+voter,i)}catch(e){delete VOTES[voter];drawPoll();toast('😵 Vote did not count (poll closed?)')}}
+function confetti(el){const C=['#ff3d9a','#22e4ff','#ffe14d','#5dff8a','#9147ff'];for(let i=0;i<40;i++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'%';d.style.background=C[i%5];d.style.setProperty('--dx',(Math.random()*80-40)+'px');d.style.animationDelay=Math.random()*.4+'s';el.append(d);setTimeout(()=>d.remove(),2200)}}
+// streamer: build + run polls
+function optRow(v=''){const r=document.createElement('div');r.className='opt';r.innerHTML='<input maxlength="40" placeholder="Option"><button class="b g" title="Remove">✕</button>';r.querySelector('input').value=v;r.querySelector('button').onclick=()=>{if($('#pOpts').children.length>2)r.remove()};$('#pOpts').append(r)}
+optRow('Yes 👍');optRow('No 👎');
+$('#pAdd').onclick=()=>{if($('#pOpts').children.length<5)optRow();else toast('5 options max!')};
+function admPollUI(){if(!ADM.on)return;const open=pOpen();$('#pGo').hidden=open;$('#pEnd').hidden=!open;$('#pDel').hidden=!POLL||open}
+$('#pGo').onclick=async()=>{const q=$('#pQ').value.trim(),o=[...$('#pOpts').querySelectorAll('input')].map(x=>x.value.trim()).filter(Boolean);
+ if(!q)return toast('❓ Type a question first');if(o.length<2)return toast('Need at least 2 options');if([q,...o].some(t=>BAD.test(t)||LINK.test(t)))return toast('🙅 Keep it school-friendly');
+ const dur=+$('#pDur').value*1000,id=Date.now().toString(36)+rid(4);
+ try{await put('/watch/poll',{id,q:q.slice(0,90),o:o.slice(0,5).map(x=>x.slice(0,40)),n:o.length,st:TS,dur,end:Date.now()+dur},true);toast('📊 Poll started!');sysMsg('📊 New poll: '+q)}catch(e){toast('😵 Could not start poll ('+e.message+')')}};
+$('#pEnd').onclick=async()=>{try{await put('/watch/poll/x',true,true);await put('/watch/poll/end',Date.now(),true)}catch(e){toast('😵 '+e.message)}};
+$('#pDel').onclick=async()=>{try{const id=POLL&&POLL.id;await put('/watch/poll',null,true);if(id)await put('/watch/votes/'+id,null,true)}catch(e){toast('😵 '+e.message)}};
 if(ADM.on)admUI();
 window.__w={get LIVE(){return LIVE},PEERS,ADM,get vpc(){return vpc},toggleSrc,send};
 </script>
