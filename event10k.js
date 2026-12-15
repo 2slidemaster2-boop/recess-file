@@ -1,7 +1,7 @@
 /* 🎬 GARY 10K EVENT — pauses every index.games page and plays a cutscene when Gary hits 10,000 clicks.
    Loaded as a classic <script> in <head> of every page, BEFORE the page's own scripts. */
 /* 📦 where the 3D engine can load from: this site first, then backup servers */
-window.THREE_SRC=[new URL('vendor/three.min.js',document.baseURI||location.href).href,'https://cdn.jsdelivr.net/gh/2slidemaster2-boop/recess-file@main/vendor/three.min.js','https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'];
+window.THREE_SRC=[...(window.__THREE_BLOB?[window.__THREE_BLOB]:[]),new URL('vendor/three.min.js',document.baseURI||location.href).href,'https://cdn.jsdelivr.net/gh/2slidemaster2-boop/recess-file@main/vendor/three.min.js','https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'];
 /* status box while the 3D engine loads, so a stuck download is visible */
 window.__3d={step:'starting',ok:false,crash:null};
 const _3box=m=>{let b=document.getElementById('ld3');if(!m){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='ld3';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147482500;background:#16101fee;color:#fff;font:700 14px/1.4 system-ui;padding:10px 16px;border-radius:12px;border:2px solid #22e4ff;max-width:92vw;text-align:center';(document.body||document.documentElement).append(b)}b.textContent=m};

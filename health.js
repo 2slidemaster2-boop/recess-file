@@ -35,7 +35,7 @@ addEventListener('load',()=>setTimeout(()=>run(false),2500));
 const here=Date.parse(document.lastModified)||Date.now();let shown=false;
 const busy=()=>!!document.getElementById('ev10k')||(page=='index'&&document.documentElement.classList.contains('playing'))||(page=='index'&&document.body&&document.body.classList.contains('playing'))||page=='land'||page=='bean'||page=='watch'||(page=='gary'&&document.hasFocus()&&Date.now()-lastAct<20000);
 let lastAct=0;['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>lastAct=Date.now(),true));
-async function upd(){if(shown||document.hidden)return;try{const r=await fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'});const lm=Date.parse(r.headers.get('last-modified')||'');if(!lm||lm<=here+3000)return;shown=true;banner()}catch(e){}}
+async function upd(){if(shown||document.hidden||!/^https?:/.test(location.protocol))return;try{const r=await fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'});const lm=Date.parse(r.headers.get('last-modified')||'');if(!lm||lm<=here+3000)return;shown=true;banner()}catch(e){}}
 function banner(){style();const d=document.createElement('div');d.id='hup';let n=8;const auto=!busy();d.innerHTML='<span>🆕 index.games just got updated!</span><button>Update now</button>'+(auto?'<button class="l">Later</button>':'');document.body.append(d);
  const go=()=>location.reload();d.querySelector('button').onclick=go;
  if(auto){const sp=d.querySelector('span'),l=d.querySelector('.l');let tm=setInterval(()=>{n--;sp.textContent='🆕 New update! Refreshing in '+n+'s…';if(n<=0){clearInterval(tm);if(busy()){sp.textContent='🆕 index.games just got updated!';l.remove()}else go()}},1000);l.onclick=()=>{clearInterval(tm);d.remove()}}}
