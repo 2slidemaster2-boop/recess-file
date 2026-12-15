@@ -19,7 +19,7 @@ canvas#v{display:block;width:100vw;height:100vh}
 #top{position:fixed;left:12px;top:12px;padding:10px 14px;z-index:5;min-width:210px}
 #top h1{margin:0 0 4px;font:900 20px Orbitron;background:linear-gradient(90deg,#5dff8a,#22e4ff,#ff3d9a);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:1px}
 #top .row{display:flex;gap:12px;font-weight:700;font-size:14px;flex-wrap:wrap}#top .row span b{color:var(--yl)}
-#back{position:fixed;left:12px;bottom:12px;z-index:5;text-decoration:none}
+
 #panel{position:fixed;right:12px;top:12px;bottom:84px;width:300px;padding:12px;z-index:5;overflow:auto;transition:transform .3s}
 #panel.hide{transform:translateX(calc(100% + 20px))}
 #ptog{position:fixed;right:12px;top:12px;z-index:6;display:none}
@@ -33,8 +33,8 @@ canvas#v{display:block;width:100vw;height:100vh}
 #insp{border-top:1px dashed #ffffff33;margin-top:10px;padding-top:10px}
 #insp .nm{font:900 15px Orbitron}#insp .st{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12.5px;font-weight:700;margin:6px 0}
 .bar{height:10px;border-radius:6px;background:#ffffff1a;overflow:hidden;margin:4px 0 8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff3d6a,#ffe14d,#5dff8a);transition:width .1s}
-#tools{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;padding:8px;z-index:5;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);flex-wrap:nowrap}@media (max-width:900px){#tools{flex-wrap:wrap}}
-#tools .b{padding:8px 11px;font-size:13px;white-space:nowrap}#tools .b.on{outline:3px solid var(--yl);outline-offset:2px}
+#tools{position:fixed;left:calc((100vw - 324px)/2);bottom:12px;transform:translateX(-50%);display:flex;gap:6px;padding:8px;z-index:5;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);flex-wrap:nowrap}@media (max-width:900px){#tools{flex-wrap:wrap}}
+#tools .b{padding:7px 9px;font-size:12.5px;white-space:nowrap}@media (max-width:1180px){#tools{flex-wrap:wrap!important;left:50%}}#tools .b.on{outline:3px solid var(--yl);outline-offset:2px}
 #tools .sep{width:2px;background:#ffffff22;margin:0 2px}
 #toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-160%);z-index:30;padding:10px 18px;font-weight:800;border:2px solid var(--gr);transition:transform .35s cubic-bezier(.3,1.5,.5,1);max-width:90vw;text-align:center}
 #toast.on{transform:translate(-50%,0)}
@@ -52,17 +52,17 @@ canvas#v{display:block;width:100vw;height:100vh}
 #end{position:fixed;inset:0;z-index:35;display:grid;place-items:center;background:#05010fb0;pointer-events:none;opacity:0;transition:opacity .4s}
 #end.on{opacity:1}
 #end .card{padding:18px 26px;text-align:center;font-weight:800}#end .t{font:900 28px Orbitron;color:var(--yl)}
-@media (max-width:760px){#panel{top:auto;bottom:84px;height:46vh;width:calc(100vw - 24px)}#panel.hide{transform:translateY(calc(100% + 100px))}#ptog{display:block;top:auto;bottom:84px}#top{min-width:0;font-size:12px}#back{display:none}}
+@media (max-width:760px){#panel{top:auto;bottom:84px;height:46vh;width:calc(100vw - 24px)}#panel.hide{transform:translateY(calc(100% + 100px))}#ptog{display:block;top:auto;bottom:84px}#top{min-width:0;font-size:12px}}
 </style>
 </head>
 <body>
 <canvas id="v"></canvas>
 <div id="flash"></div>
-<div id="top" class="card"><h1>BELEVULTION</h1>
+<div id="top" class="card"><a href="index.html" style="float:right;color:#fff9;font-weight:800;font-size:12px;text-decoration:none;margin:3px 0 0 10px">⬅ index.games</a><h1>BELEVULTION</h1>
  <div class="row"><span>🧬 Gen <b id="gen">1</b></span><span>🫘 <b id="ba">0</b></span><span>🦖 <b id="da">0</b></span><span>⏱ <b id="gt">0</b>s</span></div>
  <div class="row" style="font-size:12px;opacity:.85;margin-top:3px"><span>🏆 top eater: <b id="te">0</b> 🍎</span><span>👑 last champ: <b id="lc">-</b></span></div>
 </div>
-<a id="back" class="b g" href="index.html">⬅ index.games</a>
+
 <button id="ptog" class="b g">🎛️</button>
 <div id="panel" class="card">
  <h2>🎛️ GOD PANEL</h2>
@@ -78,7 +78,7 @@ canvas#v{display:block;width:100vw;height:100vh}
 </div>
 <div id="tools" class="card">
  <button class="b g on" data-t="sel">👆 Select</button><button class="b g" data-t="smite">⚡ Smite</button><button class="b g" data-t="dino">🦖 Place dino</button><button class="b g" data-t="food">🍎 Drop food</button>
- <span class="sep"></span><button class="b g" id="pause">❚❚</button><button class="b g sp" data-s="1">1x</button><button class="b g sp" data-s="2">2x</button><button class="b g sp" data-s="5">5x</button><button class="b g sp" data-s="10">10x</button>
+ <span class="sep"></span><button class="b g" id="pause">❚❚</button><button class="b g sp" data-s="1">1x</button><button class="b g sp" data-s="2">2x</button><button class="b g sp" data-s="5">5x</button><button class="b g sp" data-s="10">10x</button><button class="b g sp" data-s="1000" title="TURBO EVOLUTION">1000x</button><span class="sep"></span><button class="b g" id="tNext">⏭ Next gen</button><button class="b g" id="hideGen">🙈 Hide GEN</button>
 </div>
 <div id="me" class="card" hidden><div class="big" id="meN">You are a bean</div><div class="bar"><i id="meH"></i></div><div id="meS" style="font-weight:700;font-size:13px"></div><div class="k">WASD / arrows to move · Esc to leave</div><button class="b g" id="meX" style="margin-top:6px;padding:6px 12px">🚪 Leave body</button></div>
 <div id="toast" class="card"></div>
@@ -149,7 +149,7 @@ const PN=1500,pGeo=new THREE.BufferGeometry(),pPos=new Float32Array(PN*3),pCol=n
 pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));pGeo.setAttribute('color',new THREE.BufferAttribute(pCol,3));
 const pts=new THREE.Points(pGeo,new THREE.PointsMaterial({size:.35,vertexColors:true,transparent:true,depthWrite:false}));pts.frustumCulled=false;scene.add(pts);
 const _c=new THREE.Color();
-function burst(x,y,z,n,cols,sp=6,up=4){for(let i=0;i<n;i++){if(PS.length>=PN)PS.shift();_c.set(cols[i%cols.length]);PS.push({x,y,z,vx:rnd(-1,1)*sp,vy:rnd(.2,1)*up,vz:rnd(-1,1)*sp,l:1,r:_c.r,g:_c.g,b:_c.b})}}
+function burst(x,y,z,n,cols,sp=6,up=4){if(CFG.speed>=100)return;for(let i=0;i<n;i++){if(PS.length>=PN)PS.shift();_c.set(cols[i%cols.length]);PS.push({x,y,z,vx:rnd(-1,1)*sp,vy:rnd(.2,1)*up,vz:rnd(-1,1)*sp,l:1,r:_c.r,g:_c.g,b:_c.b})}}
 function stepParts(dt){for(let i=PS.length-1;i>=0;i--){const p=PS[i];p.l-=dt*1.4;if(p.l<=0){PS.splice(i,1);continue}p.vy-=12*dt;p.x+=p.vx*dt;p.y=Math.max(.05,p.y+p.vy*dt);p.z+=p.vz*dt}
  for(let i=0;i<PN;i++){const p=PS[i];if(p){pPos[i*3]=p.x;pPos[i*3+1]=p.y;pPos[i*3+2]=p.z;pCol[i*3]=p.r*p.l;pCol[i*3+1]=p.g*p.l;pCol[i*3+2]=p.b*p.l}else pPos[i*3+1]=-99}
  pGeo.attributes.position.needsUpdate=pGeo.attributes.color.needsUpdate=true}
@@ -232,7 +232,7 @@ function endGen(){
  lastChamp={name:best.name.split(' #')[0]+' #'+best.id,t:{...best.t},hue:best.hue,brain:copyBrain(best.brain,0),id:best.id};
  if(possessed){unpossess(`🏁 Gen over! You ate ${possessed.eaten} 🍎`+(possessed===best?' and YOU are the champion 👑!':''))}
  $('#endT').textContent=`GEN ${gen} OVER`;$('#endS').innerHTML=`👑 Champion: <b>${best.name}</b> ate <b>${best.eaten}</b> 🍎<br>Its ${CFG.beans-1} babies are hatching…`;
- const e=$('#end');e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600);
+ const e=$('#end');if(!CFG.hideGen)e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600);
  gen++;startGen()}
 
 /* ---------- simulation ---------- */
@@ -351,17 +351,18 @@ const sl=(id,v,f)=>{const s=$('#s'+id);s.oninput=()=>{f(+s.value);$('#v'+id).tex
 sl('B',v=>v,v=>CFG.beans=v);sl('F',v=>v,v=>{CFG.food=v;syncFood()});sl('M',v=>(v/100).toFixed(2),v=>CFG.mut=v/100);sl('L',v=>v,v=>CFG.len=v);
 $('#bDino').onclick=()=>{spawnDino(null,null,champDino);CFG.dinos++;toast('🦖 A dino appeared! RUN, BEANS!')};
 $('#bNoDino').onclick=()=>{for(const d of dinos){burst(d.x,1,d.z,20,['#8a6a4a','#fff'],4,4);disposeModel(d.m);if(d===possessed)unpossess()}dinos=[];CFG.dinos=0;toast('🚫 Dinos removed. Beans are safe… for now.')};
-$('#bNext').onclick=()=>endGen();
+$('#bNext').onclick=$('#tNext').onclick=()=>endGen();
+{const hb=$('#hideGen'),set=v=>{CFG.hideGen=v;hb.textContent=v?'👁 Show GEN':'🙈 Hide GEN';hb.classList.toggle('on',v);if(v)$('#end').classList.remove('on');try{localStorage.setItem('bel_hidegen',v?1:0)}catch(e){}};try{set(localStorage.getItem('bel_hidegen')=='1')}catch(e){}hb.onclick=()=>set(!CFG.hideGen)}
 $('#bReset').onclick=()=>{if(possessed)unpossess();lastChamp=null;champDino=null;HIST=[];gen=1;drawGraph();startGen();toast('♻️ Fresh start: Gen 1, random brains!')};
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;document.querySelectorAll('[data-t]').forEach(o=>o.classList.toggle('on',o===b));cv.style.cursor=tool=='smite'?'crosshair':tool=='sel'?'':'copy'});
-document.querySelectorAll('.sp').forEach(b=>b.onclick=()=>{CFG.speed=+b.dataset.s;CFG.paused=false;$('#pause').textContent='❚❚';document.querySelectorAll('.sp').forEach(o=>o.classList.toggle('on',o===b))});document.querySelector('.sp').classList.add('on');
+document.querySelectorAll('.sp').forEach(b=>b.onclick=()=>{CFG.speed=+b.dataset.s;if(CFG.speed>=100)toast('🚀 TURBO EVOLUTION! Generations go brrr');CFG.paused=false;$('#pause').textContent='❚❚';document.querySelectorAll('.sp').forEach(o=>o.classList.toggle('on',o===b))});document.querySelector('.sp').classList.add('on');
 $('#pause').onclick=()=>{CFG.paused=!CFG.paused;$('#pause').textContent=CFG.paused?'▶':'❚❚'};
 $('#ptog').onclick=()=>$('#panel').classList.toggle('hide');if(innerWidth<=760)$('#panel').classList.add('hide');
 let tT=0;function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),Math.max(ms,1600+m.split(' ').length*440))}
 let kb='';function secretKey(k){if(k.length!=1)return;kb=(kb+k).slice(-8)}
 
 /* ---------- render / animate ---------- */
-let simT=0;
+let simT=0,turboRate=0;
 function animate(dt,rt){
  for(const b of beans){const m=b.m,u=m.userData;
   if(!b.alive){b.dead+=dt;if(b.crispy){u.mat.color.lerp(new THREE.Color('#1a1008'),.2);u.mat.emissive&&u.mat.emissive.set('#000')}const k=b.dead/.45;m.scale.set(1+k*.6,Math.max(.01,1-k),1+k*.6);if(b.dead>.45&&!b.gone){b.gone=1;disposeModel(m)}continue}
@@ -394,7 +395,7 @@ function animate(dt,rt){
 
 let last=performance.now(),uiT=0,started=false;
 function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/1000);last=now;const rt=now/1000;
- if(started&&!CFG.paused){const n=CFG.speed;for(let i=0;i<n;i++)step(dt);simT+=dt*n;animate(dt*n>0.2?.2:dt*Math.min(n,3),rt)}else animate(0,rt);
+ if(started&&!CFG.paused){const n=CFG.speed;if(n>=100){const t0=performance.now();let i=0;while(i<n&&performance.now()-t0<14){step(1/60);i++}turboRate=i/60/Math.max(dt,1/240)}else for(let i=0;i<n;i++)step(dt);animate(n>=100?.05:dt*Math.min(n,3),rt)}else animate(0,rt);
  stepParts(dt);updCam(dt);ren.render(scene,cam);
  uiT-=dt;if(uiT<=0){uiT=.1;const al=beans.filter(b=>b.alive);$('#ba').textContent=al.length+'/'+CFG.beans;$('#da').textContent=dinos.filter(d=>d.alive).length;$('#gt').textContent=Math.max(0,CFG.len-gT).toFixed(0);$('#te').textContent=al.length?Math.max(...beans.map(b=>b.eaten)):0;
   if(selected&&selected.alive){const h=$('#iH');if(h)h.style.width=(selected.hunger/selected.full*100)+'%';const e=$('#iE');if(e)e.textContent=selected.eaten;drawBrain()}
