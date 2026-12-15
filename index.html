@@ -714,10 +714,14 @@ const streamer=new AI.T.TextStreamer(AI.gen.tokenizer,{skip_prompt:true,skip_spe
 try{const o=await AI.gen(msgs,{max_new_tokens:180,do_sample:true,temperature:.7,top_p:.9,repetition_penalty:1.1,streamer});const a=o[0].generated_text.at(-1).content.trim();if(!el){dots.remove();el=say('','a')}el.textContent=a;AI.hist.push({role:'assistant',content:a})}
 catch(e){dots.remove();say('⚠️ My brain glitched. Try again!','a');console.error(e)}AI.busy=0}
 if(window.claude&&claude.use)$('#msel option[value=local]').remove();
+// 🏫 Built-in brain: on the GitHub site the school brain loads by itself in the background, so Byte is ready when you open it
+const autoBrain=()=>{const ld=$('#load'),ms=$('#msel');if(AI.gen||ld.disabled||!ms.querySelector('option[value=local]'))return;const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;ms.value='local';ld.click()};
+if(!(window.claude&&claude.use))(window.requestIdleCallback||setTimeout)(()=>setTimeout(autoBrain,6000),{timeout:4000});
+
 $('#bf').onsubmit=e=>{e.preventDefault();ask(bi.value);bi.value=''};
 $('#chips').innerHTML=['Tell a joke','12*7+3','What can you do?','Recommend a game','Rock'].map(c=>`<button type="button">${c}</button>`).join('');
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(b)ask(b.textContent)};
-function bot(){if(!log.children.length)say('Hi'+(mem2.name?' '+mem2.name:'')+'! I\'m Byte 🤖 A tiny AI that runs right here, no internet needed. Ask me anything, or tap a button below!','a');setTimeout(()=>bi.focus(),500)}
+function bot(){if(!(window.claude&&claude.use))autoBrain();if(!log.children.length)say('Hi'+(mem2.name?' '+mem2.name:'')+'! I\'m Byte 🤖 A tiny AI that runs right here, no internet needed. Ask me anything, or tap a button below!','a');setTimeout(()=>bi.focus(),500)}
 let qt=[];const qclr=()=>{qt.forEach(clearTimeout);qt.forEach(clearInterval);qt=[]};
 const QS=[
 {q:'Click the <b>biggest</b> number.',a:()=>[['9'],['12'],['<small style="font-size:11px">1000</small>',1],['99']]},
