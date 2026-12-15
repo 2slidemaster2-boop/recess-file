@@ -317,7 +317,10 @@ button.ghost{background:#ffffff18;border:2px solid #ffffff40}
 @media (prefers-reduced-motion:reduce){#mem *,#mem button{animation:none!important;transition:none!important}}
 footer{text-align:center;padding:24px;opacity:.6;font-size:13px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.flive{position:absolute;right:10px;bottom:10px;font:8px 'Press Start 2P',monospace;color:#fff;background:#000a;padding:5px 7px;border-radius:6px;pointer-events:none;animation:flv 1.2s steps(2) infinite}@keyframes flv{50%{color:#ff4d6d}}</style></head><body>
+.flive{position:absolute;right:10px;bottom:10px;font:8px 'Press Start 2P',monospace;color:#fff;background:#000a;padding:5px 7px;border-radius:6px;pointer-events:none;animation:flv 1.2s steps(2) infinite}@keyframes flv{50%{color:#ff4d6d}}#ulb{position:fixed;left:14px;bottom:14px;z-index:50;font:800 13px Fredoka,system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#7b2cff,#ff3d9a);border:2px solid #ffffff55;border-radius:999px;padding:9px 15px;cursor:pointer;box-shadow:0 6px 20px #0008;transition:transform .2s}#ulb:hover{transform:scale(1.08) rotate(-3deg)}#ulb i{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#ffe14d;box-shadow:0 0 10px #ffe14d;animation:ulp 1s infinite alternate}@keyframes ulp{to{transform:scale(1.4)}}
+#ulp{position:fixed;left:14px;bottom:62px;z-index:50;width:min(340px,calc(100vw - 28px));max-height:min(460px,70vh);overflow:auto;background:#0b0220f2;border:2px solid #7b2cff;border-radius:18px;padding:14px 16px;color:#fff;font:500 13px/1.45 Fredoka,system-ui,sans-serif;box-shadow:0 0 40px #7b2cff66;transform-origin:bottom left;transform:scale(.6) translateY(20px);opacity:0;pointer-events:none;transition:.28s cubic-bezier(.3,1.5,.5,1)}#ulp.on{transform:none;opacity:1;pointer-events:auto}
+#ulp h3{margin:0 0 8px;font:900 15px Orbitron,sans-serif;color:#ffe14d}#ulp .ue{border-left:3px solid #ff3d9a;padding:2px 0 2px 10px;margin:10px 0}#ulp .ue b{color:#22e4ff;font-size:12px}#ulp ul{margin:4px 0 0;padding-left:16px}#ulp li{margin:2px 0}#ulp .uv{display:inline-block;font:800 10px Orbitron;background:#ff3d9a;border-radius:6px;padding:2px 6px;margin-right:6px}
+</style></head><body>
 <div id="intro" role="dialog" aria-label="index.games start screen" hidden><canvas id="ic" aria-hidden="true"></canvas><div class="iflash"></div>
 <div class="iwrap"><div class="ilogo" aria-label="index.games"></div><p class="itag">⚡ <b id="ign">14</b> cabinets · 1 giant chalkboard · 0 homework ⚡</p><button id="istart" type="button">▶ PRESS START</button><small class="ihint">tap anywhere or press any key</small></div>
 <div class="ibar"><i></i></div></div>
@@ -1499,4 +1502,20 @@ chalk:(g,x,y,c,t)=>{g.save();g.translate(x,y);g.rotate(-.6+Math.sin(t/80)*.1);g.
   I.addEventListener('click',e=>{if(e.target.closest('.dot')){rain=!rain;toast(rain?'🌈 HYPERSPACE: RAINBOW MODE unlocked!':'✨ Back to normal space');return}go()});addEventListener('keydown',function k(e){if(!done&&!e.repeat){removeEventListener('keydown',k);go()}});setTimeout(go,9000)}}
 let buf='';function secret(k){buf=(buf+k).slice(-20);if(buf.toLowerCase().endsWith('rainbow')){rainbow=!rainbow;document.body.style.filter=rainbow?'hue-rotate(90deg)':'';buf=''}}
 }
-</script></body></html>
+</script><!-- 📜 UPDATE LOG: only add entries when Isaiah says so -->
+<button id="ulb" title="Update log">📜 Updates<i></i></button>
+<div id="ulp"><h3>📜 Update Log</h3>
+<div class="ue"><span class="uv">v1.0</span><b>Dec 15, 2026</b><ul>
+<li>🎬 Featured spotlight: every game gets its own live mini-movie</li>
+<li>🔥 Featured shows NEW games + the most played ones</li>
+<li>🌆 Orb Rush preview fixed (no more running backwards!)</li>
+<li>⭐ New intro + a 3x better start screen</li>
+<li>🧑‍🏫 The Person Board: a shared chalkboard for everyone</li>
+<li>⛶ Full screen mode with a warp animation (sharp, not blurry)</li>
+<li>🚀 Upgrade Blaster: pick 1 of 3 upgrades every round</li>
+<li>🤖 Byte got Tiny, Small and Big brains</li>
+<li>🏡 3D Land: houses you can walk into</li>
+</ul></div>
+</div>
+<script>{const b=document.getElementById('ulb'),p=document.getElementById('ulp'),V='v1.0';try{if(localStorage.getItem('ra_ulog')==V)b.querySelector('i').remove()}catch(e){}
+b.onclick=e=>{e.stopPropagation();p.classList.toggle('on');b.querySelector('i')?.remove();try{localStorage.setItem('ra_ulog',V)}catch(e){}};document.addEventListener('click',e=>{if(!p.contains(e.target))p.classList.remove('on')})}</script></body></html>
