@@ -53,7 +53,7 @@ h1{animation:drop 1s cubic-bezier(.2,1.4,.4,1) backwards,glow 3s 1s infinite!imp
 .big{position:relative;overflow:hidden}.big::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#fff8 50%,transparent 70%);transform:translateX(-120%);animation:shine 3s 2s infinite}
 @keyframes shine{30%,100%{transform:translateX(120%)}}
 .hud div{transition:transform .2s}.hud div:hover{transform:translateY(-4px);border-color:var(--cy)}
-.playing .tabs,.playing .hud,.playing #rnd,.playing #svb,.playing .sec,.playing .sub{display:none}
+.playing .tabs,.playing .hud,.playing #rnd,.playing #svb,.playing .sec,.playing .sub,.playing #tick,.playing #feat,.playing #cont,.playing #greet{display:none}
 .hud{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px auto 16px}
 .hud div{background:#ffffff10;border:1px solid #ffffff2a;border-radius:14px;padding:10px 18px;min-width:110px;backdrop-filter:blur(6px)}
 .hud b{display:block;font:900 22px Orbitron;color:var(--yl)}.hud span{font-size:13px;opacity:.75}
@@ -319,7 +319,7 @@ footer{text-align:center;padding:24px;opacity:.6;font-size:13px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .flive{position:absolute;right:10px;bottom:10px;font:8px 'Press Start 2P',monospace;color:#fff;background:#000a;padding:5px 7px;border-radius:6px;pointer-events:none;animation:flv 1.2s steps(2) infinite}@keyframes flv{50%{color:#ff4d6d}}#ulb{position:fixed;left:14px;bottom:14px;z-index:50;font:800 13px Fredoka,system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#7b2cff,#ff3d9a);border:2px solid #ffffff55;border-radius:999px;padding:9px 15px;cursor:pointer;box-shadow:0 6px 20px #0008;transition:transform .2s}#ulb:hover{transform:scale(1.08) rotate(-3deg)}#ulb i{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#ffe14d;box-shadow:0 0 10px #ffe14d;animation:ulp 1s infinite alternate}@keyframes ulp{to{transform:scale(1.4)}}
 #ulp{position:fixed;left:14px;bottom:62px;z-index:50;width:min(340px,calc(100vw - 28px));max-height:min(460px,70vh);overflow:auto;background:#0b0220f2;border:2px solid #7b2cff;border-radius:18px;padding:14px 16px;color:#fff;font:500 13px/1.45 Fredoka,system-ui,sans-serif;box-shadow:0 0 40px #7b2cff66;transform-origin:bottom left;transform:scale(.6) translateY(20px);opacity:0;pointer-events:none;transition:.28s cubic-bezier(.3,1.5,.5,1)}#ulp.on{transform:none;opacity:1;pointer-events:auto}
-#ulp h3{margin:0 0 8px;font:900 15px Orbitron,sans-serif;color:#ffe14d}#ulp .ue{border-left:3px solid #ff3d9a;padding:2px 0 2px 10px;margin:10px 0}#ulp .ue b{color:#22e4ff;font-size:12px}#ulp ul{margin:4px 0 0;padding-left:16px}#ulp li{margin:2px 0}#ulp .uv{display:inline-block;font:800 10px Orbitron;background:#ff3d9a;border-radius:6px;padding:2px 6px;margin-right:6px}
+@media (max-width:640px){#ulb{padding:9px 11px;font-size:16px;left:10px;bottom:10px}#ulb .t{display:none}.playing #ulb{display:none}#ulp{left:10px;bottom:58px}}#ulp h3{margin:0 0 8px;font:900 15px Orbitron,sans-serif;color:#ffe14d}#ulp .ue{border-left:3px solid #ff3d9a;padding:2px 0 2px 10px;margin:10px 0}#ulp .ue b{color:#22e4ff;font-size:12px}#ulp ul{margin:4px 0 0;padding-left:16px}#ulp li{margin:2px 0}#ulp .uv{display:inline-block;font:800 10px Orbitron;background:#ff3d9a;border-radius:6px;padding:2px 6px;margin-right:6px}
 </style></head><body>
 <div id="intro" role="dialog" aria-label="index.games start screen" hidden><canvas id="ic" aria-hidden="true"></canvas><div class="iflash"></div>
 <div class="iwrap"><div class="ilogo" aria-label="index.games"></div><p class="itag">⚡ <b id="ign">14</b> cabinets · 1 giant chalkboard · 0 homework ⚡</p><button id="istart" type="button">▶ PRESS START</button><small class="ihint">tap anywhere or press any key</small></div>
@@ -1551,7 +1551,7 @@ chalk:(g,x,y,c,t)=>{g.save();g.translate(x,y);g.rotate(-.6+Math.sin(t/80)*.1);g.
 let buf='';function secret(k){buf=(buf+k).slice(-20);if(buf.toLowerCase().endsWith('rainbow')){rainbow=!rainbow;document.body.style.filter=rainbow?'hue-rotate(90deg)':'';buf=''}}
 }
 </script><!-- 📜 UPDATE LOG: only add entries when Isaiah says so -->
-<button id="ulb" title="Update log">📜 Updates<i></i></button>
+<button id="ulb" title="Update log">📜<span class="t"> Updates</span><i></i></button>
 <div id="ulp"><h3>📜 Update Log</h3>
 <div class="ue"><span class="uv">v1.1</span><b>Dec 15, 2026</b><ul>
 <li>🫘 NEW GAME: Belevultion! Beans with real neural-network brains evolve to survive</li>

@@ -52,7 +52,7 @@ canvas#v{display:block;width:100vw;height:100vh}
 #end{position:fixed;inset:0;z-index:35;display:grid;place-items:center;background:#05010fb0;pointer-events:none;opacity:0;transition:opacity .4s}
 #end.on{opacity:1}
 #end .card{padding:18px 26px;text-align:center;font-weight:800}#end .t{font:900 28px Orbitron;color:var(--yl)}
-@media (max-width:760px){#panel{top:auto;bottom:84px;height:46vh;width:calc(100vw - 24px)}#panel.hide{transform:translateY(calc(100% + 100px))}#ptog{display:block;top:auto;bottom:84px}#top{min-width:0;font-size:12px}}
+@media (max-width:760px){#tools{left:8px!important;right:8px;bottom:8px;transform:none;flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start;max-width:none;padding:6px;scrollbar-width:none}#tools::-webkit-scrollbar{display:none}#tools .b{padding:7px 9px;font-size:12px;flex:none}#toast{top:128px;font-size:13px}#me{top:128px;min-width:0;width:calc(100vw - 24px)}#joy{bottom:76px}#ptog{bottom:66px!important}#panel{bottom:66px!important}#panel{top:auto;bottom:84px;height:46vh;width:calc(100vw - 24px)}#panel.hide{transform:translateY(calc(100% + 100px))}#ptog{display:block;top:auto;bottom:84px}#top{min-width:0;font-size:12px}}
 </style>
 </head>
 <body>
@@ -111,7 +111,7 @@ scene.fog=new THREE.Fog('#cfeeff',110,330);
 {// sky dome gradient
  const g=new THREE.SphereGeometry(400,32,16),m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=normalize(p).y;vec3 a=vec3(.36,.64,1.),b=vec3(.82,.93,1.);gl_FragColor=vec4(mix(b,a,clamp(h*1.6,0.,1.)),1.);}'});scene.add(new THREE.Mesh(g,m))}
 scene.add(new THREE.HemisphereLight('#dff3ff','#4a7a3a',.85));
-const sun=new THREE.DirectionalLight('#fff4dc',1.35);sun.position.set(40,70,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,near:10,far:200});sun.shadow.bias=-.0006;scene.add(sun);
+const sun=new THREE.DirectionalLight('#fff4dc',1.35);sun.position.set(40,70,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,near:10,far:200});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(sun);
 {const s=new THREE.Mesh(new THREE.SphereGeometry(10,24,16),new THREE.MeshBasicMaterial({color:'#fff6c2',fog:false}));s.position.set(160,140,100);scene.add(s)}
 function onResize(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',onResize);onResize();
 
@@ -336,11 +336,11 @@ function drawBrain(){const cvb=$('#brain');if(!cvb||!selected||selected.kind!='b
  g.lineWidth=1.5;for(let i=0;i<NI;i++)for(let j=0;j<NH;j++){const w=b.w1[i*NH+j],a=Math.min(1,Math.abs(w*b.i[i])*.8);if(a<.04)continue;g.strokeStyle=(w*b.i[i]>0?'rgba(34,228,255,':'rgba(255,61,154,')+a+')';g.beginPath();g.moveTo(X[0],ly(NI,i));g.lineTo(X[1],ly(NH,j));g.stroke()}
  for(let j=0;j<NH;j++)for(let k=0;k<NO;k++){const w=b.w2[j*NO+k],a=Math.min(1,Math.abs(w*b.h[j])*.8);g.strokeStyle=(w*b.h[j]>0?'rgba(34,228,255,':'rgba(255,61,154,')+a+')';g.lineWidth=1+a*3;g.beginPath();g.moveTo(X[1],ly(NH,j));g.lineTo(X[2],ly(NO,k)*.6+H*.2);g.stroke()}
  const node=(x,y,v,r)=>{g.shadowColor=v>0?'#22e4ff':'#ff3d9a';g.shadowBlur=Math.abs(v)*18;g.fillStyle=`hsl(${v>0?190:330},90%,${25+Math.abs(v)*45}%)`;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.shadowBlur=0;g.strokeStyle='#fff6';g.lineWidth=1.5;g.stroke()};
- g.font='bold 17px Rubik';g.textAlign='right';g.textBaseline='middle';for(let i=0;i<NI;i++){node(X[0],ly(NI,i),b.i[i],9);g.fillStyle='#fffc';g.fillText(IN_LABELS[i],X[0]-15,ly(NI,i))}
+ g.font='bold 21px Rubik';g.textAlign='right';g.textBaseline='middle';for(let i=0;i<NI;i++){node(X[0],ly(NI,i),b.i[i],9);g.fillStyle='#fffc';g.fillText(IN_LABELS[i],X[0]-15,ly(NI,i))}
  for(let j=0;j<NH;j++)node(X[1],ly(NH,j),b.h[j],10);g.textAlign='left';const OL=['turn','go'];for(let k=0;k<NO;k++){const y=ly(NO,k)*.6+H*.2;node(X[2],y,b.o[k],14);g.fillStyle='#fff';g.fillText(OL[k],X[2]+20,y)}}
 function drawGraph(){const c=$('#graph'),g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);g.fillStyle='#ffffff10';for(let i=0;i<=4;i++){g.fillRect(40,20+i*(H-50)/4,W-60,1)}
- g.fillStyle='#fff8';g.font='bold 16px Rubik';g.textAlign='right';for(let i=0;i<=4;i++)g.fillText((3-i*.75).toFixed(1),34,25+i*(H-50)/4);
- if(!HIST.length){g.textAlign='center';g.fillStyle='#fff9';g.fillText('Finish a generation to see evolution!',W/2,H/2);return}
+ g.fillStyle='#fff8';g.font='bold 20px Rubik';g.textAlign='right';for(let i=0;i<=4;i++)g.fillText((3-i*.75).toFixed(1),34,25+i*(H-50)/4);
+ if(!HIST.length){g.textAlign='center';g.fillStyle='#fff9';g.font='bold 24px Rubik';g.fillText('Finish a generation to see evolution!',W/2,H/2);return}
  const n=HIST.length,xs=i=>40+(n==1?(W-60)/2:i*(W-60)/(n-1)),ys=v=>20+(3-v)/3*(H-50),mx=Math.max(1,...HIST.map(h=>h.best));
  const line=(k,col,f)=>{g.strokeStyle=col;g.lineWidth=3;g.beginPath();HIST.forEach((h,i)=>{const y=f?f(h):ys(h[k]);i?g.lineTo(xs(i),y):g.moveTo(xs(i),y)});g.stroke();HIST.forEach((h,i)=>{g.fillStyle=col;g.beginPath();g.arc(xs(i),f?f(h):ys(h[k]),3.5,0,TAU);g.fill()})};
  line('best','#5dff8a',h=>20+(1-h.best/mx)*(H-50));line('spd','#22e4ff');line('hun','#ffe14d');line('rng','#ff3d9a');
