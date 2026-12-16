@@ -216,7 +216,7 @@ async function launch(full,R){
  const ship=new THREE.Group();ship.position.set(0,2.2,0);H.add(ship);const hull=skinMat()||M(C,{metalness:.6,roughness:.3}),dark=M('#1a1a24'),glass=new THREE.MeshStandardMaterial({color:'#9fe8ff',transparent:true,opacity:.35,roughness:.05,metalness:.2});
  const body=mk(new THREE.CapsuleGeometry(1.6,6,8,24),hull,0,0,0,1);body.rotation.x=Math.PI/2;ship.add(body);
  const nose=mk(new THREE.ConeGeometry(1.6,3,24,1,true),SK=='ship_gary'?M('#ffb020',{metalness:0,roughness:.4}):hull,0,0,-5.3,1);
- if(SK=='ship_gary'){const cm=M('#e8202e',{metalness:0,roughness:.45});for(let i=0;i<4;i++)ship.add(mk(new THREE.SphereGeometry(1,16,12),cm,0,1.7+Math.sin(i/3*Math.PI)*.35,-.6+i*.9,.55));for(const sd of[-1,1])ship.add(mk(new THREE.SphereGeometry(1,12,10),new THREE.MeshBasicMaterial({color:'#111'}),sd*1.25,.5,-3.6,.22))}nose.rotation.x=-Math.PI/2;ship.add(nose);
+ if(SK=='ship_gary'){const cm=M('#e8202e',{metalness:0,roughness:.45});for(let i=0;i<4;i++)ship.add(mk(new THREE.SphereGeometry(1,16,12),cm,0,1.62+Math.sin(i/3*Math.PI)*.22,-.2+i*.6,.36));for(const sd of[-1,1])ship.add(mk(new THREE.SphereGeometry(1,12,10),new THREE.MeshBasicMaterial({color:'#111'}),sd*1.25,.5,-3.6,.22))}nose.rotation.x=-Math.PI/2;ship.add(nose);
  ship.add(mk(sph,glass,0,1.05,-2.4,1.2,.85,2));
  for(const s of[-1,1]){const w=mk(new THREE.BoxGeometry(5,.25,3),hull,s*3.6,-.3,1,1);w.rotation.z=s*-.08;ship.add(w);ship.add(mk(new THREE.BoxGeometry(.4,.4,2.6),dark,s*5.9,-.1,1.2,1));
   const en=mk(new THREE.CylinderGeometry(.7,.85,2.4,20),dark,s*1.4,-.2,3.8,1);en.rotation.x=Math.PI/2;ship.add(en)}
