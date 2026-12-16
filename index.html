@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script src="event10k.js"></script><script src="health.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><script src="event10k.js"></script><script src="health.js"></script><script src="account.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>index.games</title>
 <meta name="claude:search" content="index.games, a browser arcade of four original mini games: a snake-style noodle game, a brick breaker, a meteor dodger and a card memory match. Pick a game from the neon cabinet menu and play with keyboard, mouse or touch. High scores are saved in the browser. Retro arcade, games hub, unblocked-style game site.">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@900&family=Rubik:wght@500;800&family=Gochi+Hand&display=swap" rel="stylesheet">
@@ -1621,7 +1621,7 @@ chalk:(g,x,y,c,t)=>{g.save();g.translate(x,y);g.rotate(-.6+Math.sin(t/80)*.1);g.
    for(const q of fl){q.z-=warp?.04:.0016;q.r+=.01;if(q.z<.08){q.z=1.2;q.x=(Math.random()-.5)*1.6;q.y=(Math.random()-.5)*1.2}const X=cx+q.x/q.z*f*.5,Y=cy+q.y/q.z*f*.5,sz=40/q.z*(W/1400+.4);if(sz>600)continue;g.save();g.globalAlpha=Math.min(.55,(1.2-q.z)*.8);g.translate(X,Y);g.rotate(Math.sin(q.r)*.4);g.font=sz+'px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(q.e,0,0);g.restore()}
    raf=requestAnimationFrame(fr)};fr();
   const restart=()=>['h1','.cap','.greet','.hud','#rnd','#cont','#svb','#tick','#feat','.sec','.tabs'].forEach(q=>document.querySelectorAll(q).forEach(el=>{el.style.animation='none';void el.offsetWidth;el.style.animation=''}));
-  let done=0;const go=()=>{if(done)return;done=1;try{sessionStorage.setItem('ra_intro',1)}catch(e){}warp=1;setTimeout(()=>{I.classList.add('go');document.body.style.overflow='';restart();menu.querySelectorAll('.card').forEach((c,i)=>{c.classList.remove('show');void c.offsetWidth;c.classList.add('show')})},450);setTimeout(()=>{cancelAnimationFrame(raf);I.remove()},1100)};
+  let done=0;const go=()=>{if(done)return;done=1;try{sessionStorage.setItem('ra_intro',1)}catch(e){}warp=1;setTimeout(()=>{I.classList.add('go');document.body.style.overflow='';restart();menu.querySelectorAll('.card').forEach((c,i)=>{c.classList.remove('show');void c.offsetWidth;c.classList.add('show')})},450);setTimeout(()=>{cancelAnimationFrame(raf);I.remove();dispatchEvent(new Event('idx-intro-done'))},1100)};
   I.addEventListener('click',e=>{if(e.target.closest('.dot')){rain=!rain;toast(rain?'🌈 HYPERSPACE: RAINBOW MODE unlocked!':'✨ Back to normal space');return}go()});addEventListener('keydown',function k(e){if(!done&&!e.repeat){removeEventListener('keydown',k);go()}});setTimeout(go,9000)}}
 let buf='';function secret(k){buf=(buf+k).slice(-20);if(buf.toLowerCase().endsWith('rainbow')){rainbow=!rainbow;document.body.style.filter=rainbow?'hue-rotate(90deg)':'';buf=''}}
 }

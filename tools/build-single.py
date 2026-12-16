@@ -4,8 +4,8 @@ Works when double-clicked on a Chromebook/PC (no starter needed)."""
 import json, os
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rd=lambda f:open(os.path.join(R,f),encoding='utf-8').read()
-inline='<script>window.__THREE_BLOB=parent.__THREE_BLOB;window.__SINGLE=1</script><script>'+rd('event10k.js').replace('</script','<\\/script')+'</script><script>'+rd('health.js').replace('</script','<\\/script')+'</script>'
-TAG='<script src="event10k.js"></script><script src="health.js"></script>'
+inline='<script>window.__THREE_BLOB=parent.__THREE_BLOB;window.__SINGLE=1</script>'+''.join('<script>'+rd(f).replace('</script','<\\/script')+'</script>' for f in ['event10k.js','health.js','account.js'])
+TAG='<script src="event10k.js"></script><script src="health.js"></script><script src="account.js"></script>'
 pages={}
 for k in ['index','land','bean','gary','watch']:
     s=rd(k+'.html'); assert TAG in s, k

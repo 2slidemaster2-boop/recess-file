@@ -14,9 +14,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build index-games.zip (site + game files + 3D engine + starter, no 500MB AI)
         run: |
-          find index.html land.html bean.html gary.html watch.html event10k.js health.js vendor tools README.md "START index.games.bat" -exec touch -d '2020-01-01 00:00:00' {} +
+          find index.html land.html bean.html gary.html watch.html event10k.js health.js account.js vendor tools README.md "START index.games.bat" -exec touch -d '2020-01-01 00:00:00' {} +
           rm -f index-games.zip
-          zip -qrX index-games.zip index.html land.html bean.html gary.html watch.html event10k.js health.js vendor tools README.md "START index.games.bat"
+          zip -qrX index-games.zip index.html land.html bean.html gary.html watch.html event10k.js health.js account.js vendor tools README.md "START index.games.bat"
       - name: Build index-games.html (everything in ONE file, for Chromebooks)
         run: python3 tools/build-single.py
       - name: Commit if it changed

@@ -77,6 +77,40 @@ service cloud.firestore {
     }
 
     // 🎮 players: id is a secret random code kept in each browser
+    // 🧑‍🚀 usernames: one owner each, claimed together with the account
+    match /names/{nm} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['u'])
+        && request.resource.data.u == request.auth.uid
+        && nm.matches('^[a-z0-9_]{3,16}$')
+        && !nm.matches('.*(fuck|shit|bitch|asshole|dick|cunt|nigg|fag|retard|porn|sex|kys).*')
+        && getAfter(/databases/$(database)/documents/accounts/$(request.auth.uid)).data.n == nm;
+      allow update, delete: if isAdmin();
+    }
+
+    // 🧑‍🚀 accounts: only the owner can read or change their save
+    match /accounts/{uid} {
+      allow get: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow list: if isAdmin();
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n', 'e', 'c', 'pid', 'ls', 't'])
+        && request.resource.data.n is string && request.resource.data.n.matches('^[a-z0-9_]{3,16}$')
+        && getAfter(/databases/$(database)/documents/names/$(request.resource.data.n)).data.u == uid
+        && request.resource.data.e is string && request.resource.data.e.size() <= 16
+        && request.resource.data.c is string && request.resource.data.c.matches('^#[0-9a-fA-F]{6}$')
+        && request.resource.data.pid is string && request.resource.data.pid.size() <= 40
+        && request.resource.data.ls is string && request.resource.data.ls.size() <= 200000
+        && request.resource.data.t is int;
+      allow update: if isAdmin() || (request.auth != null && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ls', 't', 'pid', 'e', 'c'])
+        && request.resource.data.ls is string && request.resource.data.ls.size() <= 200000
+        && request.resource.data.pid is string && request.resource.data.pid.size() <= 40
+        && request.resource.data.t is int);
+      allow delete: if isAdmin();
+    }
+
     match /players/{u} {
       allow get: if true;
       allow list: if isAdmin();
