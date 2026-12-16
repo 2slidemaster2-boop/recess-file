@@ -92,6 +92,13 @@ const CSS=`#acc{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:
 .playing #achip,.playing #amenu{display:none!important}
 #amenu{position:fixed;right:12px;top:56px;z-index:901;background:#14062bf2;border:2px solid #ffffff2a;border-radius:14px;padding:8px;min-width:200px;box-shadow:0 10px 30px #000a;font:700 14px Rubik,system-ui;color:#fff}
 #amenu button{display:block;width:100%;text-align:left;padding:9px 10px;border:0;border-radius:9px;background:none;color:#fff;font:700 14px Rubik,system-ui;cursor:pointer}#amenu button:hover{background:#ffffff14}#amenu .s{padding:6px 10px;color:#9fb3ff;font-size:12px}
+#amv{position:fixed;inset:0;z-index:9700;display:grid;place-items:center;background:#03010acc;backdrop-filter:blur(4px);font-family:Rubik,system-ui,sans-serif;color:#fff}
+#amv .box{width:min(440px,92vw);background:linear-gradient(180deg,#2a0f55,#14062b);border-radius:20px;padding:20px;box-shadow:0 0 0 3px #ff3d5a,0 0 50px #ff3d5a66}
+#amv h3{margin:0 0 8px;font:900 20px Orbitron,system-ui;color:#ffe14d}#amv p{margin:8px 0;font:600 14px/1.45 Rubik,system-ui;color:#e8e0ff}#amv label{display:block;margin-top:10px;font:700 13px Rubik,system-ui;color:#bff4ff}
+#amv input:not([type=checkbox]){width:100%;box-sizing:border-box;margin-top:6px;padding:10px 12px;border-radius:10px;border:2px solid #ffffff2a;background:#000a;color:#fff;font:800 16px ui-monospace,monospace;letter-spacing:.06em;outline:none}#amv input:focus{border-color:#ffe14d}
+#amv .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}#amv button{padding:10px 16px;border-radius:11px;border:0;font:800 14px Rubik,system-ui;cursor:pointer}#amv .no,#amv .cp{background:#ffffff1a;color:#fff}#amv .yes{background:linear-gradient(90deg,#ffe14d,#ff9f1a);color:#03010a}#amv .yes:disabled{opacity:.45;cursor:default}
+#amv .er{min-height:18px;margin-top:6px;font:800 13px Rubik,system-ui;color:#ff6b8a}#amv .code{margin:12px 0 4px;padding:14px;border-radius:12px;background:#000;border:2px dashed #ffe14d;font:900 clamp(15px,4.2vw,22px) ui-monospace,monospace;letter-spacing:.08em;text-align:center;color:#7dff6a;user-select:all;word-break:break-all}
+#amv .ck{display:flex;gap:8px;align-items:center;margin-top:12px}#amv .card{display:flex;flex-direction:column;gap:4px;margin-top:10px;padding:12px;border-radius:12px;background:#ffffff10;font:700 14px Rubik,system-ui}#amv .card b{font-size:17px}#amv .warn{color:#ffb020}
 #lfx{position:fixed;inset:0;z-index:9600;background:#000}#lfx canvas{position:absolute;inset:0;width:100%;height:100%}
 #lfx .cd{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:900 min(28vw,200px) Orbitron,system-ui;color:#fff;text-shadow:0 0 40px #22e4ff;pointer-events:none}
 #lfx .cap{position:absolute;left:50%;bottom:9vh;transform:translateX(-50%);font:900 italic clamp(16px,3vw,26px) Orbitron,system-ui;letter-spacing:.14em;text-shadow:0 2px 0 #000,0 0 20px #9147ff;white-space:nowrap;opacity:0;transition:opacity .4s}#lfx .cap.on{opacity:1}
@@ -121,7 +128,7 @@ function openSignIn(){if($('#acc'))return;addCss();const R=document.createElemen
  <div id="aavw" hidden><label>PICK YOUR PILOT</label><div class="av" id="aav"></div><label>SHIP COLOR</label><div class="av" id="acl"></div></div>
  <button class="go" type="submit">▶ START</button><div class="er"></div><div class="hint">🔒 No email needed. Your password goes straight to Google's secure login.</div></form></div>
  <div class="pan"><span class="stick"></span><b style="color:#ff3d5a;background:#ff3d5a"></b><b style="color:#22e4ff;background:#22e4ff"></b><b style="color:#ffe14d;background:#ffe14d"></b></div><div class="slot"></div></div>
- <button class="gst">👻 Play as guest</button>`;
+ <button class="gst">👻 Play as guest</button><button class="gst mvl" style="margin-top:6px;font-size:12px">📥 Have a move code?</button>`;
  document.body.append(R);const B=bg(R.querySelector('canvas'));R._bg=B;
  const h2=R.querySelector('h2'),un=R.querySelector('#aun'),pw=R.querySelector('#apw2'),us=R.querySelector('#aus'),ps=R.querySelector('#aps'),bar=R.querySelector('.pw'),er=R.querySelector('.er'),go=R.querySelector('.go');
  let mode='in',av=EMO[0],col=COL[0],chk=0;
@@ -153,6 +160,7 @@ function openSignIn(){if($('#acc'))return;addCss();const R=document.createElemen
    const rd=document.createElement('div');rd.className='ready';rd.innerHTML=`<h3>${d.fresh?'PLAYER 1 READY!':'WELCOME BACK'}</h3><p></p>`;rd.querySelector('p').textContent=(A.e||'🧑‍🚀')+' '+n.toUpperCase()+(d.fresh?'':'  ·  ⚡ '+pts);R.querySelector('.scr').append(rd);SFX.ok();
    setTimeout(()=>launch(!!d.fresh,R),1900)}
   catch(x){er.textContent=MSG(x.message||String(x));SFX.err();gary('no',500);go.disabled=false;go.textContent=mode=='up'?'✨ CREATE PLAYER':'▶ START'}};
+ R.querySelector('.mvl').onclick=()=>redeemUI();
  R.querySelector('.gst').onclick=()=>{L.s('ra_guest','1');SFX.beep();R.classList.add('out');setTimeout(()=>{B.stop();R.remove();chip()},500)};
  setTimeout(()=>un.focus(),700)}
 
@@ -236,19 +244,65 @@ async function launch(full,R){
   cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;cam.updateProjectionMatrix();ren.render(scene,cam)}
  requestAnimationFrame(loop)}
 
+/* ---------- 🚪 shut down & move (one-time code) ---------- */
+const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode=()=>{const r=new Uint8Array(20);crypto.getRandomValues(r);return[...r].map(x=>ABC[x%32]).join('')};
+const showCode=c=>'MOVE-'+c.match(/.{4}/g).join('-');
+const normCode=v=>{let c=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.startsWith('MOVE')&&c.length==24)c=c.slice(4);return c};
+const rid=n=>{const r=new Uint8Array(n);crypto.getRandomValues(r);return[...r].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('')};
+const B=v=>({booleanValue:!!v});
+const anonCommit=async writes=>{const r=await fetch(FS+':commit?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes})});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error((j.error&&j.error.message)||('HTTP '+r.status))}};
+function modal(html){addCss();const m=document.createElement('div');m.id='amv';m.innerHTML='<div class="box">'+html+'</div>';document.body.append(m);return m}
+async function shutdownUI(){
+ const pid=L.g('ra_pid'),me=A?A.n:(L.g('ra_cnick')||L.g('ra_gname')||'Player');
+ const m=modal(`<h3>🚪 Shut down & move</h3><p>This <b>closes this player FOREVER</b> and packs <b>everything</b> (⚡ index-points, names, Gary clicks, high scores, 3D Land ban, settings) into a move box.</p>
+ <p>You get <b>ONE code, shown ONE time</b>. Use it on another device or account to get everything back. <b>Lose the code = lose it all.</b> Nobody can bring it back, not even the admin.</p>
+ <label>Type <b>SHUT DOWN</b> to confirm</label><input id="amvc" autocomplete="off"><div class="er"></div><div class="row"><button class="no">Cancel</button><button class="yes" disabled>🚪 Shut down</button></div>`);
+ const inp=m.querySelector('#amvc'),yes=m.querySelector('.yes'),er=m.querySelector('.er');inp.oninput=()=>yes.disabled=inp.value.trim().toUpperCase()!='SHUT DOWN';m.querySelector('.no').onclick=()=>m.remove();setTimeout(()=>inp.focus(),50);
+ yes.onclick=async()=>{yes.disabled=true;yes.textContent='⏳ Packing…';er.textContent='';
+  try{if(A)await push(true);const code=newCode(),ls=JSON.stringify(snap());let pd=null;if(pid)try{pd=await fsGet('players/'+pid)}catch(e){}
+   if(pd&&pd.x)throw new Error('This player was already shut down');
+   const f=pd?pid:'',n=String((pd&&pd.n)||me||'Player').slice(0,16)||'Player';
+   const W=[{update:{name:DOCP+'moves/'+code,fields:{f:S(f),n:S(n),p:I(pd?pd.p||0:0),ph:B(pd&&pd.ph),sk:I(pd?pd.sk||0:0),ls:S(ls),t:I(Date.now()),u:B(false)}},currentDocument:{exists:false}}];
+   if(pd)W.push({update:{name:DOCP+'players/'+pid,fields:{p:I(0),x:S(code)}},updateMask:{fieldPaths:['p','x']},currentDocument:{exists:true}});
+   if(A){const t=await tok();await commit(W,t);try{await commit([{update:{name:DOCP+'accounts/'+A.uid,fields:{ls:S('{}'),x:S('moved'),t:I(Date.now())}},updateMask:{fieldPaths:['ls','x','t']}}],t);await post(AUTH+'delete?key='+KEY,{idToken:t})}catch(e){}}
+   else await anonCommit(W);
+   wipe();A=null;saveA();L.d('ra_accsync');L.d('ra_guest');SFX.coin();
+   m.querySelector('.box').innerHTML=`<h3>📝 YOUR MOVE CODE</h3><p>Write this down <b>right now</b>. It will <b>never</b> be shown again.</p><div class="code"></div><div class="row"><button class="cp">📋 Copy</button></div><label class="ck"><input type="checkbox"> I wrote it down somewhere safe</label><div class="row"><button class="yes" disabled>Done</button></div>`;
+   m.querySelector('.code').textContent=showCode(code);m.querySelector('.cp').onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(showCode(code));e.target.textContent='✅ Copied'};
+   const ck=m.querySelector('.ck input'),dn=m.querySelector('.yes');ck.onchange=()=>dn.disabled=!ck.checked;dn.onclick=()=>{try{sessionStorage.removeItem('ra_intro')}catch(e){}location.reload()}}
+  catch(e){er.textContent='😵 '+(e.message||e)+' (nothing was changed)';SFX.err();yes.disabled=false;yes.textContent='🚪 Shut down'}}}
+async function redeemUI(){
+ const m=modal(`<h3>📥 Use a move code</h3><p>Type the code you got when you shut down a player.</p><input id="amvi" placeholder="MOVE-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"><div class="er"></div><div class="pv"></div><div class="row"><button class="no">Cancel</button><button class="yes">🔎 Check code</button></div>`);
+ const inp=m.querySelector('#amvi'),yes=m.querySelector('.yes'),er=m.querySelector('.er'),pv=m.querySelector('.pv');m.querySelector('.no').onclick=()=>m.remove();setTimeout(()=>inp.focus(),50);let box=null,code='';
+ yes.onclick=async()=>{er.textContent='';
+  if(!box){code=normCode(inp.value);if(!/^[A-Z2-9]{20}$/.test(code)){er.textContent='❌ That doesn\'t look like a move code';SFX.err();return}
+   yes.disabled=true;try{box=await fsGet('moves/'+code)}catch(e){box=null}yes.disabled=false;
+   if(!box){er.textContent='❌ Code not found, or it was already used';SFX.err();return}
+   let o={};try{o=JSON.parse(box.ls||'{}')}catch(e){}const hs=Object.keys(o).filter(k=>/best|hi|score/i.test(k)).length,gc=!!o.ra_gid,ban=!!o.ra_landid;
+   pv.innerHTML=`<div class="card"><b></b><span>⚡ ${box.p||0} index-points${box.sk?' · 🎟️ '+box.sk+' skip':''}${box.ph?' · 📸 photo pass':''}</span><span>🏆 ${hs} high scores · ${gc?'🐔 Gary clicks':''}${ban?' · 🏡 3D Land profile':''}</span></div>`+(A||Object.keys(snap()).length>2?`<p class="warn">⚠️ This <b>replaces</b> what's on ${A?'your account <b>'+A.n+'</b>':'this device'} right now.</p>`:'');
+   pv.querySelector('b').textContent='👤 '+box.n;inp.disabled=true;yes.textContent='✅ Move it here!';SFX.beep();return}
+  yes.disabled=true;yes.textContent='⏳ Moving…';
+  try{const np=rid(20);await anonCommit([{update:{name:DOCP+'players/'+np,fields:{n:S(box.n||'Player'),p:I(box.p||0),ph:B(box.ph),sk:I(box.sk||0),lc:I(0),lg:S(''),mv:S(code)}},currentDocument:{exists:false}},
+    {update:{name:DOCP+'moves/'+code,fields:{u:S(np),ls:S('')}},updateMask:{fieldPaths:['u','ls']},currentDocument:{exists:true}}]);
+   let o={};try{o=JSON.parse(box.ls||'{}')}catch(e){}o.ra_pid=np;applySnap(o);if(A)await push(true);L.s('ra_guest','1');SFX.ok();
+   m.querySelector('.box').innerHTML='<h3>🎉 MOVED!</h3><p>Welcome back, <b></b>! Everything is here now. The code is burned 🔥 and can never be used again.</p><div class="row"><button class="yes">▶ Let\'s go</button></div>';m.querySelector('b').textContent=box.n;
+   m.querySelector('.yes').onclick=()=>{try{sessionStorage.setItem('ra_intro','1')}catch(e){}location.reload()}}
+  catch(e){er.textContent=/PERMISSION|403/.test(e.message)?'❌ That code was just used, or it doesn\'t match':'😵 '+e.message;SFX.err();yes.disabled=false;yes.textContent='✅ Move it here!'}}}
+
 /* ---------- 👤 account chip ---------- */
 function chip(){if(document.getElementById('achip'))return;addCss();const c=document.createElement('button');c.id='achip';
  if(A){c.innerHTML='<span class="a"></span><span class="n"></span>';c.querySelector('.a').textContent=A.e||'🧑‍🚀';c.querySelector('.a').style.cssText=`color:${A.c||'#22e4ff'};background:${A.c||'#22e4ff'}33;border:2px solid ${A.c||'#22e4ff'}`;c.querySelector('.n').textContent=A.n}
  else c.innerHTML='<span class="a" style="color:#9fb3ff;background:#ffffff14">👻</span><span>Sign in</span>';
  c.onclick=()=>{if(!A){openSignIn();return}let m=document.getElementById('amenu');if(m){m.remove();return}m=document.createElement('div');m.id='amenu';
-  m.innerHTML='<div class="s">Signed in as <b></b></div><div class="s pts">⚡ …</div><button data-a="s">🔄 Sync now</button><button data-a="o">🚪 Log out</button>';m.querySelector('b').textContent=A.n;document.body.append(m);
+  m.innerHTML='<div class="s">Signed in as <b></b></div><div class="s pts">⚡ …</div><button data-a="s">🔄 Sync now</button><button data-a="r">📥 Use a move code</button><button data-a="m">🚪 Shut down &amp; move</button><button data-a="o">👋 Log out</button>';m.querySelector('b').textContent=A.n;document.body.append(m);
   const pid=L.g('ra_pid');if(pid)fsGet('players/'+pid).then(d=>{m.querySelector('.pts').textContent='⚡ '+(d&&d.p||0)+' index-points'}).catch(()=>{});else m.querySelector('.pts').textContent='⚡ 0 index-points';
-  m.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a=='s'){b.textContent='⏳ Syncing…';await push(true);b.textContent='✅ Synced!'}if(b.dataset.a=='o'&&confirm('Log out? This device goes back to a fresh guest. Your stuff stays safe in your account.'))logout()}};
+  m.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a=='s'){b.textContent='⏳ Syncing…';await push(true);b.textContent='✅ Synced!'}if(b.dataset.a=='m'){m.remove();shutdownUI()}if(b.dataset.a=='r'){m.remove();redeemUI()}if(b.dataset.a=='o'&&confirm('Log out? This device goes back to a fresh guest. Your stuff stays safe in your account.'))logout()}};
  document.body.append(c)}
 document.addEventListener('pointerdown',e=>{const m=document.getElementById('amenu');if(m&&!e.target.closest('#amenu,#achip'))m.remove()});
 
 /* ---------- start ---------- */
-window.indexAccount={get:()=>A&&{n:A.n,e:A.e,c:A.c},open:openSignIn,logout,sync:()=>push(true),_launch:launch};
+window.indexAccount={get:()=>A&&{n:A.n,e:A.e,c:A.c},open:openSignIn,logout,sync:()=>push(true),shutdown:shutdownUI,redeem:redeemUI,_launch:launch};
 function boot(){if(!document.getElementById('ulb'))return;chip();if(A){pullIfNewer().then(ch=>{if(ch){try{sessionStorage.setItem('ra_intro','1')}catch(e){}location.reload()}else push()});return}
  if(L.g('ra_guest')=='1'||/noauto|nointro/.test(location.search))return;
  const I=document.getElementById('intro');if(I&&!I.hidden){addEventListener('idx-intro-done',()=>setTimeout(openSignIn,200),{once:true})}else setTimeout(openSignIn,400)}

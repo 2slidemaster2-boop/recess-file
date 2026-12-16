@@ -104,10 +104,36 @@ service cloud.firestore {
         && request.resource.data.ls is string && request.resource.data.ls.size() <= 200000
         && request.resource.data.t is int;
       allow update: if isAdmin() || (request.auth != null && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ls', 't', 'pid', 'e', 'c'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ls', 't', 'pid', 'e', 'c', 'x'])
         && request.resource.data.ls is string && request.resource.data.ls.size() <= 200000
         && request.resource.data.pid is string && request.resource.data.pid.size() <= 40
         && request.resource.data.t is int);
+      allow delete: if isAdmin();
+    }
+
+    // 🚪 move box: made when a player shuts down, opened ONCE with the secret code (the code is the document id)
+    match /moves/{code} {
+      allow get: if resource.data.u == false;
+      allow list: if isAdmin();
+      allow create: if code.matches('^[A-Z2-9]{20}$')
+        && request.resource.data.keys().hasOnly(['f', 'n', 'p', 'ph', 'sk', 'ls', 't', 'u'])
+        && request.resource.data.u == false
+        && request.resource.data.t is int
+        && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 16
+        && request.resource.data.ls is string && request.resource.data.ls.size() <= 200000
+        && request.resource.data.f is string
+        && request.resource.data.p is int && request.resource.data.sk is int && request.resource.data.ph is bool
+        && ((request.resource.data.f == '' && request.resource.data.p == 0 && request.resource.data.sk == 0 && request.resource.data.ph == false)
+          || (!('x' in get(playerDoc(request.resource.data.f)).data)
+            && getAfter(playerDoc(request.resource.data.f)).data.x == code
+            && get(playerDoc(request.resource.data.f)).data.p == request.resource.data.p
+            && get(playerDoc(request.resource.data.f)).data.get('ph', false) == request.resource.data.ph
+            && get(playerDoc(request.resource.data.f)).data.get('sk', 0) == request.resource.data.sk));
+      allow update: if resource.data.u == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['u', 'ls'])
+        && request.resource.data.ls == ''
+        && request.resource.data.u is string
+        && getAfter(playerDoc(request.resource.data.u)).data.mv == code;
       allow delete: if isAdmin();
     }
 
@@ -118,8 +144,18 @@ service cloud.firestore {
         && request.resource.data.n is string
         && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 16
         && request.resource.data.p == 0 && request.resource.data.ph == false
-        && request.resource.data.sk == 0 && request.resource.data.lc == 0 && request.resource.data.lg == '';
-      allow update: if isAdmin() || (request.resource.data.p >= 0 && request.resource.data.sk >= 0 && (
+        && request.resource.data.sk == 0 && request.resource.data.lc == 0 && request.resource.data.lg == ''
+        || (request.resource.data.keys().hasOnly(['n', 'p', 'ph', 'sk', 'lc', 'lg', 'mv'])
+          && request.resource.data.n is string
+          && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 16
+          && request.resource.data.lc == 0 && request.resource.data.lg == ''
+          && request.resource.data.mv is string
+          && get(/databases/$(database)/documents/moves/$(request.resource.data.mv)).data.u == false
+          && getAfter(/databases/$(database)/documents/moves/$(request.resource.data.mv)).data.u == u
+          && request.resource.data.p == get(/databases/$(database)/documents/moves/$(request.resource.data.mv)).data.p
+          && request.resource.data.ph == get(/databases/$(database)/documents/moves/$(request.resource.data.mv)).data.ph
+          && request.resource.data.sk == get(/databases/$(database)/documents/moves/$(request.resource.data.mv)).data.sk);
+      allow update: if isAdmin() || (!('x' in resource.data) && request.resource.data.p >= 0 && request.resource.data.sk >= 0 && (
         // rename
         (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n'])
           && request.resource.data.n is string
@@ -155,7 +191,13 @@ service cloud.firestore {
         // 🚀 spend a skip ticket
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sk'])
           && request.resource.data.sk == resource.data.sk - 1)
-      ));
+      ))
+        // 🚪 shut down for a move: everything goes into the move box in the same batch, this player is closed forever
+        || (!('x' in resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p', 'x'])
+          && request.resource.data.p == 0
+          && request.resource.data.x is string
+          && getAfter(/databases/$(database)/documents/moves/$(request.resource.data.x)).data.f == u);
       allow delete: if isAdmin();
     }
 
