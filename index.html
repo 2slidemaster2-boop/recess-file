@@ -434,7 +434,7 @@ $('#back').onclick=()=>{stop();stage.style.display='none';menu.style.display='';
 // 🔙 browser Back = go to the menu, not leave index.games
 let inGame=0;addEventListener('popstate',()=>{if(!inGame)return;if(cur=='quiz'&&$('#quiz').dataset.q>0&&!confirm('Quit the No-Way Quiz? Your progress will be lost 😱')){history.pushState({g:cur},'');return}inGame=0;$('#back').click()});
 $('#again').onclick=()=>start(cur);
-addEventListener('keydown',e=>{keys[e.key]=1;if(cur&&!e.target.closest('input,textarea,select')&&(e.key.startsWith('Arrow')||(e.key==' '&&cur=='boom')))e.preventDefault();secret(e.key)});
+addEventListener('keydown',e=>{keys[e.key]=1;if(cur=='noodle'){const m={ArrowUp:'u',w:'u',W:'u',ArrowDown:'d',s:'d',S:'d',ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r'}[e.key];if(m)keys.swipe=m}if(cur&&!e.target.closest('input,textarea,select')&&(e.key.startsWith('Arrow')||(e.key==' '&&cur=='boom')))e.preventDefault();secret(e.key)});
 addEventListener('keyup',e=>keys[e.key]=0);
 let px=null;const pt=e=>{const r=cv.getBoundingClientRect();px=(e.clientX-r.left)*480/r.width};
 cv.addEventListener('pointermove',pt);cv.addEventListener('pointerdown',pt);
@@ -554,9 +554,9 @@ if((k.ArrowUp||k.w||sw=='u')&&!d.y)nd={x:0,y:-1};if((k.ArrowDown||k.s||sw=='d')&
 prev=s.map(p=>({...p}));const h={x:(s[0].x+d.x+N)%N,y:(s[0].y+d.y+N)%N};
 if(s.some(p=>p.x==h.x&&p.y==h.y)){dead=1;for(const p of s)for(let k=0;k<4;k++){const a=Math.random()*7,v=1+Math.random()*4;FX.push({x:p.x*C+10,y:p.y*C+10,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:1,c:col(s.indexOf(p)),r:3+Math.random()*4})}
 setTimeout(()=>{if(cur=='noodle'&&RUN==NRUN)over('noodle',pts)},900);return}
-s.unshift(h);prev.unshift({x:s[1].x,y:s[1].y});
+s.unshift(h);
 if(h.x==f.x&&h.y==f.y){pts+=f.g?5:1;if(f.g)gold=20;squash=1;bulge.push(0);for(let k=0;k<16;k++){const a=k/16*7;FX.push({x:f.x*C+10,y:f.y*C+10,vx:Math.cos(a)*3,vy:Math.sin(a)*3,l:1,c:f.g?'#ffd700':'#ff3d9a',r:3})}
-TX.push({x:f.x*C+10,y:f.y*C,t:'+'+(f.g?5:1),c:f.g?'#ffd700':'#fff',l:1.2});f=food();fpop=0}else{s.pop();prev.pop()}
+TX.push({x:f.x*C+10,y:f.y*C,t:'+'+(f.g?5:1),c:f.g?'#ffd700':'#fff',l:1.2});f=food();fpop=0;prev.push({...prev[prev.length-1]})}else{s.pop()}
 bulge=bulge.map(b=>b+1).filter(b=>b<s.length);if(gold)gold--;show(pts)}
 const fr=now=>{if(RUN!=NRUN)return;const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
 if(!dead){acc+=dt*1000;while(acc>=STEP&&!dead){acc-=STEP;step()}}const k=dead?1:Math.min(1,acc/STEP);
