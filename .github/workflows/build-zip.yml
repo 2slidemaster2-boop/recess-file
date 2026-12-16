@@ -19,6 +19,17 @@ jobs:
           zip -qrX index-games.zip index.html land.html bean.html gary.html watch.html event10k.js health.js account.js vendor tools README.md "START index.games.bat"
       - name: Build index-games.html (everything in ONE file, for Chromebooks)
         run: python3 tools/build-single.py
+      - name: Build index-games-ai.zip (everything + the smol 🐣 AI brain) and put it on the brain release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          find ai/transformers.js ai/ort ai/SmolLM2-135M-Instruct index-games.html -exec touch -d '2020-01-01 00:00:00' {} +
+          rm -f index-games-ai.zip
+          zip -qrX index-games-ai.zip index.html land.html bean.html gary.html watch.html event10k.js health.js account.js vendor tools README.md "START index.games.bat" index-games.html ai/transformers.js ai/ort ai/SmolLM2-135M-Instruct
+          ls -la index-games-ai.zip
+          gh release view brain >/dev/null 2>&1 || gh release create brain --title "🧠 index.games + AI brain download" --notes "index.games with the smol 🐣 AI brain inside. Unzip it, open index-games.html (or index.html), go to Byte, tap 📂 From folder and pick the ai folder. Works with no internet!"
+          gh release upload brain index-games-ai.zip --clobber
+          rm -f index-games-ai.zip
       - name: Commit if it changed
         run: |
           git config user.name "zip-robot"
