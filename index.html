@@ -365,7 +365,7 @@ footer{text-align:center;padding:24px;opacity:.6;font-size:13px}
 </main>
 <dialog id="pts" aria-labelledby="ptsh"><h3 id="ptsh">⚡ index-points</h3><div class="pbal"><b id="pbal">0</b><span>points</span></div>
 <p class="phow">🏆 <b>How to earn:</b> beat the 👑 champion's score in any game. Take the #1 spot and you get <b>+1 point</b>!</p>
-<div class="shop"><div class="item"><i>📸</i><div><b>Photo pass</b><small>Send photos in chat, forever. Photos show after the admin approves them.</small></div><button class="b" id="buyph" type="button">1 ⚡</button></div>
+<button class="b" id="oshop" type="button" style="width:100%;margin:6px 0 10px;font-size:17px" onclick="this.closest('dialog').close();window.indexAccount&&indexAccount.shop()">🛍️ Open Gary's Shop: ships, trails, names, badges</button><div class="shop"><div class="item"><i>📸</i><div><b>Photo pass</b><small>Send photos in chat, forever. Photos show after the admin approves them.</small></div><button class="b" id="buyph" type="button">1 ⚡</button></div>
 <div class="item"><i>🚀</i><div><b>Skip the line</b><small>Your next wish jumps to the top of the Wishlist. You have <span id="psk">0</span>.</small></div><button class="b" id="buysk" type="button">2 ⚡</button></div></div>
 <h4>👑 Champions</h4><ul id="champs"></ul>
 <div class="wr"><input id="pname" maxlength="16" autocomplete="off" placeholder="Your champion name" aria-label="Champion name"><button class="b ghost" id="pren" type="button">Save name</button></div>
@@ -998,15 +998,19 @@ const PT={me:{p:0,ph:false,sk:0,n:''},pid:'',champs:{},ready:0,photo:{}};
 const DOC=path=>`projects/${FB.projectId}/databases/(default)/documents/${path}`;
 const enc=o=>{const f={};for(const[k,v]of Object.entries(o))f[k]=typeof v=='boolean'?{booleanValue:v}:typeof v=='number'?{integerValue:String(Math.round(v))}:{stringValue:String(v)};return f};
 const dec=d=>{const o={id:d.name.split('/').pop()};for(const k in d.fields||{})o[k]=fbv(d.fields[k]);return o};
-async function fcommit(writes){const r=await fetch(FBU.replace(/\/documents$/,'/documents:commit')+'?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes})});if(!r.ok)throw r.status;return r.json()}
+async function fcommit(writes,tok){const r=await fetch(FBU.replace(/\/documents$/,'/documents:commit')+'?key='+FB.apiKey,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify({writes})});if(!r.ok)throw r.status;return r.json()}
 const fset=(path,o,ex)=>({update:{name:DOC(path),fields:enc(o)},...(ex!=null?{currentDocument:{exists:ex}}:{})});
 const fpatch=(path,o)=>({update:{name:DOC(path),fields:enc(o)},updateMask:{fieldPaths:Object.keys(o)},currentDocument:{exists:true}});
 async function fget(path,tok){const r=await fetch(FBU+'/'+path+'?key='+FB.apiKey,tok?{headers:{Authorization:'Bearer '+tok}}:{});if(r.status==404)return null;if(!r.ok)throw r.status;return r.json()}
 const nm=()=>PT.me.n||'Player';
+const IA=()=>window.indexAccount;
+// 👀 show a champion with their shop look (badge + name color)
+function champInto(el,c,pre){el.textContent=c?pre+c.n+' · '+c.s:'';if(c&&c.u&&IA())IA().looksOf(c.u).then(lk=>{if(!lk||!el.isConnected)return;el.textContent=pre;const sp=document.createElement('span');IA().paintName(sp,c.n,lk);el.append(sp,' · '+c.s)})}
+addEventListener('idx-pts',e=>{PT.me.p=e.detail;pshow()});
 function pshow(){$('#ptsn').textContent=PT.me.p;$('#pbal').textContent=PT.me.p;$('#psk').textContent=PT.me.sk;$('#wbn').textContent=PT.me.sk;$('#wbl').hidden=!(PT.me.sk>0);
 const bp=$('#buyph');bp.disabled=PT.me.ph||PT.me.p<1;bp.textContent=PT.me.ph?'✅ Owned':'1 ⚡';$('#buysk').disabled=PT.me.p<2;$('#cph').hidden=!PT.me.ph;
-document.querySelectorAll('[data-champ]').forEach(el=>{const c=PT.champs[el.dataset.champ];el.textContent=c?'👑 '+c.n+' · '+c.s:''});
-$('#champs').replaceChildren(...PGAMES.map(g=>{const li=document.createElement('li'),c=PT.champs[g],a=document.createElement('span'),b=document.createElement('b');a.textContent=G[g].n;b.textContent=c?'👑 '+c.n+' · '+c.s:'— no champion yet —';li.append(a,b);return li}))}
+document.querySelectorAll('[data-champ]').forEach(el=>champInto(el,PT.champs[el.dataset.champ],'👑 '));
+$('#champs').replaceChildren(...PGAMES.map(g=>{const li=document.createElement('li'),c=PT.champs[g],a=document.createElement('span'),b=document.createElement('b');a.textContent=G[g].n;if(c)champInto(b,c,'👑 ');else b.textContent='— no champion yet —';li.append(a,b);return li}))}
 async function pload(){if(!WS.fb)return;try{PT.pid=localStorage.getItem('ra_pid')}catch(e){}
 if(!PT.pid){PT.pid=[...crypto.getRandomValues(new Uint8Array(15))].map(b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');try{localStorage.setItem('ra_pid',PT.pid)}catch(e){}}
 try{const[me,lb]=await Promise.all([fget('players/'+PT.pid),fetch(FBU+'/lb?key='+FB.apiKey).then(r=>r.ok?r.json():{})]);
@@ -1015,8 +1019,9 @@ if(me)PT.me=dec(me);else{let n='';try{n=localStorage.getItem('ra_cnick')||localS
 PT.ready=1;$('#pname').value=PT.me.n;pshow()}catch(e){console.error('points',e)}}
 window.idxScore=async(g,v)=>{if(!PT.ready||!PGAMES.includes(g)||!(v>0))return;const c=PT.champs[g];if(c&&v<=c.s)return;
 try{const me=await fget('players/'+PT.pid);if(me)PT.me=dec(me);const now=Date.now();
-await fcommit([fset('lb/'+g,{s:v,n:nm(),c:now}),fpatch('players/'+PT.pid,{p:PT.me.p+1,lc:now,lg:g})]);
-PT.me.p++;PT.champs[g]={id:g,s:v,n:nm(),c:now};pshow();const b=$('#ptsb');b.classList.remove('gain');void b.offsetWidth;b.classList.add('gain');toast('👑 NEW CHAMPION of '+G[g].n+'! +1 ⚡ index-point');try{confetti()}catch(e){}}
+const acc=IA()&&IA().get(),tk=acc?await IA().token().catch(()=>null):null,row={s:v,n:nm(),c:now};if(tk)row.u=acc.n;
+await fcommit([fset('lb/'+g,row),fpatch('players/'+PT.pid,{p:PT.me.p+1,lc:now,lg:g})],tk);
+PT.me.p++;PT.champs[g]={id:g,...row};pshow();const b=$('#ptsb');b.classList.remove('gain');void b.offsetWidth;b.classList.add('gain');toast('👑 NEW CHAMPION of '+G[g].n+'! +1 ⚡ index-point');try{confetti()}catch(e){}}
 catch(e){console.error('claim',e);fetch(FBU+'/lb/'+g+'?key='+FB.apiKey).then(r=>r.ok&&r.json()).then(d=>{if(d){PT.champs[g]=dec(d);pshow()}})}};
 const pmsg=t=>$('#pmsg').textContent=t;
 $('#ptsb').onclick=()=>{if(!WS.fb){toast('⚡ index-points live on the GitHub site!');return}pmsg('');pshow();$('#pts').showModal();PT.tap=(PT.tap||0)+1;clearTimeout(PT.tt);PT.tt=setTimeout(()=>PT.tap=0,2500);if(PT.tap>=7){PT.tap=0;storm=1;toast('⚡⚡ OVERCHARGED! ⚡⚡');setTimeout(()=>storm=0,3000)}};
@@ -1173,7 +1178,7 @@ async function aBoard(){const Q=$('#pbq');if(!Q)return;Q.textContent='Loading…
 const CH={on:0,send:null,last:0,me:'',k:0,ids:new Set()};const CC=['#22e4ff','#ff9ad5','#ffe14d','#9dff7a','#ffb84d','#c39bff','#7fe8ff','#ff7a8a'];
 const PII=/(https?:\/\/|www\.|\.(com|net|org|io|gg|co|me)\b|@\w+\.\w|\b\d{3}[\s.-]?\d{3}[\s.-]?\d{4}\b|discord\.gg|snap(chat)?\s*:|insta(gram)?\s*:)/i;
 function cdraw(docs){const L=$('#cl'),atBottom=L.scrollHeight-L.scrollTop-L.clientHeight<80;docs.sort((a,b)=>a.c-b.c);
-L.replaceChildren(...docs.map(m=>{const li=document.createElement('li');li.className=m.n==CH.me&&m.k==CH.k?'me':'';const b=document.createElement('b');b.textContent=m.n;b.style.color=CC[m.k%8];const tm=document.createElement('time');tm.textContent=new Date(m.c).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});b.append(tm);const sp=document.createElement('span');sp.textContent=m.m;li.append(b,sp);if(m.p&&WS.fb)PT.photoInto(li,m.p);
+L.replaceChildren(...docs.map(m=>{const li=document.createElement('li');li.className=m.n==CH.me&&m.k==CH.k?'me':'';const b=document.createElement('b');const bn=document.createElement('span');bn.textContent=m.n;b.append(bn);b.style.color=CC[m.k%8];if(m.u&&IA())IA().looksOf(m.u).then(lk=>lk&&IA().paintName(bn,m.n,lk));const tm=document.createElement('time');tm.textContent=new Date(m.c).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});b.append(tm);const sp=document.createElement('span');sp.textContent=m.m;li.append(b,sp);if(m.p&&WS.fb)PT.photoInto(li,m.p);
 if(AD.tok&&WS.fb){const d=document.createElement('button');d.className='cdel';d.textContent='🗑️';d.setAttribute('aria-label','Delete message');d.onclick=async()=>{if(await aDo('/chat/'+m.id,{method:'DELETE'})){li.remove();toast('🗑️ Message deleted')}};li.append(d)}return li}));
 if(!docs.length){const li=document.createElement('li');li.className='sys';li.textContent='No messages yet. Say hi! 👋';L.append(li)}if(atBottom||!CH.drawn)L.scrollTop=L.scrollHeight;CH.drawn=1}
 async function cconnect(){if(CH.on)return;CH.on=1;const mode=$('#cmode');
@@ -1191,7 +1196,7 @@ CH.send=async m=>{const id=Date.now().toString(36)+Math.random().toString(36).sl
 mode.textContent='Offline mode (only you can see this)';const loc=[];CH.send=async m=>{loc.push({id:String(Date.now()),...m});cdraw(loc)};cdraw(loc)}
 $('#cnick').onsubmit=e=>{e.preventDefault();const n=$('#cnn').value.trim();if(!n)return;if(BAD.test(n))return toast('🧼 Pick a nicer nickname!');CH.me=n;CH.k=[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%8;try{localStorage.setItem('ra_cnick',n)}catch(_){}$('#cnick').hidden=true;$('#croom').hidden=false;setTimeout(()=>$('#ci').focus(),50)};
 $('#cf').onsubmit=async e=>{e.preventDefault();const i=$('#ci'),m=i.value.trim();if(!m||!CH.send)return;if(BAD.test(m))return toast('🧼 Keep it school-friendly!');if(PII.test(m))return toast('🔒 No links, emails or numbers, stay safe!');
-if(Date.now()-CH.last<3000)return toast('⏳ Slow mode: wait a sec!');CH.last=Date.now();i.value='';try{await CH.send({m,n:CH.me,c:Date.now(),k:CH.k})}catch(er){console.error(er);toast('😵 Message didn\'t send');i.value=m}};
+if(Date.now()-CH.last<3000)return toast('⏳ Slow mode: wait a sec!');CH.last=Date.now();i.value='';try{const acc=IA()&&IA().get(),tk=acc&&WS.fb&&!(window.claude&&claude.use)?await IA().token().catch(()=>null):null;if(tk){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);await fcommit([fset('chat/'+id,{m,n:CH.me,c:Date.now(),k:CH.k,u:acc.n},false)],tk)}else await CH.send({m,n:CH.me,c:Date.now(),k:CH.k})}catch(er){console.error(er);toast('😵 Message didn\'t send');i.value=m}};
 $('#cemo').innerHTML=['👋','😂','🔥','💀','😭','🎮','👀','🏆','❤️','🤯','🫡','💯'].map(x=>`<button type="button">${x}</button>`).join('');
 $('#cemo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=$('#ci');i.value=(i.value+b.textContent).slice(0,200);i.focus()};
 if(WS.fb)setTimeout(pload,600);

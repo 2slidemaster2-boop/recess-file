@@ -37,7 +37,8 @@ service cloud.firestore {
 
       // Anyone can send a message: short text, short nickname, real timestamp
       // p = photo id (photo itself waits in /photos for admin approval)
-      allow create: if request.resource.data.keys().hasOnly(['m', 'n', 'c', 'k', 'p'])
+      allow create: if request.resource.data.keys().hasOnly(['m', 'n', 'c', 'k', 'p', 'u'])
+        && (!('u' in request.resource.data) || (request.auth != null && request.resource.data.u is string && nameOwner(request.resource.data.u) == request.auth.uid))
         && request.resource.data.m is string
         && (request.resource.data.m.size() > 0
             || (request.resource.data.get('p', '') == id && existsAfter(/databases/$(database)/documents/photos/$(id))))
@@ -62,12 +63,27 @@ service cloud.firestore {
     function games() { return ['orb', 'blast', 'noodle', 'bricks', 'meteor', 'match', 'quiz', 'boom']; }
     function lbDoc(g) { return /databases/$(database)/documents/lb/$(g); }
     function playerDoc(u) { return /databases/$(database)/documents/players/$(u); }
+    // 🛍️ shop: item id -> price in ⚡ (must match the shop in account.js)
+    function prices() { return {
+      'ship_gold': 5, 'ship_galaxy': 8, 'ship_lava': 8, 'ship_gary': 12,
+      'trail_rainbow': 4, 'trail_fire': 4, 'trail_hearts': 3, 'trail_glitch': 6,
+      'name_gold': 3, 'name_rainbow': 6, 'name_glitch': 6,
+      'badge_fire': 2, 'badge_gem': 5, 'badge_gary': 3, 'badge_crown': 8,
+      'hat_party': 2, 'hat_cowboy': 4, 'hat_crown': 8, 'hat_halo': 10,
+      'fit_hoodie': 3, 'fit_cape': 5, 'fit_tophat': 4, 'fit_aura': 10 }; }
+    function slots() { return ['ship', 'trail', 'name', 'badge', 'hat', 'fit']; }
+    function slotOk(eq, own, s) { return eq.get(s, '') == '' || (eq[s] is string && eq[s].matches('^' + s + '_[a-z]+$') && own.get(eq[s], false) == true); }
+    function eqOk(eq, own) { return eq is map && eq.keys().hasOnly(slots())
+      && slotOk(eq, own, 'ship') && slotOk(eq, own, 'trail') && slotOk(eq, own, 'name')
+      && slotOk(eq, own, 'badge') && slotOk(eq, own, 'hat') && slotOk(eq, own, 'fit'); }
+    function nameOwner(n) { return get(/databases/$(database)/documents/names/$(n)).data.u; }
 
     // 👑 champion per game: only a higher score can take the crown
     match /lb/{g} {
       allow read: if true;
       allow create, update: if g in games()
-        && request.resource.data.keys().hasOnly(['s', 'n', 'c'])
+        && request.resource.data.keys().hasOnly(['s', 'n', 'c', 'u'])
+        && (!('u' in request.resource.data) || (request.auth != null && request.resource.data.u is string && nameOwner(request.resource.data.u) == request.auth.uid))
         && request.resource.data.s is int
         && request.resource.data.s > (resource == null ? 0 : resource.data.s)
         && request.resource.data.n is string
@@ -116,24 +132,35 @@ service cloud.firestore {
       allow get: if resource.data.u == false;
       allow list: if isAdmin();
       allow create: if code.matches('^[A-Z2-9]{20}$')
-        && request.resource.data.keys().hasOnly(['f', 'n', 'p', 'ph', 'sk', 'ls', 't', 'u'])
+        && request.resource.data.keys().hasOnly(['f', 'n', 'p', 'ph', 'sk', 'ls', 't', 'u', 'own', 'eq'])
         && request.resource.data.u == false
         && request.resource.data.t is int
         && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 16
         && request.resource.data.ls is string && request.resource.data.ls.size() <= 200000
         && request.resource.data.f is string
         && request.resource.data.p is int && request.resource.data.sk is int && request.resource.data.ph is bool
-        && ((request.resource.data.f == '' && request.resource.data.p == 0 && request.resource.data.sk == 0 && request.resource.data.ph == false)
+        && ((request.resource.data.f == '' && request.resource.data.p == 0 && request.resource.data.sk == 0 && request.resource.data.ph == false && request.resource.data.get('own', {}) == {} && request.resource.data.get('eq', {}) == {})
           || (!('x' in get(playerDoc(request.resource.data.f)).data)
             && getAfter(playerDoc(request.resource.data.f)).data.x == code
             && get(playerDoc(request.resource.data.f)).data.p == request.resource.data.p
             && get(playerDoc(request.resource.data.f)).data.get('ph', false) == request.resource.data.ph
-            && get(playerDoc(request.resource.data.f)).data.get('sk', 0) == request.resource.data.sk));
+            && get(playerDoc(request.resource.data.f)).data.get('sk', 0) == request.resource.data.sk
+            && get(playerDoc(request.resource.data.f)).data.get('own', {}) == request.resource.data.get('own', {})
+            && get(playerDoc(request.resource.data.f)).data.get('eq', {}) == request.resource.data.get('eq', {})));
       allow update: if resource.data.u == false
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['u', 'ls'])
         && request.resource.data.ls == ''
         && request.resource.data.u is string
         && getAfter(playerDoc(request.resource.data.u)).data.mv == code;
+      allow delete: if isAdmin();
+    }
+
+    // 👀 looks: what a signed-in player is wearing, so everyone sees it. Must match their real player's eq.
+    match /looks/{n} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create, update: if request.auth != null && nameOwner(n) == request.auth.uid
+        && request.resource.data == get(playerDoc(getAfter(/databases/$(database)/documents/accounts/$(request.auth.uid)).data.pid)).data.get('eq', {});
       allow delete: if isAdmin();
     }
 
@@ -145,7 +172,9 @@ service cloud.firestore {
         && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 16
         && request.resource.data.p == 0 && request.resource.data.ph == false
         && request.resource.data.sk == 0 && request.resource.data.lc == 0 && request.resource.data.lg == ''
-        || (request.resource.data.keys().hasOnly(['n', 'p', 'ph', 'sk', 'lc', 'lg', 'mv'])
+        || (request.resource.data.keys().hasOnly(['n', 'p', 'ph', 'sk', 'lc', 'lg', 'mv', 'own', 'eq'])
+          && request.resource.data.get('own', {}) == get(/databases/$(database)/documents/moves/$(request.resource.data.mv)).data.get('own', {})
+          && request.resource.data.get('eq', {}) == get(/databases/$(database)/documents/moves/$(request.resource.data.mv)).data.get('eq', {})
           && request.resource.data.n is string
           && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 16
           && request.resource.data.lc == 0 && request.resource.data.lg == ''
@@ -191,6 +220,17 @@ service cloud.firestore {
         // 🚀 spend a skip ticket
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sk'])
           && request.resource.data.sk == resource.data.sk - 1)
+        // 🛍️ buy ONE shop item: pay its exact price, it's yours forever
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p', 'own', 'by'])
+          && request.resource.data.by is string && request.resource.data.by in prices()
+          && !(request.resource.data.by in resource.data.get('own', {}))
+          && request.resource.data.own is map
+          && request.resource.data.own.diff(resource.data.get('own', {})).affectedKeys() == [request.resource.data.by].toSet()
+          && request.resource.data.own[request.resource.data.by] == true
+          && request.resource.data.p == resource.data.p - prices()[request.resource.data.by])
+        // 👕 wear stuff you own (free)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['eq'])
+          && eqOk(request.resource.data.eq, resource.data.get('own', {})))
       ))
         // 🚪 shut down for a move: everything goes into the move box in the same batch, this player is closed forever
         || (!('x' in resource.data)
