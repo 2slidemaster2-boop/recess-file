@@ -95,7 +95,7 @@ canvas#v{display:block;width:100vw;height:100vh}
     <div id="err" role="status"></div>
     <button class="b" id="go">🚀 Enter 3D Land</button>
     <div class="keys"><b>WASD / arrows</b><span>walk (Shift = run, Space = jump)</span><b>Mouse</b><span>look (click the world first)</span><b>E</b><span>draw on the whiteboard</span><b>V</b><span>vote, inside the Ban Arena</span><b>1</b><span>wave 👋</span></div>
-    <details id="admbox"><summary>🔐 Admin</summary><form id="alog"><input id="aem" type="email" autocomplete="username" placeholder="Admin email" aria-label="Admin email"><input id="apw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><button class="b" type="submit">Log in 👑</button><div id="amsg" role="status"></div></form></details>
+    <details id="admbox"><summary>🔐 Admin</summary><form id="alog"><input id="aem" type="email" autocomplete="username" placeholder="Admin email" aria-label="Admin email"><input id="apw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><button class="b" type="submit">Log in 👑</button><div id="amsg" role="status"></div></form></details><script>/* never let the admin form reload the page, even before the 3D code has loaded */document.getElementById('alog').addEventListener('submit',e=>{e.preventDefault();if(!window.__landReady){const m=document.getElementById('amsg');m.textContent='⏳ 3D Land is still loading… try again in a few seconds';}})</script>
     <div class="rules">🔨 <b>Ban Arena rules:</b> in the arena, if <b>more than 75%</b> of online players vote (at least 3 voters), a player goes on the <b>👀 watchlist</b>. If a watchlisted player gets more than 75% again, they're <b>banned from 3D Land for 30 minutes</b>. Be nice and nobody gets voted 😇</div>
   </div>
 </div>
@@ -144,7 +144,7 @@ try{ADM.tok=JSON.parse(sessionStorage.getItem('ra_adm')||'null');const pl=ADM.to
 if(Q.get('net')=='local'&&Q.get('admin'))ADM.on=true; // test mode only, no real power
 function admCheck(){try{const pl=JSON.parse(atob(ADM.tok.id.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));ADM.on=pl.user_id==ADMIN_UID}catch(e){ADM.on=false}return ADM.on}
 function admUI(){const m=document.getElementById('amsg');if(!m)return;if(ADM.on){m.textContent='👑 Admin mode ON. Press L in game for laser eyes!';document.getElementById('aem').hidden=document.getElementById('apw').hidden=true;document.querySelector('#alog .b').hidden=true;document.getElementById('admbox').open=true}}
-addEventListener('DOMContentLoaded',()=>{admUI();document.getElementById('alog').onsubmit=async e=>{e.preventDefault();const m=document.getElementById('amsg');m.textContent='Logging in…';
+((f)=>document.readyState=='loading'?addEventListener('DOMContentLoaded',f):f())(()=>{admUI();document.getElementById('alog').onsubmit=async e=>{e.preventDefault();const m=document.getElementById('amsg');m.textContent='Logging in…';
   try{const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+APIKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('aem').value.trim(),password:document.getElementById('apw').value,returnSecureToken:true})});const j=await r.json();
    if(!r.ok)throw j.error&&j.error.message||'fail';ADM.tok={id:j.idToken,rf:j.refreshToken,exp:Date.now()+j.expiresIn*1000};try{sessionStorage.setItem('ra_adm',JSON.stringify(ADM.tok))}catch(_){}document.getElementById('apw').value='';
    if(!admCheck()){m.textContent='🙅 That account is not the admin';return}admUI()}catch(err){m.textContent=/PASSWORD|EMAIL|CREDENTIAL/.test(err)?'❌ Wrong email or password':/network|Failed to fetch/i.test(err)?'📡 Login blocked by the network':'😵 Login failed: '+err}}});
@@ -496,7 +496,7 @@ drawBoards();loop();
 setInterval(()=>{syncPeople();checkVotes()},2000);
 if(isBanned(me))showBan();
 window.__land={ME,NET,players,tally,me,PEOPLE,inArena,ADM,fireLaser,ITEMS,useItem,inHouse,DOORS};
-window.__3d&&(window.__3d.ok=true,window.__3d.step='running');
+window.__landReady=true;window.__3d&&(window.__3d.ok=true,window.__3d.step='running');
 </script>
 </body>
 </html>
