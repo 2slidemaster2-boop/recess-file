@@ -75,13 +75,14 @@ const CSS=`#acc{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:
 #acc .slot{margin:10px auto 0;width:44px;height:8px;border-radius:4px;background:#000;box-shadow:0 0 0 3px #555,0 0 12px #ffe14d}
 #acc .gst{position:relative;margin-top:14px;background:none;border:0;color:#bbb;font:700 14px Rubik,system-ui;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 #acc .hint{font:600 11px Rubik,system-ui;color:#8a8aa8;margin-top:6px;text-align:center}
-#acc .gary{position:absolute;right:-26px;top:-86px;width:110px;height:110px;pointer-events:none;filter:drop-shadow(0 6px 8px #0008)}
+#acc .gary{position:absolute;right:-26px;top:-86px;width:110px;height:110px;cursor:pointer;filter:drop-shadow(0 6px 8px #0008)}
 #acc .gary .wl,#acc .gary .wr{transition:transform .35s cubic-bezier(.3,1.5,.5,1);transform-box:fill-box}
 #acc .gary .wl{transform-origin:100% 20%}#acc .gary .wr{transform-origin:0% 20%}
 #acc .gary.wave .wr{animation:wv .5s ease-in-out 4}@keyframes wv{50%{transform:rotate(-70deg)}}
 #acc .gary.cover .wl{transform:translate(14px,-30px) rotate(70deg)}#acc .gary.cover .wr{transform:translate(-14px,-30px) rotate(-70deg)}
 #acc .gary.peek .wr{transform:translate(-14px,-22px) rotate(-40deg)}
 #acc .gary.no{animation:no .5s}@keyframes no{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+#acc .gary.spin{animation:gspin .8s cubic-bezier(.3,1.4,.5,1)}@keyframes gspin{to{transform:rotate(720deg) scale(1.3)}}#acc.gm .mq{animation:gmq .6s linear infinite}@keyframes gmq{to{filter:drop-shadow(0 0 8px #ff3d9a) hue-rotate(360deg)}}
 #acc .gary.yay{animation:yay .45s ease-in-out 4}@keyframes yay{50%{transform:translateY(-22px) rotate(8deg)}}
 #acc .ready{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#020611ee;text-align:center;z-index:3}
 #acc .ready h3{margin:0;font:900 26px Orbitron,system-ui;color:#ffe14d;text-shadow:0 0 20px #ff9f1a;animation:bl .5s steps(1) 6}#acc .ready p{margin:10px 0 0;font:800 16px Rubik,system-ui;color:#bff4ff}
@@ -125,6 +126,7 @@ function openSignIn(){if($('#acc'))return;addCss();const R=document.createElemen
  const h2=R.querySelector('h2'),un=R.querySelector('#aun'),pw=R.querySelector('#apw2'),us=R.querySelector('#aus'),ps=R.querySelector('#aps'),bar=R.querySelector('.pw'),er=R.querySelector('.er'),go=R.querySelector('.go');
  let mode='in',av=EMO[0],col=COL[0],chk=0;
  typeTitle(h2,'PLAYER 1 — INSERT NAME');setTimeout(()=>gary('wave',2200),900);
+ let gk=0;R.querySelector('.gary').addEventListener('click',()=>{if(++gk%5)return;gary('spin',800);R.classList.toggle('gm');SFX.ok();R.querySelector('.mq').textContent=R.classList.contains('gm')?'🐔 GARY MODE 🐔':'INDEX.GAMES'});
  R.querySelector('#aav').innerHTML=EMO.map((e,i)=>`<button type="button" data-e="${e}" class="${i?'':'on'}">${e}</button>`).join('');
  R.querySelector('#acl').innerHTML=COL.map((c,i)=>`<button type="button" data-c="${c}" class="${i?'':'on'}"><span class="c" style="display:block;margin:auto;background:${c};box-shadow:0 0 8px ${c}"></span></button>`).join('');
  R.querySelector('#aav').onclick=e=>{const b=e.target.closest('button');if(!b)return;av=b.dataset.e;R.querySelectorAll('#aav button').forEach(x=>x.classList.toggle('on',x==b));SFX.key()};
