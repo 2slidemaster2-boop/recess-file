@@ -19,6 +19,10 @@ const DB='https://index-game-50d9c-default-rtdb.firebaseio.com',FSU='https://fir
 const ls={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const isArt=!!(window.claude&&claude.use);
 
+/* ---------- 🐢 Chromebook mode: smaller render + no shadows on weak devices, and drop resolution if frames get slow ---------- */
+window.idxLow=/CrOS/.test(navigator.userAgent)||(navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||8)<=4;
+window.idxAutoRes=function(ren){let max=Math.min(window.idxLow?1:1.5,devicePixelRatio||1),pr=max,last=0,sum=0,n=0;ren.setPixelRatio(pr);
+ return now=>{if(last){sum+=Math.min(200,now-last);n++}last=now;if(n>=24){const a=sum/n;sum=n=0;if(a>24&&pr>.5){pr=Math.max(.5,pr-.2);ren.setPixelRatio(pr)}else if(a<15&&pr<max){pr=Math.min(max,pr+.1);ren.setPixelRatio(pr)}}}};
 /* ---------- ⏸ global pause: freeze requestAnimationFrame + performance.now for the page's games ---------- */
 const oR=window.requestAnimationFrame.bind(window),oN=performance.now.bind(performance);
 let P=false,off=0,pAt=0,Q=[],nid=1;const live=new Map();
@@ -110,7 +114,7 @@ async function play(o){
   after(2600,()=>{$('.stamp').style.display='none';title()});onKey=e=>{if(e.key=='Escape'&&oN()-t0>5000)finish()};return}
 
  /* --- 3D setup --- */
- const cv=$('canvas');ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.toneMapping=THREE.ACESFilmicToneMapping;ren.shadowMap.enabled=true;
+ const cv=$('canvas');ren=new THREE.WebGLRenderer({canvas:cv,antialias:!window.idxLow,powerPreference:'high-performance'});const AR=idxAutoRes(ren);ren.toneMapping=THREE.ACESFilmicToneMapping;ren.shadowMap.enabled=!window.idxLow;
  const cam=new THREE.PerspectiveCamera(50,1,.1,400);
  const size=()=>{ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=innerWidth<innerHeight?70:50;cam.updateProjectionMatrix()};size();addEventListener('resize',size);
  const sph=new THREE.SphereGeometry(1,24,16),S=c=>new THREE.MeshStandardMaterial({color:c,roughness:.6});
@@ -245,7 +249,7 @@ async function play(o){
 
  /* --- render loop (uses the REAL rAF, the page's is frozen) --- */
  let last=oN();
- function loop(now){if(done)return;oR(loop);const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-ts)/1000,T=(now-t0)/1000;
+ function loop(now){if(done)return;oR(loop);AR(now);const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-ts)/1000,T=(now-t0)/1000;
   const sh=shots[cur];if(!sh)return;
   if(cur=='gary'){const g=(now-gStart)/1000;
    // crane up, then one push-in on 10,000, then settle in front for the speech
