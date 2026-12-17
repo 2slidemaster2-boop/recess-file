@@ -493,7 +493,7 @@ const lerpA=(a,b,k)=>{let d=((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Ma
 function animatePerson(P,dt,speed){P.ph+=dt*(speed>.1?4+speed*1.6:0);const sw=Math.min(1,speed/3.5)*.75,s=Math.sin(P.ph);
   P.ll.piv.rotation.x=s*sw;P.rl.piv.rotation.x=-s*sw;P.ll.knee.rotation.x=Math.max(0,-Math.cos(P.ph))*sw*1.1;P.rl.knee.rotation.x=Math.max(0,Math.cos(P.ph))*sw*1.1;
   P.la.piv.rotation.x=-s*sw*.8;P.ra.piv.rotation.x=s*sw*.8;P.la.knee.rotation.x=-.25-sw*.3;P.ra.knee.rotation.x=-.25-sw*.3;P.la.piv.rotation.z=-.08;P.ra.piv.rotation.z=.08;
-  const breathe=Math.sin(performance.now()/700+P.ph)*.01;P.g.position.y=P.y+Math.abs(Math.cos(P.ph))*.05*sw+breathe;P.head.rotation.y=Math.sin(performance.now()/1900+P.ph)*.15*(1-sw);
+  const breathe=Math.sin(performance.now()/700+P.ph)*.01;P.g.position.y+=Math.abs(Math.cos(P.ph))*.05*sw+breathe;P.head.rotation.y=Math.sin(performance.now()/1900+P.ph)*.15*(1-sw);
   if(P.wave>0){P.wave-=dt;P.ra.piv.rotation.z=2.6+Math.sin(P.wave*14)*.35;P.ra.piv.rotation.x=0;P.ra.knee.rotation.x=-.4}}
 
 /* ---------------- me: first-person controls ---------------- */
@@ -667,7 +667,7 @@ const MM=document.createElement('canvas');MM.id='mmap';MM.width=MM.height=264;co
 $('#hud').append(MM);MM.onclick=()=>MM.classList.toggle('big');addEventListener('keydown',e=>{if(e.code=='KeyM'&&ME.in&&!modal)MM.classList.toggle('big')});
 const MMI=[['❄️',PEAK.x,PEAK.z],['🗼',LAKE.x,LAKE.z],['🔺',PYR.x,PYR.z],['🌳',GTREE.x,GTREE.z],['🔨',AR.x,AR.z],['🖍️',WB.x,WB.z]];
 function drawMap(){const S=MM.width,k=S/(2*EDGE*1.08),X=x=>S/2+x*k,Z=z=>S/2+z*k;mmx.clearRect(0,0,S,S);mmx.save();mmx.beginPath();mmx.arc(S/2,S/2,S/2-2,0,7);mmx.clip();mmx.imageSmoothingEnabled=true;mmx.drawImage(MMB,0,0,S,S);
-  mmx.font=`${S/13}px system-ui`;mmx.textAlign='center';mmx.textBaseline='middle';for(const[e,x,z]of MMI)mmx.fillText(e,X(x),Z(z));for(const P of POTS.values())mmx.fillText('🧪',X(P.x),Z(P.z));
+  mmx.font=`${S/13}px system-ui`;mmx.textAlign='center';mmx.textBaseline='middle';for(const[e,x,z]of MMI)mmx.fillText(e,X(x),Z(z));
   mmx.fillStyle='#22e4ff';for(const P of PEOPLE.values())if(P.g.visible){mmx.beginPath();mmx.arc(X(P.x),Z(P.z),S/60,0,7);mmx.fill()}
   mmx.translate(X(ME.x),Z(ME.z));mmx.rotate(-ME.yaw);mmx.fillStyle='#ffd23f';mmx.strokeStyle='#000';mmx.lineWidth=2;mmx.beginPath();mmx.moveTo(0,-S/22);mmx.lineTo(S/34,S/40);mmx.lineTo(-S/34,S/40);mmx.closePath();mmx.stroke();mmx.fill();mmx.restore();
   mmx.fillStyle='#fff';mmx.font=`bold ${S/16}px system-ui`;mmx.fillText('N',S/2,S/14);mmx.font=`bold ${S/20}px system-ui`;mmx.fillText('🗺️ '+DISC.size+'/'+NDISC,S/2,S-S/12)}
@@ -704,7 +704,10 @@ function wildTick(dt,t){crystal.rotation.y+=dt*.5;crystal.position.y=CRY.y+Math.
    E = pick up the nearest person, E again = THROW them. Carried people mash SPACE to escape. */
 const POT_CH=LOCAL&&Q.get('pot')?1:1/200,POT_LIFE=10,GIANT_MS=60000;
 const potHash=(m,i)=>{let h=(m*2654435761^(i+1)*40503)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;h=Math.imul(h,3266489917)>>>0;h^=h>>>16;return(h>>>0)/4294967296};
-const potSpot=i=>{const p=DOORS[i].p;return[p[0],p[1]+(p[1]<0?2.2:-2.2)]};
+const potSpot=(i,m)=>{const b=HB.find(h=>h[4]==i);if(!b)return DOORS[i].p;const x0=b[0]+1.6,x1=b[1]-1.6,z0=b[2]+1.6,z1=b[3]-1.6;
+  for(let k=0;k<12;k++){const x=x0+(x1-x0)*potHash(m,i*31+k*7+3),z=z0+(z1-z0)*potHash(m+k*13,i+101);
+    if(!COL.some(c=>x>c[0]-.6&&x<c[1]+.6&&z>c[2]-.6&&z<c[3]+.6)&&!ITEMS.some(it=>it.i==i&&Math.hypot(it.p[0]-x,it.p[1]-z)<1))return[x,z]}
+  return[(b[0]+b[1])/2,(b[2]+b[3])/2]};
 // the bottle: round glass flask, glowing liquid, bubbles, neck, cork, label, beacon + ground ring + sparkles
 const potGlass=new THREE.MeshLambertMaterial({color:0xcff8ff,transparent:true,opacity:.38,depthWrite:false}),potJuice=new THREE.MeshLambertMaterial({color:0x7dff6a,emissive:0x2aa82a});
 const potBeamM=new THREE.MeshBasicMaterial({color:0x9dff8a,transparent:true,opacity:.25,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
@@ -718,16 +721,13 @@ function makePotion(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);
   const str=new THREE.Mesh(new THREE.TorusGeometry(.085,.012,6,14),mat(0xd8333a));str.rotation.x=Math.PI/2;str.position.y=.6;b.add(str);
   const bub=[];for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.025+i%2*.012,6,5),new THREE.MeshBasicMaterial({color:0xeaffe0}));b.add(s);bub.push(s)}
   const ring=new THREE.Mesh(new THREE.RingGeometry(.55,.75,32),new THREE.MeshBasicMaterial({color:0x9dff8a,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.04;g.add(ring);
-  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.18,.35,22,12,1,true),potBeamM);beam.position.y=11;g.add(beam);
   const sp=[];for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.OctahedronGeometry(.05,0),new THREE.MeshBasicMaterial({color:0xffffaa}));g.add(s);sp.push(s)}
-  b.scale.setScalar(1.25);g.userData={b,bub,ring,sp,beam};scene.add(g);return g}
+  b.scale.setScalar(1.25);g.userData={b,bub,ring,sp};scene.add(g);return g}
 const POTS=new Map();let potSeen=new Set();
 function potKeysNow(){const m=Math.floor(NET.now()/60000),out=[];for(let mm=m-POT_LIFE+1;mm<=m;mm++)for(let i=0;i<DOORS.length;i++)if(potHash(mm,i)<POT_CH)out.push([mm+'_'+i,i]);return out}
 function potSync(){if(!DOORS.length)return;const taken=(NET.live.pot)||{},want=new Map(),used=new Set();for(const[k,i]of potKeysNow())if(!taken[k]&&!used.has(i)){used.add(i);want.set(k,i)}
   for(const[k,P]of POTS)if(!want.has(k)){scene.remove(P.g);POTS.delete(k)}
-  for(const[k,i]of want)if(!POTS.has(k)){const[x,z]=potSpot(i),g=makePotion();g.position.set(x,walkG(x,z),z);POTS.set(k,{g,x,z,i});
-    if(!potSeen.has(k)&&ME.in&&potSeen.size)toast('🧪 A GROWTH POTION appeared outside a house! Find it on the map 👀');potSeen.add(k)}
-  if(!potSeen.size)potSeen.add('_')}
+  for(const[k,i]of want)if(!POTS.has(k)){const[x,z]=potSpot(i,+k.split('_')[0]),g=makePotion();g.position.set(x,walkG(x,z),z);POTS.set(k,{g,x,z,i});}}
 setInterval(potSync,2000);
 // ---- me being a giant ----
 ME.sc=1;ME.gu=0;ME.c='';ME.k='';ME.kx=0;ME.kz=0;ME.wig=0;ME.esc={};
@@ -743,10 +743,19 @@ function giantE(){if(!giant())return false;
   if(!best){toast('🤲 Get closer to someone to pick them up');return true}ME.c=best;sendMe(true);toast('🤲 Gotcha! Press E to THROW 😈');return true}
 function giantWiggle(){ME.wig++;if(ME.wig>=10){ME.esc[ME.k]=Date.now();const P=PEOPLE.get(ME.k);ME.k='';ME.wig=0;ME.vy=6;if(P){ME.kx=-Math.sin(P.r)*7;ME.kz=-Math.cos(P.r)*7}sendMe(true);toast('💪 You wiggled free!')}else if(ME.wig%3==1)toast('😤 Mash SPACE to escape! '+ME.wig+'/10')}
 const handPos=P=>[P.x-Math.sin(P.r)*1.25,P.z-Math.cos(P.r)*1.25];
-let gHud=null,stepT=0;
+let gHud=null,stepT=0;const SPLAT=16;
+// 🪅 ragdoll: you tumble through the air, flop on the ground, then get back up
+function ragStart(){ME.rag=1;ME.ragT=0;ME.dR=Math.round(NET.now());ME.ragFly=0}
+function ragTick(dt,t){if(!ME.rag)return;ME.ragT+=dt;
+  if(ME.rag==1){ME.vy-=15*dt;ME.y=Math.max(0,ME.y+ME.vy*dt);ME.roll=(ME.roll||0)+dt*7;ME.pitch=Math.sin(ME.ragT*9)*.8;if(ME.y>.3)ME.ragFly=1;
+    if(ME.y==0&&(ME.ragFly||ME.ragT>.4)){const v=Math.hypot(ME.kx,ME.kz,ME.vy);if(v>SPLAT)return splat();ME.vy=0;ME.rag=2;ME.ragT=0;ME.kx*=.3;ME.kz*=.3;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}}
+  else if(ME.rag==2){ME.roll+=(1.4-ME.roll)*Math.min(1,dt*8);ME.pitch+=(-.3-ME.pitch)*Math.min(1,dt*6);if(ME.ragT>1.6){ME.rag=3;ME.ragT=0}}
+  else{ME.roll*=Math.exp(-6*dt);ME.pitch*=Math.exp(-6*dt);if(ME.ragT>.5){ME.roll=0;ME.rag=0;ME.dR=0;sendMe(true)}}}
+function splat(){disintegrate(ME.x,walkG(ME.x,ME.z)+ME.y,ME.z,[0xff3d9a,0xffe0c0]);const fl=$('#flash');fl.style.opacity=.6;setTimeout(()=>fl.style.opacity=0,200);
+  const sp=spawnSpot();ME.x=sp.x;ME.z=sp.z;ME.yaw=sp.yaw;ME.y=0;ME.vy=0;ME.kx=ME.kz=0;ME.rag=0;ME.roll=0;ME.pitch=0;ME.dR=0;ME.gs=null;sendMe(true);toast('💥 SPLAT! You got yeeted way too hard and respawned 😵')}
 function giantTick(dt,t){
   // potions: bob, spin, bubbles, sparkles, pickup
-  for(const[k,P]of POTS){const u=P.g.userData;u.b.position.y=.35+Math.sin(t*2+P.i)*.12;u.b.rotation.y+=dt*1.2;u.ring.rotation.z+=dt;u.ring.material.opacity=.45+Math.sin(t*4)*.25;u.beam.material.opacity=.18+Math.sin(t*3)*.08;
+  for(const[k,P]of POTS){const u=P.g.userData;u.b.position.y=.35+Math.sin(t*2+P.i)*.12;u.b.rotation.y+=dt*1.2;u.ring.rotation.z+=dt;u.ring.material.opacity=.45+Math.sin(t*4)*.25;
     u.bub.forEach((s,j)=>{const f=(t*.6+j*.2)%1;s.position.set(Math.sin(j*2.1)*.12,.08+f*.3,Math.cos(j*1.7)*.12);s.visible=f<.95});
     u.sp.forEach((s,j)=>{const a=t*1.5+j*1.57;s.position.set(Math.cos(a)*.6,.4+Math.sin(t*3+j)*.25,Math.sin(a)*.6);s.rotation.y+=dt*4});
     if(ME.in&&!ME.dead&&!ME.k&&!giant()&&Math.hypot(ME.x-P.x,ME.z-P.z)<1.4)grabPotion(k,P)}
@@ -760,19 +769,23 @@ function giantTick(dt,t){
   const left=G?Math.ceil((ME.gu-NET.now())/1000):0,ht=G?`🦖 GIANT ${left}s · E = ${ME.c?'THROW 💨':'pick up 🤲'}`:'';if(gHud.textContent!==ht){gHud.textContent=ht;gHud.hidden=!G}
   // carried people sit in a giant's hand (only if BOTH agree: giant.c == them and them.k == giant)
   const now=NET.now(),byId=id=>id==me?null:PEOPLE.get(id),lp=NET.live.p||{};for(const[id,P]of PEOPLE){const q=lp[id]||{};P.gu=typeof q.g=='number'?q.g:0;P.c=typeof q.c=='string'?q.c:'';P.k=typeof q.k=='string'?q.k:'';P.g.rotation.z=0}
-  for(const[id,P]of PEOPLE){const s=(P.gu||0)>now?3:1;P.sc=P.sc==null?s:P.sc+(s-P.sc)*Math.min(1,dt*3);P.g.scale.setScalar(P.sc)}
+  for(const[id,P]of PEOPLE){const q=lp[id]||{};P.rag=typeof q.d=='number'&&now-q.d<4500;P.g.rotation.x=0;if(P.lx!=null)P.spd=P.spd*.8+Math.hypot(P.x-P.lx,P.z-P.lz)/Math.max(dt,1e-3)*.2;else P.spd=0;P.lx=P.x;P.lz=P.z;
+    if(P.rag){const air=P.y>.25;P.rr=air?(P.rr||0)+dt*11:Math.max(-Math.PI/2,Math.min(0,(P.rr||0)%(Math.PI*2)-Math.PI/2*Math.min(1,dt*6)));P.g.rotation.x=air?P.rr:-Math.PI/2;P.g.position.y+=air?0:.18;
+      P.la.piv.rotation.z=-1.3+Math.sin(t*14)*.3;P.ra.piv.rotation.z=1.3-Math.sin(t*13)*.3;P.ll.piv.rotation.x=.6+Math.sin(t*12)*.3;P.rl.piv.rotation.x=-.4-Math.sin(t*11)*.3;P.head.rotation.x=Math.sin(t*10)*.4}else P.rr=0;
+    const s=(P.gu||0)>now?3:1;P.sc=P.sc==null?s:P.sc+(s-P.sc)*Math.min(1,dt*3);P.g.scale.setScalar(P.sc)}
   for(const[id,P]of PEOPLE){if(!P.c||(P.gu||0)<=now)continue;const[hx,hz]=handPos(P),hy=walkG(P.x,P.z)+P.y+3.1;
     if(P.c==me)continue;const V=byId(P.c);if(V&&V.k==id){V.g.position.set(hx,hy,hz);V.g.rotation.y=P.r;V.g.rotation.z=Math.sin(t*9)*.25}}
   if(ME.c){const V=PEOPLE.get(ME.c);if(V&&V.k==me){V.g.position.set(ME.x-Math.sin(ME.yaw)*1.25,walkG(ME.x,ME.z)+ME.y+3.1,ME.z-Math.cos(ME.yaw)*1.25);V.g.rotation.y=ME.yaw;V.g.rotation.z=Math.sin(t*9)*.25}}
   // am I being carried?
   let car=null;for(const[id,P]of PEOPLE)if(P.c==me&&(P.gu||0)>now&&!(ME.esc[id]&&Date.now()-ME.esc[id]<8000)){car=[id,P];break}
   if(car&&!ME.k&&!G&&!ME.dead){ME.k=car[0];ME.wig=0;if(ME.c)ME.c='';sendMe(true);toast('😱 A GIANT PICKED YOU UP! Mash SPACE to escape')}
-  if(ME.k){const P=PEOPLE.get(ME.k);if(!car||car[0]!==ME.k){ME.k='';ME.vy=8;if(P){ME.kx=-Math.sin(P.r)*14;ME.kz=-Math.cos(P.r)*14}sendMe(true);toast('🌀 WHEEEEE!')}
+  if(ME.k){const P=PEOPLE.get(ME.k);if(!car||car[0]!==ME.k){ME.k='';ME.vy=8;const pw=12+Math.min(13,(P&&P.spd||0)*1.8);if(P){ME.kx=-Math.sin(P.r)*pw;ME.kz=-Math.cos(P.r)*pw}ragStart();sendMe(true);toast(pw>19?'🚀 MEGA YEET!!':'🌀 WHEEEEE!')}
     else{const[hx,hz]=handPos(P);ME.x=hx;ME.z=hz;ME.y=Math.max(0,walkG(P.x,P.z)+P.y+3.1-walkG(hx,hz));ME.vy=0;sendMe()}}
   // my carried victim: drop them if they wiggled free
   if(ME.c){const V=PEOPLE.get(ME.c);if(!V||(V.k!==me&&V.kSeen)){ME.c='';sendMe(true)}else if(V.k==me)V.kSeen=1}
-  // throw impulse glides (no teleport)
-  if(Math.abs(ME.kx)+Math.abs(ME.kz)>.05){[ME.x,ME.z]=collide(ME.x+ME.kx*dt,ME.z+ME.kz*dt);const d=Math.exp(-(ME.y>0?1.2:6)*dt);ME.kx*=d;ME.kz*=d}else ME.kx=ME.kz=0}
+  ragTick(dt,t);
+  // throw impulse glides (no teleport); slamming into a wall too fast = splat
+  if(Math.abs(ME.kx)+Math.abs(ME.kz)>.05){const wx=ME.x+ME.kx*dt,wz=ME.z+ME.kz*dt;[ME.x,ME.z]=collide(wx,wz);if(ME.rag&&Math.hypot(wx-ME.x,wz-ME.z)>Math.hypot(ME.kx,ME.kz)*dt*.5){if(Math.hypot(ME.kx,ME.kz)>SPLAT)return splat();ME.kx*=-.3;ME.kz*=-.3}const d=Math.exp(-(ME.y>0?.5:6)*dt);ME.kx*=d;ME.kz*=d}else ME.kx=ME.kz=0}
 
 /* ---------------- others ---------------- */
 const PEOPLE=new Map();
@@ -782,7 +795,7 @@ const isBanned=id=>(statusOf(id).b||0)>NET.now();
 function syncPeople(){const on=players();
   for(const[id,P]of PEOPLE)if(!on[id]||id==me||isBanned(id)){scene.remove(P.g);PEOPLE.delete(id)}
   for(const id in on){if(id==me||isBanned(id))continue;const q=on[id];let P=PEOPLE.get(id);if(!P){P=makePerson(id);P.x=P.tx=q.x;P.z=P.tz=q.z;P.r=P.tr=q.r||0;PEOPLE.set(id,P)}
-    if(Math.hypot(q.x-P.x,q.z-P.z)>12){P.x=q.x;P.z=q.z}P.tx=q.x;P.tz=q.z;P.tr=q.r||0;P.ty=q.y||0;const w=!!statusOf(id).w,label=(q.a?'👑 ':'')+(w?'👀 ':'')+String(q.n||'?').slice(0,16);if(q.a&&!P.eyes)P.eyes=evilEyes(P);
+    if(Math.hypot(q.x-P.x,q.z-P.z)>12){if(P.rag)disintegrate(P.x,P.g.position.y,P.z,[0xff3d9a,0xffe0c0]);P.x=q.x;P.z=q.z}P.tx=q.x;P.tz=q.z;P.tr=q.r||0;P.ty=q.y||0;const w=!!statusOf(id).w,label=(q.a?'👑 ':'')+(w?'👀 ':'')+String(q.n||'?').slice(0,16);if(q.a&&!P.eyes)P.eyes=evilEyes(P);
     if(P.label!==label){if(P.tag)P.g.remove(P.tag);P.tag=nameTag(label,w);P.tag.position.y=2.15;P.g.add(P.tag);P.label=label}
     if(q.e&&q.e!==P.lastE){P.lastE=q.e;if(NET.now()-q.e<4000)P.wave=2}
     const fo=typeof q.o=='string'&&/^fit_[a-z]+$/.test(q.o)?q.o:'';if(fo!==(P.o||'')){if(P.fitHead){P.head.remove(P.fitHead);P.fitHead=null}P.o=fo;dressUp(P,fo,id)}}
@@ -883,7 +896,7 @@ NET.subs.add(()=>{const mine=(NET.live.p||{})[me];if(mine&&typeof mine.t=='numbe
 // my position: send when moving (4/s max) + a heartbeat every 3 s; stale players get tidied up
 function sendMe(force){if(!ME.in)return;const t=performance.now(),moved=Math.hypot(ME.x-ME.sx,ME.z-ME.sz)>.05||Math.abs(ME.yaw-ME.sr)>.05;
   if(!force&&!(moved&&t-ME.sentAt>250)&&t-ME.sentAt<3000)return;ME.sentAt=t;ME.sx=ME.x;ME.sz=ME.z;ME.sr=ME.yaw;ME.lastSend=Date.now();
-  const v={n:ME.name,x:+ME.x.toFixed(2),z:+ME.z.toFixed(2),r:+ME.yaw.toFixed(2),y:+ME.y.toFixed(2),t:TS};if(ME.wave)v.e=ME.wave;if(MYFIT)v.o=MYFIT;if(ME.gu>NET.now())v.g=Math.round(ME.gu);if(ME.c)v.c=ME.c;if(ME.k)v.k=ME.k;if(ADM.on)v.a=true;NET.write(`live/p/${me}`,v,ADM.on)}
+  const v={n:ME.name,x:+ME.x.toFixed(2),z:+ME.z.toFixed(2),r:+ME.yaw.toFixed(2),y:+ME.y.toFixed(2),t:TS};if(ME.wave)v.e=ME.wave;if(MYFIT)v.o=MYFIT;if(ME.gu>NET.now())v.g=Math.round(ME.gu);if(ME.c)v.c=ME.c;if(ME.k)v.k=ME.k;if(ME.dR)v.d=ME.dR;if(ADM.on)v.a=true;NET.write(`live/p/${me}`,v,ADM.on)}
 setInterval(()=>{const p=NET.live.p||{},now=NET.now(),del={};let n=0;for(const id in p)if(id!=me&&p[id]&&now-(p[id].t||0)>120000&&n++<20)del[`live/p/${id}`]=null;{const m=Math.floor(now/60000);for(const k in NET.live.pot||{})if(+k.split('_')[0]<m-POT_LIFE-1&&n++<30)del[`live/pot/${k}`]=null}if(n)NET.patch(del)},30000);
 addEventListener('pagehide',()=>{if(ME.in)NET.write(`live/p/${me}`,null)});
 
@@ -891,7 +904,7 @@ addEventListener('pagehide',()=>{if(ME.in)NET.write(`live/p/${me}`,null)});
 const clock=new THREE.Clock();let zoneWas=false;
 function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
   if(ME.dead){ME.roll=Math.min(1.4,(ME.roll||0)+dt*1.2);ME.pitch=Math.max(-1.2,ME.pitch-dt*.6)}
-  if(ME.in&&!modal&&!ME.dead&&!ME.k){let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-JOY.y,s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+JOY.x;
+  if(ME.in&&!modal&&!ME.dead&&!ME.k&&!ME.rag){let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-JOY.y,s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+JOY.x;
     if(keys.ArrowLeft)ME.yaw+=dt*2.2;if(keys.ArrowRight)ME.yaw-=dt*2.2;
     const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const sp=(keys.ShiftLeft||keys.ShiftRight?8:4.5)*(inWater(ME.x,ME.z)?.55:1)*(ME.sc>1.5?1.6:1),sy=Math.sin(ME.yaw),cy=Math.cos(ME.yaw);
     [ME.x,ME.z]=collide(ME.x+(-sy*f+cy*s)*sp*dt,ME.z+(-cy*f-sy*s)*sp*dt);ME.bob=(ME.bob||0)+l*dt*(sp>5?13:9);

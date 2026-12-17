@@ -46,6 +46,9 @@
             },
             "k": {
               ".validate": "newData.isString() && newData.val().length <= 24"
+            },
+            "d": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 5000"
             }
           }
         },
