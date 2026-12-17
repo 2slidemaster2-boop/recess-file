@@ -106,6 +106,7 @@ const CSS=`#acc{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:
 #shop .tr{width:86%;height:14px;border-radius:99px;background-size:200% 100%!important;animation:trm 1s linear infinite;box-shadow:0 0 14px #fff6}@keyframes trm{to{background-position:200% 0}}#shop .hz{position:absolute;bottom:8px;font-size:13px}
 #shop .in{font:900 14px Rubik,system-ui}#shop .it small{font:600 11.5px/1.35 Rubik,system-ui;color:#cfc6ff;min-height:30px}
 #shop .it .b{margin-top:auto;padding:8px;border-radius:10px;border:0;background:linear-gradient(90deg,#ffe14d,#ff9f1a);color:#14062b;font:900 14px Rubik,system-ui;cursor:pointer}#shop .it .b:disabled{opacity:.45;cursor:default}#shop .it .own{background:#22e4ff}#shop .it .on{background:#7dff6a}#shop .soon{opacity:.6}
+#shop .hp{position:relative;display:inline-block}#shop .hh{position:absolute;left:50%;top:-16px;transform:translateX(-50%) rotate(-10deg);font-size:28px;animation:kb 1.6s ease-in-out infinite}#shop .hh.f{top:auto;bottom:-4px;left:auto;right:-26px}
 #shop .smsg{min-height:20px;margin:10px 0 0;font:800 14px Rubik,system-ui;color:#ffe14d;text-align:center}
 #shop .coin{position:absolute;top:-20px;font-size:26px;font-style:normal;animation:cfall 1.4s ease-in forwards;pointer-events:none}@keyframes cfall{to{transform:translateY(105vh) rotate(540deg)}}
 #shop.dance .it{animation:gshuf .4s ease-in-out infinite alternate}#shop.dance .it:nth-child(2n){animation-delay:.2s}@keyframes gshuf{from{transform:rotate(-4deg) translateY(0)}to{transform:rotate(4deg) translateY(-8px)}}
@@ -343,10 +344,17 @@ const SHOP=[
  {id:'badge_gary',c:'badge',n:'🐔 Gary Badge',p:3,e:'🐔',d:'Show the world you love Gary.'},
  {id:'badge_gem',c:'badge',n:'💎 Gem Badge',p:5,e:'💎',d:'Rare and sparkly.'},
  {id:'badge_crown',c:'badge',n:'👑 Crown Badge',p:8,e:'👑',d:'The royal badge.'},
- {id:'hat_party',c:'hat',n:'Party Hat',p:2,soon:1},{id:'hat_cowboy',c:'hat',n:'Cowboy Hat',p:4,soon:1},{id:'hat_crown',c:'hat',n:'Gary Crown',p:8,soon:1},{id:'hat_halo',c:'hat',n:'Halo',p:10,soon:1},
- {id:'fit_hoodie',c:'fit',n:'Hoodie',p:3,soon:1},{id:'fit_cape',c:'fit',n:'Cape',p:5,soon:1},{id:'fit_tophat',c:'fit',n:'Top Hat',p:4,soon:1},{id:'fit_aura',c:'fit',n:'Aura',p:10,soon:1}];
+ {id:'hat_party',c:'hat',n:'Party Hat',p:2,e:'🥳',d:'Gary wears it in Gary Clicker. Party time!'},
+ {id:'hat_cowboy',c:'hat',n:'Cowboy Hat',p:4,e:'🤠',d:'Yeehaw, Gary. Shows on the leaderboard too.'},
+ {id:'hat_crown',c:'hat',n:'Gary Crown',p:8,e:'👑',d:'King Gary. A real gold crown with gems.'},
+ {id:'hat_halo',c:'hat',n:'Halo',p:10,e:'😇',d:'A glowing, spinning halo. Gary is an angel.'},
+ {id:'fit_hoodie',c:'fit',n:'Hoodie',p:3,e:'🧥',d:'Comfy hoodie with a hood. Everyone in 3D Land sees it.'},
+ {id:'fit_tophat',c:'fit',n:'Top Hat',p:4,e:'🎩',d:'Very fancy. Very tall.'},
+ {id:'fit_cape',c:'fit',n:'Cape',p:5,e:'🦸',d:'A hero cape that flaps when you run.'},
+ {id:'fit_aura',c:'fit',n:'Aura',p:10,e:'✨',d:'A glowing aura around you. Main character energy.'}];
 const CATS=[['ship','🚀 Ships'],['trail','✨ Trails'],['name','💬 Names'],['badge','🏷️ Badges'],['hat','🐔 Gary hats'],['fit','🧍 Outfits']];
-const BADGE=Object.fromEntries(SHOP.filter(i=>i.e).map(i=>[i.id,i.e]));
+const BADGE=Object.fromEntries(SHOP.filter(i=>i.c=='badge').map(i=>[i.id,i.e]));
+const IEMO=Object.fromEntries(SHOP.filter(i=>i.e).map(i=>[i.id,i.e]));
 const myEq=()=>{try{return JSON.parse(L.g('ra_eq')||'{}')||{}}catch(e){return{}}};
 // paint a name with its badge + color effect (used by chat, champions, the chip)
 function paintName(el,name,lk){el.textContent='';lk=lk||{};const b=BADGE[lk.badge];if(b){const i=document.createElement('span');i.className='nbdg';i.textContent=b+' ';el.append(i)}
@@ -377,7 +385,7 @@ async function shopUI(){addCss();if(document.getElementById('shop'))return;const
  const draw=()=>{S0.querySelector('.bal').textContent='⚡ '+me.p;const look=Object.assign({},me.eq,tryOn||{});paintName(S0.querySelector('.yn'),nm,look);S0.querySelector('.tag').hidden=!tryOn;
   S0.querySelector('.tabs').replaceChildren(...CATS.map(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.className=k==cat?'on':'';b.onclick=()=>{cat=k;tryOn=null;draw()};return b}));
   S0.querySelector('.grid').replaceChildren(...SHOP.filter(i=>i.c==cat).map(i=>{const d=document.createElement('div');d.className='it'+(i.soon?' soon':'');const own=me.own[i.id],on=me.eq[i.c]==i.id;
-   const pv=i.c=='ship'?shipSVG(i.id,A&&A.c):i.c=='trail'?`<div class="tr" style="background:${TRAILBG[i.id]}"></div>${i.id=='trail_hearts'?'<span class="hz">💗 💖 💗</span>':''}`:i.c=='name'?`<b class="nm-${i.id.slice(5)}" style="font-size:22px">${nm.replace(/[<>&]/g,'')}</b>`:i.c=='badge'?`<span style="font-size:42px">${i.e}</span>`:'<span style="font-size:40px">🔒</span>';
+   const pv=i.c=='ship'?shipSVG(i.id,A&&A.c):i.c=='trail'?`<div class="tr" style="background:${TRAILBG[i.id]}"></div>${i.id=='trail_hearts'?'<span class="hz">💗 💖 💗</span>':''}`:i.c=='name'?`<b class="nm-${i.id.slice(5)}" style="font-size:22px">${nm.replace(/[<>&]/g,'')}</b>`:i.c=='badge'?`<span style="font-size:42px">${i.e}</span>`:i.c=='hat'?`<span class="hp"><span style="font-size:40px">🐔</span><span class="hh">${i.e}</span></span>`:`<span class="hp"><span style="font-size:40px">🧍</span><span class="hh f">${i.e}</span></span>`;
    d.innerHTML=`<div class="pv">${pv}</div><b class="in"></b><small></small><button class="b"></button>`;d.querySelector('.in').textContent=i.n;d.querySelector('small').textContent=i.soon?'Coming in the next part of the MEGA UPDATE 👀':i.d;
    const bt=d.querySelector('button');if(i.soon){bt.textContent='Soon™';bt.disabled=true}else if(on){bt.textContent='✅ Wearing · take off';bt.className='b on'}else if(own){bt.textContent='👕 Wear';bt.className='b own'}else{bt.textContent=i.p+' ⚡';bt.disabled=me.p<i.p&&!0;if(me.p<i.p)bt.title='Not enough ⚡ yet'}
    if(!i.soon)d.querySelector('.pv').onclick=()=>{tryOn=tryOn&&tryOn[i.c]==i.id?null:{[i.c]:i.id};draw()};
@@ -414,7 +422,7 @@ function chip(){if(document.getElementById('achip'))return;addCss();const c=docu
 document.addEventListener('pointerdown',e=>{const m=document.getElementById('amenu');if(m&&!e.target.closest('#amenu,#achip'))m.remove()});
 
 /* ---------- start ---------- */
-window.indexAccount={get:()=>A&&{n:A.n,e:A.e,c:A.c},open:openSignIn,logout,sync:()=>push(true),shutdown:shutdownUI,replay:replayUI,shop:shopUI,paintName,looksOf,token:()=>tok(),redeem:redeemUI,_launch:launch};
+window.indexAccount={get:()=>A&&{n:A.n,e:A.e,c:A.c},open:openSignIn,logout,sync:()=>push(true),shutdown:shutdownUI,replay:replayUI,shop:shopUI,eq:myEq,emo:IEMO,paintName,looksOf,token:()=>tok(),redeem:redeemUI,_launch:launch};
 function boot(){if(!document.getElementById('ulb'))return;chip();if(A){setTimeout(()=>syncLooks(),3000);pullIfNewer().then(ch=>{if(ch){try{sessionStorage.setItem('ra_intro','1')}catch(e){}location.reload()}else push()});return}
  if(L.g('ra_guest')=='1'||/noauto|nointro/.test(location.search))return;
  const I=document.getElementById('intro');if(I&&!I.hidden){addEventListener('idx-intro-done',()=>setTimeout(openSignIn,200),{once:true})}else setTimeout(openSignIn,400)}

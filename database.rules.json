@@ -34,6 +34,9 @@
             },
             "a": {
               ".validate": "newData.val() == true && auth != null && auth.uid == 'O9bgwGrjgRVZUgXKbzf6UsyEzTx2'"
+            },
+            "o": {
+              ".validate": "newData.isString() && newData.val().matches(/^(fit_[a-z]{1,8})?$/)"
             }
           }
         },
@@ -194,6 +197,9 @@
           },
           "$other": {
             ".validate": false
+          },
+          "h": {
+            ".validate": "newData.isString() && newData.val().matches(/^(hat_[a-z]{1,8})?$/)"
           }
         }
       }

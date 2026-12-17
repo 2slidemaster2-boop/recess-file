@@ -306,6 +306,18 @@ const SKIN=[0xf1c9a5,0xd9a27a,0xa8704a,0x7a4a2a],SHIRT=[0xff3d9a,0x22e4ff,0xffe1
 function nameTag(text,watch){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.font='800 30px Rubik, sans-serif';const w=Math.min(250,x.measureText(text).width+28);
   x.fillStyle=watch?'#ff3d6add':'#0b0220bb';x.beginPath();x.roundRect((256-w)/2,6,w,48,22);x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText(text,128,42);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(1.6,.4,1);s.renderOrder=9;return s}
+// 🛍️ outfits from Gary's Shop: everyone sees what you wear
+const MYFIT=(()=>{try{return(JSON.parse(localStorage.getItem('ra_eq')||'{}')||{}).fit||''}catch(e){return''}})();
+function dressUp(P,o,id){if(P.fit)P.g.remove(P.fit);P.fit=null;P.cape=P.aura=null;if(!o)return;const F=new THREE.Group();P.fit=F;P.g.add(F);let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))>>>0;
+ const cap=(r,l,m)=>new THREE.Mesh(new THREE.CapsuleGeometry(r,l,4,10),m);
+ if(o=='fit_hoodie'){const c=mat([0x6a2aa8,0x22303a,0xd8203a,0x1a8a5a][h%4]);const t=cap(.215,.44,c);t.scale.set(1.18,1,.8);t.position.y=1.22;F.add(t);const hood=new THREE.Mesh(new THREE.SphereGeometry(.17,14,10,0,Math.PI*2,0,Math.PI*.6),c);hood.position.set(0,1.62,-.07);hood.rotation.x=-1.1;F.add(hood);
+  const pk=new THREE.Mesh(new THREE.BoxGeometry(.22,.1,.04),c);pk.position.set(0,1.08,.17);F.add(pk);for(const sx of[-.05,.05]){const st=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.16,5),mat(0xffffff));st.position.set(sx,1.38,.16);F.add(st)}}
+ if(o=='fit_tophat'){const hb=mat(0x151515),hd=P.head;const T=new THREE.Group();T.position.y=.12;hd.add(T);P.fitHead=T;const b=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.02,20),hb);T.add(b);const cr=new THREE.Mesh(new THREE.CylinderGeometry(.12,.13,.24,20),hb);cr.position.y=.13;T.add(cr);const bd=new THREE.Mesh(new THREE.CylinderGeometry(.133,.133,.04,20),mat(0xc0182a));bd.position.y=.04;T.add(bd);T.rotation.z=.1}
+ if(o=='fit_cape'){const piv=new THREE.Group();piv.position.set(0,1.48,-.17);F.add(piv);const cp=new THREE.Mesh(new THREE.PlaneGeometry(.5,.78,1,6),new THREE.MeshStandardMaterial({color:[0xd8203a,0x2a4adf,0x7a2adf,0x111111][h%4],side:THREE.DoubleSide,roughness:.7}));cp.position.y=-.39;piv.add(cp);
+  const cl=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),mat(0xffd23f));cl.position.set(0,1.46,.13);F.add(cl);P.cape=piv}
+ if(o=='fit_aura'){const c=[0x22e4ff,0xff3d9a,0x7dff6a,0xffd23f][h%4];const sp=new THREE.Mesh(new THREE.SphereGeometry(.75,20,14),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false}));sp.position.y=1;sp.scale.y=1.35;F.add(sp);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.55,.03,8,32),new THREE.MeshBasicMaterial({color:c}));ring.rotation.x=Math.PI/2;ring.position.y=.04;F.add(ring);const dots=[];for(let i=0;i<10;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.03,6,4),new THREE.MeshBasicMaterial({color:c}));F.add(d);dots.push(d)}P.aura={sp,ring,dots}}}
+function wearAnim(P,dt,spd,t){if(P.cape)P.cape.rotation.x=.12+Math.min(.9,spd*.22)+Math.sin(t*(4+spd))*.06;if(P.aura){const a=P.aura;a.sp.material.opacity=.11+Math.sin(t*3)*.04;a.ring.scale.setScalar(1+Math.sin(t*2)*.06);a.dots.forEach((d,i)=>{const k=t*.8+i/10*Math.PI*2;d.position.set(Math.cos(k)*.6,((t*.5+i*.1)%1)*2,Math.sin(k)*.6)})}}
 function makePerson(id){let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))>>>0;const skin=mat(SKIN[h%4]),shirt=mat(SHIRT[(h>>3)%8]),pants=mat([0x2a3a6a,0x333333,0x5a4a3a,0x1a5a5a][(h>>6)%4]),hair=mat(HAIR[(h>>9)%4]),shoe=mat(0x222222);
   const g=new THREE.Group(),P={g};const cap=(r,l,m)=>new THREE.Mesh(new THREE.CapsuleGeometry(r,l,4,10),m);
   const torso=cap(.2,.42,shirt);torso.scale.set(1.15,1,.75);torso.position.y=1.22;g.add(torso);
@@ -370,8 +382,9 @@ function syncPeople(){const on=players();
   for(const id in on){if(id==me||isBanned(id))continue;const q=on[id];let P=PEOPLE.get(id);if(!P){P=makePerson(id);P.x=P.tx=q.x;P.z=P.tz=q.z;P.r=P.tr=q.r||0;PEOPLE.set(id,P)}
     if(Math.hypot(q.x-P.x,q.z-P.z)>12){P.x=q.x;P.z=q.z}P.tx=q.x;P.tz=q.z;P.tr=q.r||0;P.ty=q.y||0;const w=!!statusOf(id).w,label=(q.a?'👑 ':'')+(w?'👀 ':'')+String(q.n||'?').slice(0,16);if(q.a&&!P.eyes)P.eyes=evilEyes(P);
     if(P.label!==label){if(P.tag)P.g.remove(P.tag);P.tag=nameTag(label,w);P.tag.position.y=2.15;P.g.add(P.tag);P.label=label}
-    if(q.e&&q.e!==P.lastE){P.lastE=q.e;if(NET.now()-q.e<4000)P.wave=2}}
-  const n=Object.keys(on).length+(on[me]?0:ME.in?1:0);$('#online').textContent='🌐 '+n+' online';
+    if(q.e&&q.e!==P.lastE){P.lastE=q.e;if(NET.now()-q.e<4000)P.wave=2}
+    const fo=typeof q.o=='string'&&/^fit_[a-z]+$/.test(q.o)?q.o:'';if(fo!==(P.o||'')){if(P.fitHead){P.head.remove(P.fitHead);P.fitHead=null}P.o=fo;dressUp(P,fo,id)}}
+  const n=Object.keys(on).length+(on[me]?0:ME.in?1:0);$('#online').textContent='🌐 '+n+' online'+(MYFIT?' · you wear '+({fit_hoodie:'🧥',fit_tophat:'🎩',fit_cape:'🦸',fit_aura:'✨'}[MYFIT]||''):'');
   const wl=Object.keys(on).filter(id=>statusOf(id).w&&!isBanned(id));const W=$('#watch');W.hidden=!wl.length;W.innerHTML='';if(wl.length){const h=document.createElement('b');h.textContent='👀 Watchlist';W.append(h);for(const id of wl){const d=document.createElement('div');d.textContent=(id==me?'⚠️ YOU · ':'')+on[id].n;W.append(d)}}}
 
 /* ---------------- votes: >75% of online players, at least 3 voters ---------------- */
@@ -468,7 +481,7 @@ NET.subs.add(()=>{const mine=(NET.live.p||{})[me];if(mine&&typeof mine.t=='numbe
 // my position: send when moving (4/s max) + a heartbeat every 3 s; stale players get tidied up
 function sendMe(force){if(!ME.in)return;const t=performance.now(),moved=Math.hypot(ME.x-ME.sx,ME.z-ME.sz)>.05||Math.abs(ME.yaw-ME.sr)>.05;
   if(!force&&!(moved&&t-ME.sentAt>250)&&t-ME.sentAt<3000)return;ME.sentAt=t;ME.sx=ME.x;ME.sz=ME.z;ME.sr=ME.yaw;ME.lastSend=Date.now();
-  const v={n:ME.name,x:+ME.x.toFixed(2),z:+ME.z.toFixed(2),r:+ME.yaw.toFixed(2),y:+ME.y.toFixed(2),t:TS};if(ME.wave)v.e=ME.wave;if(ADM.on)v.a=true;NET.write(`live/p/${me}`,v,ADM.on)}
+  const v={n:ME.name,x:+ME.x.toFixed(2),z:+ME.z.toFixed(2),r:+ME.yaw.toFixed(2),y:+ME.y.toFixed(2),t:TS};if(ME.wave)v.e=ME.wave;if(MYFIT)v.o=MYFIT;if(ADM.on)v.a=true;NET.write(`live/p/${me}`,v,ADM.on)}
 setInterval(()=>{const p=NET.live.p||{},now=NET.now(),del={};let n=0;for(const id in p)if(id!=me&&p[id]&&now-(p[id].t||0)>120000&&n++<20)del[`live/p/${id}`]=null;if(n)NET.patch(del)},30000);
 addEventListener('pagehide',()=>{if(ME.in)NET.write(`live/p/${me}`,null)});
 
@@ -485,7 +498,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta
   sendMe();tickFX(dt);tickHouses(dt);
   for(const P of PEOPLE.values())if(!P.g.visible&&performance.now()>(P.hideTill||0))P.g.visible=true;
   for(const P of PEOPLE.values()){const k=Math.min(1,dt*8),ox=P.x,oz=P.z;P.x+=(P.tx-P.x)*k;P.z+=(P.tz-P.z)*k;P.y+=(P.ty-P.y)*k;P.r=lerpA(P.r,P.tr,Math.min(1,dt*10));
-    const spd=Math.hypot(P.x-ox,P.z-oz)/Math.max(dt,1e-3);P.g.position.set(P.x,P.y,P.z);P.g.rotation.y=P.r+Math.PI;animatePerson(P,dt,spd)}
+    const spd=Math.hypot(P.x-ox,P.z-oz)/Math.max(dt,1e-3);P.g.position.set(P.x,P.y,P.z);P.g.rotation.y=P.r+Math.PI;animatePerson(P,dt,spd);wearAnim(P,dt,spd,t)}
   for(const fl of AR.fl||[])fl.scale.set(1,.8+Math.sin(t*12+fl.userData.fl)*.25,1);
   duck.rotation.y=Math.sin(t)*.4;if(duck.userData.hop>0){duck.userData.hop-=dt*1.5;duck.position.y=.3+Math.sin(duck.userData.hop*Math.PI)*1.2}
   if(ME.in){const z=inArena();if(z!=zoneWas){$('#zone').classList.toggle('on',z);zoneWas=z}

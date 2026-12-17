@@ -103,6 +103,20 @@ const G={};{
 }
 // 🎩 top hat: unlocked forever at 10,000 clicks
 const HAT=new THREE.Group();{const hb=new THREE.MeshStandardMaterial({color:'#151515',roughness:.5}),hr=new THREE.MeshStandardMaterial({color:'#c0182a',roughness:.5});HAT.add(mk(new THREE.CylinderGeometry(.62,.62,.06,32),hb,0,0,0,1));HAT.add(mk(new THREE.CylinderGeometry(.38,.4,.75,32),hb,0,.4,0,1));HAT.add(mk(new THREE.CylinderGeometry(.41,.41,.14,32),hr,0,.12,0,1));HAT.position.set(0,.95,0);HAT.rotation.set(-.15,0,.12);HAT.visible=false;G.head.add(HAT)}
+// 🛍️ shop hats (from Gary's Shop) — your Gary wears your hat
+const MYHAT=(()=>{try{return(JSON.parse(localStorage.getItem('ra_eq')||'{}')||{}).hat||''}catch(e){return''}})();
+const SHAT=new THREE.Group();G.head.add(SHAT);let halo=null;
+{const S=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5},o||{}));
+ if(MYHAT=='hat_party'){const cv=document.createElement('canvas');cv.width=64;cv.height=128;const x=cv.getContext('2d');for(let i=0;i<8;i++){x.fillStyle=i%2?'#ff3d9a':'#22e4ff';x.fillRect(0,i*16,64,16)}const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
+  SHAT.add(mk(new THREE.ConeGeometry(.34,.85,24),new THREE.MeshStandardMaterial({map:t,roughness:.6}),0,.42,0,1));SHAT.add(mk(sph,S('#ffe14d'),0,.88,0,.1));SHAT.position.set(.1,.74,-.05);SHAT.rotation.set(-.1,0,-.3)}
+ if(MYHAT=='hat_cowboy'){const br=S('#8a5a2b');const brim=mk(new THREE.CylinderGeometry(.85,.85,.05,32),br,0,0,0,1);brim.scale.z=.8;SHAT.add(brim);for(const sd of[-1,1]){const cu=mk(new THREE.CylinderGeometry(.18,.18,.05,16),br,sd*.78,.08,0,1);cu.rotation.z=sd*.6;SHAT.add(cu)}
+  SHAT.add(mk(new THREE.CylinderGeometry(.34,.42,.45,24),br,0,.25,0,1));SHAT.add(mk(new THREE.CylinderGeometry(.425,.43,.08,24),S('#2a1a0a'),0,.08,0,1));SHAT.add(mk(sph,S('#6e4520'),0,.47,0,.3,.1,.36));SHAT.position.set(0,.7,0);SHAT.rotation.set(-.12,0,.08)}
+ if(MYHAT=='hat_crown'){const gold=S('#ffd23f',{metalness:.95,roughness:.2,emissive:'#3a2a00'});SHAT.add(mk(new THREE.CylinderGeometry(.42,.42,.24,24,1,true),gold,0,0,0,1));
+  for(let i=0;i<6;i++){const a=i/6*Math.PI*2;SHAT.add(mk(new THREE.ConeGeometry(.08,.26,8),gold,Math.cos(a)*.4,.24,Math.sin(a)*.4,1));SHAT.add(mk(sph,S(['#e8202e','#22e4ff','#7dff6a'][i%3],{metalness:.2,roughness:.1,emissive:'#222'}),Math.cos(a)*.43,.02,Math.sin(a)*.43,.055))}
+  SHAT.position.set(0,.72,0);SHAT.rotation.set(-.1,0,.1)}
+ if(MYHAT=='hat_halo'){halo=new THREE.Mesh(new THREE.TorusGeometry(.48,.06,12,40),new THREE.MeshStandardMaterial({color:'#fff3a0',emissive:'#ffd23f',emissiveIntensity:1.6,roughness:.3}));halo.rotation.x=Math.PI/2;SHAT.add(halo);
+  const gl=new THREE.Mesh(new THREE.TorusGeometry(.48,.16,8,40),new THREE.MeshBasicMaterial({color:'#ffe680',transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false}));gl.rotation.x=Math.PI/2;SHAT.add(gl);SHAT.position.set(0,1.15,0)}
+ if(MYHAT)HAT.position.y=-50}
 const allMeshes=[];gary.traverse(o=>{if(o.isMesh)allMeshes.push(o)});
 const origMat=new Map(allMeshes.map(m=>[m,m.material]));
 // hit sphere for clicking
@@ -127,12 +141,12 @@ let BC=null;
 if(LOCAL){BC=new BroadcastChannel('gary');BC.onmessage=e=>{if(e.data.w){C[e.data.w[0]]=e.data.w[1];onTree()}if(e.data.hello)BC.postMessage({all:C});if(e.data.all){Object.assign(C,e.data.all);onTree()}};BC.postMessage({hello:1});$('#live').textContent='🧪 local test'}
 else{const es=new EventSource(DB+'/gary/c.json');es.addEventListener('put',e=>{const d=JSON.parse(e.data);C=d.path=='/'?(d.data||{}):setAt(C,d.path.split('/').filter(Boolean),d.data);$('#live').textContent='🟢 live';onTree()});es.addEventListener('patch',e=>{const d=JSON.parse(e.data),ks=d.path.split('/').filter(Boolean);for(const k in d.data)C=setAt(C,[...ks,k],d.data[k]);onTree()});es.onerror=()=>{$('#live').textContent='🔴 reconnecting…'}}
 let flushing=false,backoff=0;
-setInterval(async()=>{if(flushing||!pending||!NAME||Date.now()<backoff)return;flushing=true;const n=Math.min(60,pending),val={n:NAME,c:myServer+n,t:{'.sv':'timestamp'}};
+setInterval(async()=>{if(flushing||!pending||!NAME||Date.now()<backoff)return;flushing=true;const n=Math.min(60,pending),val={n:NAME,c:myServer+n,t:{'.sv':'timestamp'}};if(MYHAT)val.h=MYHAT;
  try{if(LOCAL){val.t=Date.now();C[me]=val;BC.postMessage({w:[me,val]});onTree()}else{const r=await fetch(DB+'/gary/c/'+me+'.json',{method:'PUT',body:JSON.stringify(val)});if(!r.ok)throw r.status}pending-=n;myServer=Math.max(myServer,val.c)}
  catch(e){backoff=Date.now()+1500}flushing=false;lbUI()},1000);
-addEventListener('pagehide',()=>{if(pending&&NAME&&!LOCAL)fetch(DB+'/gary/c/'+me+'.json',{method:'PUT',body:JSON.stringify({n:NAME,c:myServer+Math.min(60,pending),t:{'.sv':'timestamp'}}),keepalive:true})});
+addEventListener('pagehide',()=>{if(pending&&NAME&&!LOCAL)fetch(DB+'/gary/c/'+me+'.json',{method:'PUT',body:JSON.stringify(Object.assign({n:NAME,c:myServer+Math.min(60,pending),t:{'.sv':'timestamp'}},MYHAT?{h:MYHAT}:{})),keepalive:true})});
 function lbUI(){const rows=Object.entries(C).filter(([k,v])=>v&&typeof v.c=='number').sort((a,b)=>b[1].c-a[1].c);
- const ol=$('#lbl');ol.replaceChildren(...rows.slice(0,10).map(([k,v])=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b');a.textContent=v.n;b.textContent=fmtN(k==me?Math.max(v.c,myServer)+pending:v.c);if(k==me)li.className='me';li.append(a,b);return li}));
+ const ol=$('#lbl');ol.replaceChildren(...rows.slice(0,10).map(([k,v])=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b');a.textContent=({hat_party:'🥳 ',hat_cowboy:'🤠 ',hat_crown:'👑 ',hat_halo:'😇 '}[v.h]||'')+v.n;b.textContent=fmtN(k==me?Math.max(v.c,myServer)+pending:v.c);if(k==me)li.className='me';li.append(a,b);return li}));
  if(!rows.length)ol.innerHTML='<li><span>Be the first to click Gary!</span></li>';const r=rows.findIndex(([k])=>k==me);$('#myrank').textContent=r>=0?`You are #${r+1} of ${rows.length} clickers`:`${rows.length} clickers so far`}
 // bombs (Firestore doc gary/bombs, polled)
 async function loadBombs(){if(LOCAL)return;try{const r=await fetch(FBU+'/gary/bombs?key='+FB.apiKey);if(r.status==404){bombs=0;return}const j=await r.json(),f=j.fields||{};bombs=+(f.s&&f.s.integerValue||0);if(f.ln)$('#bomb').textContent=`💣 Last: ${f.ln.stringValue} ${+f.ld.integerValue>0?'added':'removed'} 1000 clicks!`}catch(e){}}
@@ -184,7 +198,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  gary.rotation.y+=dt*(.7+spinBoost+(pt?8*partyDir:0));
  squash=Math.max(0,squash-dt*5);const s=1+Math.sin(squash*Math.PI)*.18;G.body.scale.set(1+(s-1)*.7,1/s,1+(s-1)*.7);G.body.position.y=1.35+Math.sin(t*2.4)*.05+(pt?Math.abs(Math.sin(t*12))*.5:0);
  flap=Math.max(0,flap-dt*3);const fw=Math.sin(t*30)*flap*.9+(pt?Math.sin(t*25)*.8:0)+Math.sin(t*2)*.05;G.wings[0].rotation.z=-.1-Math.max(0,fw);G.wings[1].rotation.z=.1+Math.max(0,fw);
- G.head.rotation.x=Math.sin(t*1.7)*.08-(squash*.3);G.head.rotation.z=Math.sin(t*1.1)*.1;G.beakL.rotation.x=(squash>0?squash*.5:0)+(pt?Math.abs(Math.sin(t*14))*.4:0);
+ G.head.rotation.x=Math.sin(t*1.7)*.08-(squash*.3);if(halo){SHAT.rotation.y=t*1.2;SHAT.position.y=1.15+Math.sin(t*2.4)*.05}G.head.rotation.z=Math.sin(t*1.1)*.1;G.beakL.rotation.x=(squash>0?squash*.5:0)+(pt?Math.abs(Math.sin(t*14))*.4:0);
  G.legs[0].rotation.x=pt?Math.sin(t*14)*.5:0;G.legs[1].rotation.x=pt?-Math.sin(t*14)*.5:0;
  const bl=(t%3.4)<.1?.1:1;G.eyes.forEach(e=>e.scale.y=.19*bl);
  if(golden>0){golden-=dt;if(Math.random()<.3)feathers(1,true);if(golden<=0){allMeshes.forEach(m=>m.material=origMat.get(m));toast('Gary is back to normal 🐔')}}
