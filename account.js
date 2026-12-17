@@ -94,22 +94,22 @@ const CSS=`#acc{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:
 .playing #achip,.playing #amenu{display:none!important}
 #amenu{position:fixed;right:12px;top:56px;z-index:901;background:#14062bf2;border:2px solid #ffffff2a;border-radius:14px;padding:8px;min-width:200px;box-shadow:0 10px 30px #000a;font:700 14px Rubik,system-ui;color:#fff}
 #amenu button{display:block;width:100%;text-align:left;padding:9px 10px;border:0;border-radius:9px;background:none;color:#fff;font:700 14px Rubik,system-ui;cursor:pointer}#amenu button:hover{background:#ffffff14}#amenu .s{padding:6px 10px;color:#9fb3ff;font-size:12px}
-#shop{position:fixed;inset:0;z-index:9650;display:grid;place-items:center;background:#03010acc;backdrop-filter:blur(5px);font-family:Rubik,system-ui,sans-serif;color:#fff}
-#shop .sbox{position:relative;width:min(760px,95vw);max-height:92vh;overflow:auto;background:radial-gradient(120% 80% at 50% 0,#3a1470,#14062b 70%);border-radius:22px;padding:18px;box-shadow:0 0 0 3px #ffe14d,0 0 60px #ffe14d55}
-#shop .shd{display:flex;align-items:center;gap:12px}#shop .keeper{font-size:46px;cursor:pointer;display:inline-block;animation:kb 2s ease-in-out infinite}@keyframes kb{50%{transform:translateY(-4px) rotate(-4deg)}}
-#shop h3{margin:0;font:900 24px Orbitron,system-ui;color:#ffe14d;letter-spacing:.04em}#shop .shd small{color:#cfc6ff;font-weight:600}#shop .bal{margin-left:auto;padding:8px 14px;border-radius:99px;background:#000a;border:2px solid #ffe14d;font:900 18px Rubik,system-ui;color:#ffe14d}
-#shop .x{width:38px;height:38px;border-radius:50%;border:0;background:#ffffff1a;color:#fff;font-size:18px;cursor:pointer}
-#shop .you{margin:12px 0 6px;padding:10px 14px;border-radius:12px;background:#0007;font:800 18px Rubik,system-ui;display:flex;gap:8px;align-items:center}#shop .you>span:first-child{color:#9fb3ff;font-size:13px}#shop .tag{margin-left:auto;font-size:12px;color:#ffb020}
-#shop .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#shop .tabs button{padding:8px 12px;border-radius:99px;border:2px solid #ffffff22;background:#ffffff10;color:#fff;font:800 13px Rubik,system-ui;cursor:pointer}#shop .tabs .on{background:#ffe14d;color:#14062b;border-color:#ffe14d}
-#shop .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}#shop .it{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:16px;background:#ffffff0d;border:2px solid #ffffff1a}
-#shop .it .pv{height:84px;border-radius:12px;background:#0008;display:grid;place-items:center;cursor:pointer;position:relative;overflow:hidden}#shop .it .pv svg{width:90%;height:90%}#shop .it .pv:hover{outline:2px solid #22e4ff}
-#shop .tr{width:86%;height:14px;border-radius:99px;background-size:200% 100%!important;animation:trm 1s linear infinite;box-shadow:0 0 14px #fff6}@keyframes trm{to{background-position:200% 0}}#shop .hz{position:absolute;bottom:8px;font-size:13px}
-#shop .in{font:900 14px Rubik,system-ui}#shop .it small{font:600 11.5px/1.35 Rubik,system-ui;color:#cfc6ff;min-height:30px}
-#shop .it .b{margin-top:auto;padding:8px;border-radius:10px;border:0;background:linear-gradient(90deg,#ffe14d,#ff9f1a);color:#14062b;font:900 14px Rubik,system-ui;cursor:pointer}#shop .it .b:disabled{opacity:.45;cursor:default}#shop .it .own{background:#22e4ff}#shop .it .on{background:#7dff6a}#shop .soon{opacity:.6}
-#shop .hp{position:relative;display:inline-block}#shop .hh{position:absolute;left:50%;top:-16px;transform:translateX(-50%) rotate(-10deg);font-size:28px;animation:kb 1.6s ease-in-out infinite}#shop .hh.f{top:auto;bottom:-4px;left:auto;right:-26px}
-#shop .smsg{min-height:20px;margin:10px 0 0;font:800 14px Rubik,system-ui;color:#ffe14d;text-align:center}
-#shop .coin{position:absolute;top:-20px;font-size:26px;font-style:normal;animation:cfall 1.4s ease-in forwards;pointer-events:none}@keyframes cfall{to{transform:translateY(105vh) rotate(540deg)}}
-#shop.dance .it{animation:gshuf .4s ease-in-out infinite alternate}#shop.dance .it:nth-child(2n){animation-delay:.2s}@keyframes gshuf{from{transform:rotate(-4deg) translateY(0)}to{transform:rotate(4deg) translateY(-8px)}}
+#gshop{position:fixed;inset:0;z-index:9650;display:grid;place-items:center;background:#03010acc;backdrop-filter:blur(5px);font-family:Rubik,system-ui,sans-serif;color:#fff}
+#gshop .sbox{position:relative;width:min(760px,95vw);max-height:92vh;overflow:auto;background:radial-gradient(120% 80% at 50% 0,#3a1470,#14062b 70%);border-radius:22px;padding:18px;box-shadow:0 0 0 3px #ffe14d,0 0 60px #ffe14d55}
+#gshop .shd{display:flex;align-items:center;gap:12px}#gshop .keeper{font-size:46px;cursor:pointer;display:inline-block;animation:kb 2s ease-in-out infinite}@keyframes kb{50%{transform:translateY(-4px) rotate(-4deg)}}
+#gshop h3{margin:0;font:900 24px Orbitron,system-ui;color:#ffe14d;letter-spacing:.04em}#gshop .shd small{color:#cfc6ff;font-weight:600}#gshop .bal{margin-left:auto;padding:8px 14px;border-radius:99px;background:#000a;border:2px solid #ffe14d;font:900 18px Rubik,system-ui;color:#ffe14d}
+#gshop .x{width:38px;height:38px;border-radius:50%;border:0;background:#ffffff1a;color:#fff;font-size:18px;cursor:pointer}
+#gshop .you{margin:12px 0 6px;padding:10px 14px;border-radius:12px;background:#0007;font:800 18px Rubik,system-ui;display:flex;gap:8px;align-items:center}#gshop .you>span:first-child{color:#9fb3ff;font-size:13px}#gshop .tag{margin-left:auto;font-size:12px;color:#ffb020}
+#gshop .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#gshop .tabs button{padding:8px 12px;border-radius:99px;border:2px solid #ffffff22;background:#ffffff10;color:#fff;font:800 13px Rubik,system-ui;cursor:pointer}#gshop .tabs .on{background:#ffe14d;color:#14062b;border-color:#ffe14d}
+#gshop .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}#gshop .it{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:16px;background:#ffffff0d;border:2px solid #ffffff1a}
+#gshop .it .pv{height:84px;border-radius:12px;background:#0008;display:grid;place-items:center;cursor:pointer;position:relative;overflow:hidden}#gshop .it .pv svg{width:90%;height:90%}#gshop .it .pv:hover{outline:2px solid #22e4ff}
+#gshop .tr{width:86%;height:14px;border-radius:99px;background-size:200% 100%!important;animation:trm 1s linear infinite;box-shadow:0 0 14px #fff6}@keyframes trm{to{background-position:200% 0}}#gshop .hz{position:absolute;bottom:8px;font-size:13px}
+#gshop .in{font:900 14px Rubik,system-ui}#gshop .it small{font:600 11.5px/1.35 Rubik,system-ui;color:#cfc6ff;min-height:30px}
+#gshop .it .b{margin-top:auto;padding:8px;border-radius:10px;border:0;background:linear-gradient(90deg,#ffe14d,#ff9f1a);color:#14062b;font:900 14px Rubik,system-ui;cursor:pointer}#gshop .it .b:disabled{opacity:.45;cursor:default}#gshop .it .own{background:#22e4ff}#gshop .it .on{background:#7dff6a}#gshop .soon{opacity:.6}
+#gshop .hp{position:relative;display:inline-block}#gshop .hh{position:absolute;left:50%;top:-16px;transform:translateX(-50%) rotate(-10deg);font-size:28px;animation:kb 1.6s ease-in-out infinite}#gshop .hh.f{top:auto;bottom:-4px;left:auto;right:-26px}
+#gshop .smsg{min-height:20px;margin:10px 0 0;font:800 14px Rubik,system-ui;color:#ffe14d;text-align:center}
+#gshop .coin{position:absolute;top:-20px;font-size:26px;font-style:normal;animation:cfall 1.4s ease-in forwards;pointer-events:none}@keyframes cfall{to{transform:translateY(105vh) rotate(540deg)}}
+#gshop.dance .it{animation:gshuf .4s ease-in-out infinite alternate}#gshop.dance .it:nth-child(2n){animation-delay:.2s}@keyframes gshuf{from{transform:rotate(-4deg) translateY(0)}to{transform:rotate(4deg) translateY(-8px)}}
 #amv{position:fixed;inset:0;z-index:9700;display:grid;place-items:center;background:#03010acc;backdrop-filter:blur(4px);font-family:Rubik,system-ui,sans-serif;color:#fff}
 #amv .box{width:min(440px,92vw);background:linear-gradient(180deg,#2a0f55,#14062b);border-radius:20px;padding:20px;box-shadow:0 0 0 3px #ff3d5a,0 0 50px #ff3d5a66}
 #amv h3{margin:0 0 8px;font:900 20px Orbitron,system-ui;color:#ffe14d}#amv p{margin:8px 0;font:600 14px/1.45 Rubik,system-ui;color:#e8e0ff}#amv label{display:block;margin-top:10px;font:700 13px Rubik,system-ui;color:#bff4ff}
@@ -117,6 +117,12 @@ const CSS=`#acc{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:
 #amv .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}#amv button{padding:10px 16px;border-radius:11px;border:0;font:800 14px Rubik,system-ui;cursor:pointer}#amv .no,#amv .cp{background:#ffffff1a;color:#fff}#amv .yes{background:linear-gradient(90deg,#ffe14d,#ff9f1a);color:#03010a}#amv .yes:disabled{opacity:.45;cursor:default}
 #amv .er{min-height:18px;margin-top:6px;font:800 13px Rubik,system-ui;color:#ff6b8a}#amv .code{margin:12px 0 4px;padding:14px;border-radius:12px;background:#000;border:2px dashed #ffe14d;font:900 clamp(12px,3.6vw,19px) ui-monospace,monospace;letter-spacing:.04em;text-align:center;color:#7dff6a;user-select:all;white-space:nowrap;overflow-x:auto}
 #amv .bx{font-size:54px;text-align:center;animation:amvb 1s ease-in-out infinite}@keyframes amvb{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.15)}}
+#rbar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9600;font-family:Rubik,system-ui,sans-serif;color:#fff;background:#14062bf0;border-radius:14px;box-shadow:0 0 0 2px #ffe14d,0 8px 26px #0008;max-width:96vw}
+#rbar .rt{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;font:800 13px Rubik,system-ui;white-space:nowrap}#rbar .rt b{color:#ffe14d;font-family:Orbitron,system-ui}
+#rbar button{border:0;border-radius:9px;padding:6px 9px;background:#ffffff1a;color:#fff;font:800 12px Rubik,system-ui;cursor:pointer}#rbar .lv{background:#ff3d5a}
+#rbar .rl{display:none;padding:0 10px 10px;max-height:50vh;overflow:auto}#rbar.open .rl{display:block}#rbar .rp{display:flex;align-items:center;gap:8px;padding:6px 8px;margin-top:5px;border-radius:9px;background:#ffffff10;font:700 13px Rubik,system-ui}#rbar .rp span{flex:1}#rbar .kk{background:#ff3d5a!important}
+#rbar select,#amv select{padding:6px;border-radius:8px;border:2px solid #ffffff2a;background:#000a;color:#fff;font:800 13px Rubik,system-ui}#amv .fadd select{flex:1}
+@media (max-width:520px){#rbar .rt>span{display:none}}
 #ftst{position:fixed;left:12px;bottom:12px;z-index:9800;display:flex;flex-direction:column;gap:8px;max-width:min(360px,92vw);font-family:Rubik,system-ui,sans-serif}
 #ftst .ft{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;border-radius:14px;background:#14062bf0;color:#fff;font:700 14px Rubik,system-ui;box-shadow:0 0 0 2px #7dff6a,0 10px 30px #0008;animation:ftin .45s cubic-bezier(.3,1.5,.5,1)}
 #ftst .ft button{border:0;border-radius:9px;padding:7px 10px;font:900 13px Rubik,system-ui;cursor:pointer;background:#7dff6a;color:#03010a;white-space:nowrap}#ftst .ft .fx{background:#ffffff1a;color:#fff;padding:7px 9px}#ftst .out{opacity:0;transform:translateX(-30px);transition:.4s}
@@ -384,8 +390,8 @@ function shipSVG(id,c){const g={ship_gold:'url(#sg)',ship_galaxy:'url(#sx)',ship
  ${id=='ship_gary'?'<circle cx="58" cy="21" r="4" fill="#e8202e"/><circle cx="64" cy="19" r="4.5" fill="#e8202e"/><circle cx="70" cy="21" r="4" fill="#e8202e"/><path d="M102 33 L114 36 L102 39Z" fill="#ffb020"/><circle cx="92" cy="33" r="2.4" fill="#111"/>':''}
  <path d="M8 36 L22 34 L22 42 L8 40Z" fill="#7fd8ff" opacity=".8"/></svg>`}
 const TRAILBG={trail_rainbow:'linear-gradient(90deg,#ff3d5a,#ffb020,#ffe14d,#7dff6a,#22e4ff,#9d6bff)',trail_fire:'linear-gradient(90deg,#ff2a00,#ff8a00,#ffe14d)',trail_hearts:'linear-gradient(90deg,#ff3d9a,#ff8ab0,#ffd0e0)',trail_glitch:'repeating-linear-gradient(90deg,#7dff6a 0 8px,#ff3d9a 8px 14px,#22e4ff 14px 20px)'};
-async function shopUI(){addCss();if(document.getElementById('shop'))return;const pid=L.g('ra_pid');
- const S0=document.createElement('div');S0.id='shop';S0.innerHTML=`<div class="sbox"><div class="shd"><span class="keeper" title="Gary, shopkeeper">🐔</span><div><h3>GARY'S SHOP</h3><small>Everything is yours forever. Others see your look!</small></div><b class="bal">⚡ …</b><button class="x" aria-label="Close">✕</button></div>
+async function shopUI(){addCss();if(document.getElementById('gshop'))return;const pid=L.g('ra_pid');
+ const S0=document.createElement('div');S0.id='gshop';S0.innerHTML=`<div class="sbox"><div class="shd"><span class="keeper" title="Gary, shopkeeper">🐔</span><div><h3>GARY'S SHOP</h3><small>Everything is yours forever. Others see your look!</small></div><b class="bal">⚡ …</b><button class="x" aria-label="Close">✕</button></div>
  <div class="you"><span>You:</span> <b class="yn"></b><span class="tag">👀 trying on</span></div><div class="tabs"></div><div class="grid"></div><p class="smsg"></p></div>`;document.body.append(S0);
  const close=()=>S0.remove();S0.querySelector('.x').onclick=close;S0.addEventListener('pointerdown',e=>{if(e.target==S0)close()});
  let me={p:0,own:{},eq:{}},cat='ship',tryOn=null;const msg=t=>S0.querySelector('.smsg').textContent=t;
@@ -427,11 +433,11 @@ function ftoast(html,btn,fn,ms){addCss();let W=document.getElementById('ftst');i
  if(btn){const b=document.createElement('button');b.textContent=btn;b.onclick=()=>{d.remove();fn()};d.append(b)}const x=document.createElement('button');x.className='fx';x.textContent='✕';x.onclick=()=>d.remove();d.append(x);W.append(d);SFX.beep();setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),400)},ms||8000)}
 function sysNote(title,body,fn){try{if(document.hidden&&'Notification' in window&&Notification.permission=='granted'){const n=new Notification(title,{body,tag:'idx-'+title});n.onclick=()=>{focus();n.close();fn&&fn()}}}catch(e){}}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-async function frBeat(){if(!A||document.hidden)return;try{await rj('/fr/on/'+A.uid,'PUT',{g:gameNow(),t:{'.sv':'timestamp'}})}catch(e){}}
+async function frBeat(){if(!A||document.hidden)return;try{await rj('/fr/on/'+A.uid,'PUT',Object.assign({g:RM.code&&RM.game||gameNow(),t:{'.sv':'timestamp'}},RM.code?{r:RM.code}:{}))}catch(e){}}
 async function frPoll(first){if(!A||document.hidden)return;try{const [list,req]=await Promise.all([rj('/fr/list/'+A.uid),rj('/fr/req/'+A.uid)]);FR.list=list||{};FR.req=req||{};
  let prev={};try{prev=JSON.parse(sessionStorage.getItem('fr_on')||'{}')}catch(e){}
  await Promise.all(Object.keys(FR.list).map(async f=>{try{FR.on[f]=await rj('/fr/on/'+f)}catch(e){FR.on[f]=null}}));
- const now={};for(const f in FR.list){const o=FR.on[f];if(isOn(o)){now[f]=o.g;if(!(f in prev)&&!first){const n=FR.list[f].n,g=o.g;ftoast(`🟢 <b>${esc(n)}</b> is online, playing ${esc(GNAME[g]||g)}`,'▶ Join',()=>joinGame(g));sysNote('🟢 '+n+' is online','Playing '+(GNAME[g]||g)+' on index.games',()=>joinGame(g))}}}
+ const now={};for(const f in FR.list){const o=FR.on[f];if(isOn(o)){now[f]=o.g;if(!(f in prev)&&!first){const n=FR.list[f].n,g=o.g;ftoast(`🟢 <b>${esc(n)}</b> is online, ${o.r?'in a 🔒 room in':'playing'} ${esc(GNAME[g]||g)}`,'▶ Join',()=>o.r?goRoom(g,o.r):joinGame(g));sysNote('🟢 '+n+' is online','Playing '+(GNAME[g]||g)+' on index.games',()=>joinGame(g))}}}
  sessionStorage.setItem('fr_on',JSON.stringify(now));
  let seen={};try{seen=JSON.parse(L.g('fr_seenreq')||'{}')}catch(e){}for(const f in FR.req){if(seen[f])continue;seen[f]=1;const n=FR.req[f].n;ftoast(`👋 <b>${esc(n)}</b> wants to be friends!`,'👥 Open',friendsUI,12000);sysNote('👋 Friend request',n+' wants to be your friend on index.games',friendsUI)}L.s('fr_seenreq',JSON.stringify(seen));
  const c=document.querySelector('#achip .fon');const k=Object.keys(now).length+Object.keys(FR.req).length;if(c){c.textContent=k||'';c.hidden=!k}}catch(e){}}
@@ -448,8 +454,8 @@ async function friendsUI(){if(!A){openSignIn();return}document.getElementById('a
   const ls=m.querySelector('.fls');const ids=Object.keys(FR.list).sort((a,b)=>(isOn(FR.on[b])-isOn(FR.on[a]))||FR.list[a].n.localeCompare(FR.list[b].n));
   ls.innerHTML=ids.length?'':'<p>No friends yet. Add someone by their username! 🤝</p>';
   for(const f of ids){const n=FR.list[f].n,o=FR.on[f],on=isOn(o),d=document.createElement('div');d.className='fi'+(on?' on':'');d.innerHTML=`<span class="dot"></span><span class="fn"><b></b><small></small></span>${on?'<button class="yes j">▶ Join</button>':''}<button class="no rm" title="Remove friend">✕</button>`;
-   const b=d.querySelector('b');b.textContent=n;looksOf(n).then(lk=>lk&&paintName(b,n,lk));d.querySelector('small').textContent=on?'🟢 playing '+(GNAME[o.g]||o.g):'⚫ offline';ls.append(d);
-   if(on)d.querySelector('.j').onclick=()=>joinGame(o.g);
+   const b=d.querySelector('b');b.textContent=n;looksOf(n).then(lk=>lk&&paintName(b,n,lk));d.querySelector('small').textContent=on?(o.r?'🔒 in a room in ':'🟢 playing ')+(GNAME[o.g]||o.g):'⚫ offline';ls.append(d);
+   if(on)d.querySelector('.j').onclick=()=>o.r?goRoom(o.g,o.r):joinGame(o.g);
    d.querySelector('.rm').onclick=async e=>{const bt=e.target;if(bt.dataset.s!='1'){bt.dataset.s='1';bt.textContent='Remove?';return}await rj('','PATCH',{['fr/list/'+A.uid+'/'+f]:null,['fr/list/'+f+'/'+A.uid]:null}).catch(()=>{});draw()}}};
  const add=async()=>{er.textContent='';const n=inp.value.trim().toLowerCase();if(!/^[a-z0-9_]{3,16}$/.test(n)){er.textContent='❌ Usernames are 3–16 letters, numbers or _';return}if(n==A.n){er.textContent='🤨 You can\'t friend yourself (nice try)';return}
   if(n=='gary'){er.textContent='🐔 Gary is already everyone\'s friend.';SFX.beep();return}
@@ -459,6 +465,68 @@ async function friendsUI(){if(!A){openSignIn();return}document.getElementById('a
  m.querySelector('.fgo').onclick=add;inp.onkeydown=e=>{if(e.key=='Enter')add()};draw()}
 function frStart(){if(!A||window.__frOn)return;window.__frOn=1;frBeat();setTimeout(()=>frPoll(true),1500);setInterval(frBeat,30000);setInterval(()=>frPoll(false),20000);
  let lastG=gameNow();setInterval(()=>{const g=gameNow();if(g!=lastG){lastG=g;frBeat()}},4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){frBeat();frPoll(false)}})}
+
+/* ---------- 🔒 PRIVATE ROOMS ---------- */
+const ROOMRX=/^[A-Z]{4}-[0-9]{2}$/,SV={'.sv':'timestamp'};
+const RM={code:null,game:null,meta:null,p:{},k:{},slot:null,subs:new Set(),off:0};
+async function rget(path){const r=await fetch(RDB+path+'.json');if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+const rnow=()=>Date.now()+RM.off;
+function roomFromUrl(){let c=null;try{c=new URLSearchParams(location.search).get('room')}catch(e){}try{const x=sessionStorage.getItem('idx_room');if(x){sessionStorage.removeItem('idx_room');c=c||x}}catch(e){}c=c&&c.toUpperCase();return c&&ROOMRX.test(c)?c:null}
+function newRoomCode(){const L4='ABCDEFGHJKLMNPQRSTUVWXYZ',r=new Uint8Array(6);crypto.getRandomValues(r);return[...r.slice(0,4)].map(x=>L4[x%24]).join('')+'-'+String(r[4]%10)+String(r[5]%10)}
+function goRoom(game,code){if(code)try{sessionStorage.setItem('idx_room',code)}catch(e){}try{sessionStorage.setItem('idx_play',game)}catch(e){}
+ if(window.parent!==window&&parent.__go){parent.__go(PAGEG.includes(game)?game:'index');return}
+ location.href=(PAGEG.includes(game)?game+'.html?':'index.html?nointro&noauto&play='+game+'&')+(code?'room='+code:'')}
+const activeP=()=>Object.entries(RM.p||{}).filter(([u,v])=>v&&typeof v.t=='number'&&rnow()-v.t<120000);
+async function roomJoin(code,game){const meta=await rget('/rooms/'+code+'/meta');if(!meta)throw new Error('No room with code '+code+' 🔎');
+ if(meta.g!==game)return{wrong:meta.g};if(await rget('/rooms/'+code+'/k/'+A.uid))throw new Error('👢 You were kicked from this room');
+ const [sl,pp]=await Promise.all([rget('/rooms/'+code+'/s'),rget('/rooms/'+code+'/p')]);const S0=sl||{},P0=pp||{};
+ let mine=Object.keys(S0).find(i=>S0[i]==A.uid);const free=i=>!S0[i]||S0[i]==A.uid||!P0[S0[i]]||Date.now()-(P0[S0[i]].t||0)>150000;
+ const order=mine!=null?[mine]:[...Array(meta.max).keys()].map(String).filter(free);
+ for(const i of order){try{const up={['rooms/'+code+'/s/'+i]:A.uid,['rooms/'+code+'/p/'+A.uid]:{n:A.n,s:i,t:SV}};if(mine==null&&P0[A.uid]&&P0[A.uid].s!==i)up['rooms/'+code+'/s/'+P0[A.uid].s]=null;await rj('','PATCH',up);return{slot:i,meta}}catch(e){}}
+ throw new Error('😬 This room is full ('+meta.max+'/'+meta.max+')')}
+async function roomPoll(){if(!RM.code)return;try{const [meta,p,k]=await Promise.all(['meta','p','k'].map(x=>rget('/rooms/'+RM.code+'/'+x)));
+ RM.meta=meta;RM.p=p||{};RM.k=k||{};
+ if(RM.k[A.uid]){kickedOut();return}
+ if(!RM.p[A.uid]){try{const j=await roomJoin(RM.code,RM.game);RM.slot=j.slot}catch(e){roomEnd('😵 Lost your spot in the room: '+e.message);return}}
+ // host left? the first player in line takes over 👑
+ const act=activeP().sort((a,b)=>+a[1].s - +b[1].s);if(meta&&!act.find(([u])=>u==meta.h)&&act[0]&&act[0][0]==A.uid){try{await rj('/rooms/'+RM.code+'/meta','PUT',{h:A.uid,g:meta.g,max:meta.max,t:SV,n:A.n});ftoast('👑 The host left, so <b>you</b> are the host now!')}catch(e){}}
+ RM.subs.forEach(f=>{try{f()}catch(e){}});rbarDraw()}catch(e){}}
+async function roomBeat(){if(!RM.code)return;try{const t0=Date.now(),st=await rj('/rooms/'+RM.code+'/p/'+A.uid+'/t','PUT',SV);if(typeof st=='number')RM.off=st-(t0+Date.now())/2;if(RM.meta&&RM.meta.h==A.uid)await rj('/rooms/'+RM.code+'/meta/t','PUT',SV)}catch(e){}}
+function kickedOut(){const c=RM.code;roomEnd();const m=modal('<h3>👢 Kicked!</h3><p>The host removed you from room <b></b>. You can\'t come back to that room.</p><div class="row"><button class="yes">OK</button></div>');m.querySelector('b').textContent=c;m.querySelector('.yes').onclick=()=>goRoom(RM.game,null)}
+function roomEnd(msg){RM.code=null;document.getElementById('rbar')?.remove();if(msg)ftoast(msg)}
+async function roomLeave(){const c=RM.code;if(!c)return;try{await rj('','PATCH',{['rooms/'+c+'/s/'+RM.slot]:null,['rooms/'+c+'/p/'+A.uid]:null})}catch(e){}roomEnd();goRoom(RM.game,null)}
+async function roomKick(uid){const c=RM.code,v=RM.p[uid];if(!c||!v)return;const up={['rooms/'+c+'/k/'+uid]:true,['rooms/'+c+'/p/'+uid]:null,['rooms/'+c+'/s/'+v.s]:null,['rooms/'+c+'/d/land/live/p/'+uid]:null};
+ try{await rj('','PATCH',up);SFX.ok();ftoast('👢 Kicked '+esc(v.n));roomPoll()}catch(e){ftoast('😵 Kick failed: '+esc(e.message))}}
+async function roomMax(n){try{await rj('/rooms/'+RM.code+'/meta','PUT',{h:A.uid,g:RM.meta.g,max:n,t:SV,n:A.n});roomPoll()}catch(e){ftoast('😵 '+esc(e.message))}}
+function rbarDraw(){if(!RM.code)return;addCss();let B=document.getElementById('rbar');const open=B&&B.classList.contains('open');if(!B){B=document.createElement('div');B.id='rbar';document.body.append(B)}
+ const act=activeP().sort((a,b)=>+a[1].s - +b[1].s),me=A.uid,host=RM.meta&&RM.meta.h,max=RM.meta?RM.meta.max:'?';
+ B.innerHTML=`<div class="rt"><b>🔒 ROOM <span class="rc"></span></b><span>👥 ${act.length}/${max}</span><button class="cp" title="Copy code">📋</button><button class="pl">Players ▾</button><button class="lv">🚪 Leave</button></div><div class="rl"></div>`;
+ B.querySelector('.rc').textContent=RM.code;if(open)B.classList.add('open');
+ B.querySelector('.cp').onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(RM.code);e.target.textContent='✅'};B.querySelector('.pl').onclick=()=>B.classList.toggle('open');B.querySelector('.lv').onclick=roomLeave;
+ const L2=B.querySelector('.rl');for(const [u,v] of act){const d=document.createElement('div');d.className='rp';d.innerHTML=`<span></span>${host==me&&u!=me?'<button class="kk">👢 Kick</button>':''}`;d.querySelector('span').textContent=(u==host?'👑 ':'')+v.n+(u==me?' (you)':'');if(host==me&&u!=me)d.querySelector('.kk').onclick=e=>{if(e.target.dataset.s!='1'){e.target.dataset.s='1';e.target.textContent='Sure?';return}roomKick(u)};L2.append(d)}
+ if(host==me){const d=document.createElement('div');d.className='rp mx';d.innerHTML='<span>Max players</span><select></select>';const sel=d.querySelector('select');for(let i=2;i<=12;i++){const o=document.createElement('option');o.value=o.textContent=i;if(i==max)o.selected=true;sel.append(o)}sel.onchange=()=>roomMax(+sel.value);L2.append(d)}}
+// called by a game when it starts: are we in a room? → join it
+async function roomEnter(game){const code=roomFromUrl();if(!code)return null;RM.game=game;
+ if(!A){ftoast('🔒 Private rooms need an account. Sign in on the hub first!');return null}
+ try{const j=await roomJoin(code,game);if(j.wrong){ftoast('🔒 Room '+code+' is for '+esc(GNAME[j.wrong]||j.wrong)+'. Taking you there…');setTimeout(()=>goRoom(j.wrong,code),1200);return null}
+  RM.code=code;RM.slot=j.slot;RM.meta=j.meta;try{history.replaceState(null,'',location.pathname+location.search.replace(/([?&])room=[^&]*/,'$1').replace(/[?&]$/,'')+(location.search.includes('?')?'&':'?')+'room='+code)}catch(e){}
+  await roomBeat();await roomPoll();setInterval(roomPoll,3500);setInterval(roomBeat,25000);addEventListener('pagehide',()=>{});frBeat();
+  return{code,uid:A.uid,base:'rooms/'+code+'/d/'+game,tok:()=>tok(),isHost:()=>RM.meta&&RM.meta.h==A.uid,players:()=>Object.fromEntries(activeP()),on:f=>RM.subs.add(f),now:rnow}}
+ catch(e){ftoast('🔒 '+esc(e.message));return null}}
+// lobby: create / join with code / join a friend's room
+function roomsUI(game){if(!A){const m=modal('<h3>🔒 Private rooms</h3><p>Rooms need a (free) account, so the host can kick people for real.</p><div class="row"><button class="no">Close</button><button class="yes">🧑‍🚀 Sign in</button></div>');m.querySelector('.no').onclick=()=>m.remove();m.querySelector('.yes').onclick=()=>{m.remove();if(document.getElementById('ulb'))openSignIn();else location.href='index.html'};return}
+ const m=modal(`<h3>🔒 Private room · ${esc(GNAME[game]||game)}</h3><p>Only people with the code (or your friends) can join.</p>
+ <label>Make a room</label><div class="fadd"><select class="mx"></select><button class="yes mk">✨ Create room</button></div>
+ <label>Join with a code</label><div class="fadd"><input class="ci" placeholder="GARY-42" maxlength="7" autocomplete="off" spellcheck="false"><button class="yes jn">▶ Join</button></div>
+ <div class="er"></div><div class="fls frr"></div><div class="row"><button class="no">Close</button></div>`);
+ const sel=m.querySelector('.mx');for(let i=2;i<=12;i++){const o=document.createElement('option');o.value=i;o.textContent='👥 max '+i;if(i==6)o.selected=true;sel.append(o)}
+ const er=m.querySelector('.er');m.querySelector('.no').onclick=()=>m.remove();
+ m.querySelector('.mk').onclick=async e=>{e.target.disabled=true;er.textContent='⏳ Making your room…';for(let t=0;t<4;t++){const code=newRoomCode();try{await rj('/rooms/'+code,'PUT',{meta:{h:A.uid,g:game,max:+sel.value,t:SV,n:A.n},s:{'0':A.uid},p:{[A.uid]:{n:A.n,s:'0',t:SV}}});SFX.coin();goRoom(game,code);return}catch(x){}}er.textContent='😵 Could not make a room. Your Wi-Fi may block online play.';e.target.disabled=false};
+ const ci=m.querySelector('.ci');ci.oninput=()=>{let v=ci.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length>4)v=v.slice(0,4)+'-'+v.slice(4,6);ci.value=v};
+ const jn=async()=>{const c=ci.value.trim().toUpperCase();if(!ROOMRX.test(c)){er.textContent='❌ Codes look like GARY-42';return}if(c=='GARY-00'){er.textContent='🐔 That\'s Gary\'s private room. Members only. (Gary is the only member.)';SFX.beep();return}er.textContent='⏳';try{const mt=await rget('/rooms/'+c+'/meta');if(!mt){er.textContent='🔎 No room with that code';return}goRoom(mt.g,c)}catch(x){er.textContent='😵 '+x.message}};
+ m.querySelector('.jn').onclick=jn;ci.onkeydown=e=>{if(e.key=='Enter')jn()};
+ (async()=>{await frPoll(true);const L2=m.querySelector('.frr');const rs=Object.keys(FR.list).filter(f=>isOn(FR.on[f])&&FR.on[f].r);if(!rs.length)return;L2.innerHTML='<label>Friends in rooms</label>';
+  for(const f of rs){const o=FR.on[f],d=document.createElement('div');d.className='fi on';d.innerHTML='<span class="dot"></span><span class="fn"><b></b><small></small></span><button class="yes">▶ Join</button>';d.querySelector('b').textContent=FR.list[f].n;d.querySelector('small').textContent='🔒 room in '+(GNAME[o.g]||o.g);d.querySelector('button').onclick=()=>goRoom(o.g,o.r);L2.append(d)}})()}
 
 /* ---------- 🎬 watch cutscenes again ---------- */
 function replayUI(){const ev=window.EV10K,ok10=ev&&(ev.happened||L.g('ra_adm'));
@@ -479,7 +547,8 @@ function chip(){if(document.getElementById('achip'))return;addCss();const c=docu
 document.addEventListener('pointerdown',e=>{const m=document.getElementById('amenu');if(m&&!e.target.closest('#amenu,#achip'))m.remove()});
 
 /* ---------- start ---------- */
-window.indexAccount={get:()=>A&&{n:A.n,e:A.e,c:A.c},open:openSignIn,logout,sync:()=>push(true),shutdown:shutdownUI,replay:replayUI,shop:shopUI,friends:friendsUI,eq:myEq,emo:IEMO,paintName,looksOf,token:()=>tok(),redeem:redeemUI,_launch:launch};
+window.idxRooms={enter:roomEnter,lobby:roomsUI,code:()=>RM.code};
+window.indexAccount={get:()=>A&&{n:A.n,e:A.e,c:A.c},open:openSignIn,logout,sync:()=>push(true),shutdown:shutdownUI,replay:replayUI,shop:shopUI,rooms:roomsUI,friends:friendsUI,eq:myEq,emo:IEMO,paintName,looksOf,token:()=>tok(),redeem:redeemUI,_launch:launch};
 function boot(){if(!document.getElementById('ulb'))return;chip();if(A){setTimeout(()=>syncLooks(),3000);pullIfNewer().then(ch=>{if(ch){try{sessionStorage.setItem('ra_intro','1')}catch(e){}location.reload()}else push()});return}
  if(L.g('ra_guest')=='1'||/noauto|nointro/.test(location.search))return;
  const I=document.getElementById('intro');if(I&&!I.hidden){addEventListener('idx-intro-done',()=>setTimeout(openSignIn,200),{once:true})}else setTimeout(openSignIn,400)}

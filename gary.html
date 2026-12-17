@@ -42,7 +42,7 @@ canvas#v{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:po
 <body>
 <canvas id="v"></canvas>
 <a id="back" class="b g" href="index.html">⬅ index.games</a>
-<div id="top" class="card"><div class="lb">🌍 GLOBAL GARY CLICKS</div><div id="cnt">0</div><div id="mine">your clicks: <b id="myc">0</b> · <span id="live">connecting…</span></div></div>
+<div id="top" class="card"><div class="lb" id="toplb">🌍 GLOBAL GARY CLICKS</div><div id="cnt">0</div><div id="mine">your clicks: <b id="myc">0</b> · <span id="live">connecting…</span></div></div>
 <div id="board" class="card"><h2>🏆 TOP CLICKERS</h2><ol id="lbl"></ol><div class="my" id="myrank"></div></div>
 <div id="cps" class="card">🔥 <span id="cpsn">0</span> clicks/s</div>
 <div id="shop" class="card"><span class="pt">⚡ <b id="pts">0</b> index-points</span><button class="b gr" id="plus">➕ 1000<span class="lg"> clicks</span> (1 ⚡)</button><button class="b rd" id="minus">➖ 1000<span class="lg"> clicks</span> (1 ⚡)</button><div id="bomb">💣 Spend a point to add or remove 1000 clicks for EVERYONE.</div></div>
@@ -132,25 +132,43 @@ function onResize(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.
 let AC=null;function bawk(gold){try{AC=AC||new AudioContext();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='square';const f=gold?900:rnd(520,680);o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.6,t+.05);o.frequency.exponentialRampToValueAtTime(f*.7,t+.12);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.15)}catch(e){}}
 
 /* ---------- global count (realtime database) ---------- */
-let me=null;try{me=localStorage.getItem('ra_gid')}catch(e){}if(!me){me=rid(20);try{localStorage.setItem('ra_gid',me)}catch(e){}}
-let NAME='';try{NAME=localStorage.getItem('ra_gname')||''}catch(e){}
+// 🔒 private room? (?room=CODE) → a room-only Gary counter + click-offs
+const RMX=window.idxRooms&&!LOCAL?await idxRooms.enter('gary'):null,GB=RMX?RMX.base:'gary';let RTK='';const rq=async()=>{if(!RMX)return'';RTK=await RMX.tok();return'?auth='+encodeURIComponent(RTK)};if(RMX)rq();
+let me=null;try{me=localStorage.getItem('ra_gid')}catch(e){}if(!me){me=rid(20);try{localStorage.setItem('ra_gid',me)}catch(e){}}if(RMX)me=RMX.uid;
+let NAME='';try{NAME=localStorage.getItem('ra_gname')||''}catch(e){}if(RMX&&!NAME){const an=window.indexAccount&&indexAccount.get();if(an)NAME=an.n}
 let C={},myServer=0,pending=0,shown=0,total=0,bombs=0,clickTimes=[],golden=0;
 const setAt=(o,ks,v)=>{if(!ks.length)return v;o=o&&typeof o=='object'?o:{};const[k,...r]=ks;const nv=setAt(o[k],r,v);if(nv==null)delete o[k];else o[k]=nv;return o};
 function onTree(){let s=0;for(const k in C){const c=C[k]&&C[k].c;if(typeof c=='number')s+=c}myServer=Math.max(myServer,C[me]&&C[me].c||0);total=s;lbUI()}
 let BC=null;
 if(LOCAL){BC=new BroadcastChannel('gary');BC.onmessage=e=>{if(e.data.w){C[e.data.w[0]]=e.data.w[1];onTree()}if(e.data.hello)BC.postMessage({all:C});if(e.data.all){Object.assign(C,e.data.all);onTree()}};BC.postMessage({hello:1});$('#live').textContent='🧪 local test'}
-else{const es=new EventSource(DB+'/gary/c.json');es.addEventListener('put',e=>{const d=JSON.parse(e.data);C=d.path=='/'?(d.data||{}):setAt(C,d.path.split('/').filter(Boolean),d.data);$('#live').textContent='🟢 live';onTree()});es.addEventListener('patch',e=>{const d=JSON.parse(e.data),ks=d.path.split('/').filter(Boolean);for(const k in d.data)C=setAt(C,[...ks,k],d.data[k]);onTree()});es.onerror=()=>{$('#live').textContent='🔴 reconnecting…'}}
+else{const es=new EventSource(DB+'/'+GB+'/c.json');es.addEventListener('put',e=>{const d=JSON.parse(e.data);C=d.path=='/'?(d.data||{}):setAt(C,d.path.split('/').filter(Boolean),d.data);$('#live').textContent='🟢 live';onTree()});es.addEventListener('patch',e=>{const d=JSON.parse(e.data),ks=d.path.split('/').filter(Boolean);for(const k in d.data)C=setAt(C,[...ks,k],d.data[k]);onTree()});es.onerror=()=>{$('#live').textContent='🔴 reconnecting…'}}
 let flushing=false,backoff=0;
 setInterval(async()=>{if(flushing||!pending||!NAME||Date.now()<backoff)return;flushing=true;const n=Math.min(60,pending),val={n:NAME,c:myServer+n,t:{'.sv':'timestamp'}};if(MYHAT)val.h=MYHAT;
- try{if(LOCAL){val.t=Date.now();C[me]=val;BC.postMessage({w:[me,val]});onTree()}else{const r=await fetch(DB+'/gary/c/'+me+'.json',{method:'PUT',body:JSON.stringify(val)});if(!r.ok)throw r.status}pending-=n;myServer=Math.max(myServer,val.c)}
+ try{if(LOCAL){val.t=Date.now();C[me]=val;BC.postMessage({w:[me,val]});onTree()}else{const r=await fetch(DB+'/'+GB+'/c/'+me+'.json'+await rq(),{method:'PUT',body:JSON.stringify(val)});if(!r.ok)throw r.status}pending-=n;myServer=Math.max(myServer,val.c)}
  catch(e){backoff=Date.now()+1500}flushing=false;lbUI()},1000);
-addEventListener('pagehide',()=>{if(pending&&NAME&&!LOCAL)fetch(DB+'/gary/c/'+me+'.json',{method:'PUT',body:JSON.stringify(Object.assign({n:NAME,c:myServer+Math.min(60,pending),t:{'.sv':'timestamp'}},MYHAT?{h:MYHAT}:{})),keepalive:true})});
+addEventListener('pagehide',()=>{if(pending&&NAME&&!LOCAL)fetch(DB+'/'+GB+'/c/'+me+'.json'+(RMX?'?auth='+encodeURIComponent(RTK):''),{method:'PUT',body:JSON.stringify(Object.assign({n:NAME,c:myServer+Math.min(60,pending),t:{'.sv':'timestamp'}},MYHAT?{h:MYHAT}:{})),keepalive:true})});
 function lbUI(){const rows=Object.entries(C).filter(([k,v])=>v&&typeof v.c=='number').sort((a,b)=>b[1].c-a[1].c);
  const ol=$('#lbl');ol.replaceChildren(...rows.slice(0,10).map(([k,v])=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b');a.textContent=({hat_party:'🥳 ',hat_cowboy:'🤠 ',hat_crown:'👑 ',hat_halo:'😇 '}[v.h]||'')+v.n;b.textContent=fmtN(k==me?Math.max(v.c,myServer)+pending:v.c);if(k==me)li.className='me';li.append(a,b);return li}));
  if(!rows.length)ol.innerHTML='<li><span>Be the first to click Gary!</span></li>';const r=rows.findIndex(([k])=>k==me);$('#myrank').textContent=r>=0?`You are #${r+1} of ${rows.length} clickers`:`${rows.length} clickers so far`}
 // bombs (Firestore doc gary/bombs, polled)
-async function loadBombs(){if(LOCAL)return;try{const r=await fetch(FBU+'/gary/bombs?key='+FB.apiKey);if(r.status==404){bombs=0;return}const j=await r.json(),f=j.fields||{};bombs=+(f.s&&f.s.integerValue||0);if(f.ln)$('#bomb').textContent=`💣 Last: ${f.ln.stringValue} ${+f.ld.integerValue>0?'added':'removed'} 1000 clicks!`}catch(e){}}
+async function loadBombs(){if(LOCAL||RMX)return;try{const r=await fetch(FBU+'/gary/bombs?key='+FB.apiKey);if(r.status==404){bombs=0;return}const j=await r.json(),f=j.fields||{};bombs=+(f.s&&f.s.integerValue||0);if(f.ln)$('#bomb').textContent=`💣 Last: ${f.ln.stringValue} ${+f.ld.integerValue>0?'added':'removed'} 1000 clicks!`}catch(e){}}
 loadBombs();setInterval(()=>{if(!document.hidden)loadBombs()},30000);
+if(RMX){$('#toplb').textContent='🔒 ROOM '+RMX.code+' · TEAM CLICKS';$('#shop').hidden=true;
+ const st=document.createElement('style');st.textContent=`#race{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}#race>*{pointer-events:auto}
+ #rgo{padding:12px 20px;border:0;border-radius:14px;background:linear-gradient(90deg,#ffe14d,#ff9f1a);color:#14062b;font:900 16px Rubik,system-ui;cursor:pointer;box-shadow:0 6px 20px #0008}#rst{font:900 clamp(22px,5vw,40px) Orbitron,system-ui;color:#ffe14d;text-shadow:0 0 18px #ff9f1a,0 3px 0 #000}
+ #rres{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#03010acc}#rres .bx{background:#14062b;border-radius:20px;padding:20px 26px;box-shadow:0 0 0 3px #ffe14d;min-width:280px;color:#fff;font-family:Rubik,system-ui}#rres h3{margin:0 0 10px;font:900 22px Orbitron,system-ui;color:#ffe14d;text-align:center}#rres li{font:800 16px Rubik,system-ui;margin:6px 0}`;document.head.append(st);
+ const P=document.createElement('div');P.id='race';P.innerHTML='<b id="rst"></b><button id="rgo">⏱️ Start a 30s click-off</button>';document.body.append(P);
+ let race=null,myRace=0,curS=0,shown=0;const rr=async()=>{try{race=await(await fetch(DB+'/'+GB+'/race.json')).json()}catch(e){}};rr();setInterval(rr,1500);
+ $('#rgo').onclick=async()=>{if(!RMX.isHost())return toast('👑 Only the host can start a click-off');try{const r=await fetch(DB+'/'+GB+'/race.json'+await rq(),{method:'PUT',body:JSON.stringify({s:{'.sv':'timestamp'},by:NAME||'host'})});if(!r.ok)throw r.status;rr()}catch(e){toast('😵 Could not start ('+e+')')}};
+ window.__raceClick=()=>{if(!race||!race.s)return;const el=(RMX.now()-race.s)/1000;if(el>=3&&el<33&&curS==race.s)myRace++};
+ setInterval(()=>{$('#rgo').hidden=!RMX.isHost()||!!(race&&race.s&&(RMX.now()-race.s)<40000);const T=$('#rst');if(!race||!race.s){T.textContent='';return}const el=(RMX.now()-race.s)/1000;
+  if(curS!=race.s&&el<33){curS=race.s;myRace=0}
+  if(el<0||el>=45){T.textContent='';return}if(el<3)T.textContent='⏱️ CLICK-OFF IN '+Math.ceil(3-el)+'…';else if(el<33)T.textContent='🔥 CLICK! '+Math.ceil(33-el)+'s · '+myRace;else{T.textContent='🏁 TIME!';if(shown!=race.s&&curS==race.s){shown=race.s;setTimeout(results,2500)}}},150);
+ setInterval(async()=>{if(!race||!race.s||curS!=race.s)return;const el=(RMX.now()-race.s)/1000;if(el<3||el>35)return;try{await fetch(DB+'/'+GB+'/r/'+me+'.json'+await rq(),{method:'PUT',body:JSON.stringify({n:NAME||'?',c:myRace,s:race.s})})}catch(e){}},1000);
+ async function results(){let r={};try{r=await(await fetch(DB+'/'+GB+'/r.json')).json()||{}}catch(e){}const rows=Object.entries(r).filter(([k,x])=>x&&x.s==curS).sort((a,b)=>b[1].c-a[1].c);
+  const O=document.createElement('div');O.id='rres';O.innerHTML='<div class="bx"><h3>🏆 CLICK-OFF RESULTS</h3><ol></ol></div>';const ol=O.querySelector('ol');rows.forEach(([k,x],i)=>{const li=document.createElement('li');li.textContent=(['🥇','🥈','🥉'][i]||'🐔')+' '+x.n+' · '+x.c+' clicks'+(k==me?' (you)':'');ol.append(li)});if(!rows.length)ol.innerHTML='<li>Nobody clicked?! 🐔</li>';
+  document.body.append(O);O.onclick=()=>O.remove();setTimeout(()=>O.remove(),9000);if(rows[0]&&rows[0][0]==me){toast('🏆 YOU WON THE CLICK-OFF!');party(3)}}}
+else{const b=document.createElement('button');b.className='b';b.textContent='🔒 Private room';b.style.cssText='margin-top:6px;width:100%';b.onclick=()=>window.idxRooms&&idxRooms.lobby('gary');$('#shop').append(b)}
 
 /* ---------- index-points: ±1000 ---------- */
 let PID=null,PME=null;try{PID=localStorage.getItem('ra_pid')}catch(e){}
@@ -178,6 +196,7 @@ if(!NAME)setTimeout(()=>{if(C[me]&&C[me].n){NAME=C[me].n;try{localStorage.setIte
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let squash=0,flap=0,spinBoost=0,partyT=0,partyDir=1,lastMile=-1;
 cv.addEventListener('pointerdown',e=>{if(!NAME){askName();return}ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,cam);if(!ray.intersectObject(hit).length)return;
  const now=performance.now();clickTimes.push(now);clickTimes=clickTimes.filter(t=>now-t<1000);if(clickTimes.length>25)return; // humans only 😅
+ window.__raceClick&&__raceClick();
  const val=golden>0?2:1;pending+=val;squash=1;flap=1;spinBoost=Math.min(spinBoost+.6,12);bawk(golden>0);feathers(golden>0?4:2,golden>0);
  if(golden<=0&&Math.random()<1/500){golden=8;toast('✨ GOLDEN GARY! Every click counts x2 for 8 seconds!');allMeshes.forEach(m=>m.material=M.gold)}
  const p=document.createElement('div');p.className='pop';p.textContent='+'+val;p.style.left=e.clientX+'px';p.style.top=e.clientY+'px';p.style.setProperty('--dx',rnd(-40,40)+'px');if(golden>0)p.style.color='#fff6a8';document.body.append(p);setTimeout(()=>p.remove(),900);
@@ -189,7 +208,7 @@ let last=performance.now(),t=0,evFired=false;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
  // count roll
  const want=total+bombs+pending;shown+=(want-shown)*Math.min(1,dt*8);if(Math.abs(want-shown)<.5)shown=want;$('#cnt').textContent=fmtN(shown);$('#myc').textContent=fmtN(myServer+pending);
- if(total||bombs){const real=total+bombs;if(real>=10000||(window.EV10K&&EV10K.happened))HAT.visible=true;if(real>=10000&&!evFired&&!LOCAL){evFired=true;window.EV10K&&EV10K.fire()}}
+ if(!RMX&&(total||bombs)){const real=total+bombs;if(real>=10000||(window.EV10K&&EV10K.happened))HAT.visible=true;if(real>=10000&&!evFired&&!LOCAL){evFired=true;window.EV10K&&EV10K.fire()}}
  const mile=Math.floor(want/1000);if(lastMile>=0&&mile>lastMile&&want>0){party(1);toast('🎉 '+fmtN(mile*1000)+' CLICKS! Gary is partying!')}if(total||bombs)lastMile=mile;
  const c=$('#cnt');if(squash>.9)c.classList.add('bump');else c.classList.remove('bump');
  const ct=clickTimes.filter(x=>now-x<1000).length;$('#cpsn').textContent=ct;

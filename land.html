@@ -93,7 +93,7 @@ canvas#v{display:block;width:100vw;height:100vh}
     <p>Walk around town, draw on the giant whiteboard, and hang out with everyone online.</p>
     <input id="nick" maxlength="16" autocomplete="off" placeholder="Your name" aria-label="Your name">
     <div id="err" role="status"></div>
-    <button class="b" id="go">🚀 Enter 3D Land</button>
+    <button class="b" id="go">🚀 Enter 3D Land</button><button class="b ghost" id="rmb" type="button" style="margin-top:8px;width:100%" onclick="window.idxRooms&&idxRooms.lobby('land')">🔒 Private room</button>
     <div class="keys"><b>WASD / arrows</b><span>walk (Shift = run, Space = jump)</span><b>Mouse</b><span>look (click the world first)</span><b>E</b><span>draw on the whiteboard</span><b>V</b><span>vote, inside the Ban Arena</span><b>1</b><span>wave 👋</span></div>
     <details id="admbox"><summary>🔐 Admin</summary><form id="alog"><input id="aem" type="email" autocomplete="username" placeholder="Admin email" aria-label="Admin email"><input id="apw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><button class="b" type="submit">Log in 👑</button><div id="amsg" role="status"></div></form></details><script>/* never let the admin form reload the page, even before the 3D code has loaded */document.getElementById('alog').addEventListener('submit',e=>{e.preventDefault();if(!window.__landReady){const m=document.getElementById('amsg');m.textContent='⏳ 3D Land is still loading… try again in a few seconds';}})</script>
     <div class="rules">🔨 <b>Ban Arena rules:</b> in the arena, if <b>more than 75%</b> of online players vote (at least 3 voters), a player goes on the <b>👀 watchlist</b>. If a watchlisted player gets more than 75% again, they're <b>banned from 3D Land for 30 minutes</b>. Be nice and nobody gets voted 😇</div>
@@ -151,8 +151,11 @@ function admUI(){const m=document.getElementById('amsg');if(!m)return;if(ADM.on)
 async function admTok(){if(!ADM.tok)return null;if(Date.now()<ADM.tok.exp-60000)return ADM.tok.id;
   const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+APIKEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(ADM.tok.rf)});
   if(!r.ok){ADM.on=false;return null}const j=await r.json();ADM.tok={id:j.id_token,rf:j.refresh_token,exp:Date.now()+(+j.expires_in)*1000};try{sessionStorage.setItem('ra_adm',JSON.stringify(ADM.tok))}catch(e){}return ADM.tok.id}
+// 🔒 private room? (?room=CODE) → everything lives under rooms/CODE/d/land instead of the public town
+const RMX=window.idxRooms&&!LOCAL?await idxRooms.enter('land'):null,BASE=RMX?RMX.base:'land';const rq=async()=>RMX?'?auth='+encodeURIComponent(await RMX.tok()):'';
 let me=null;try{me=localStorage.getItem('ra_landid')}catch(e){}
 if(!me||Q.get('fresh')){me=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');try{if(!Q.get('fresh'))localStorage.setItem('ra_landid',me)}catch(e){}}
+if(RMX)me=RMX.uid;
 
 /* ---------------- network: Firebase Realtime Database over plain REST + EventSource (no SDK to get blocked) ---------------- */
 const setAt=(o,ks,v)=>{if(!ks.length)return v;o=o&&typeof o=='object'?o:{};const[k,...r]=ks;const nv=setAt(o[k],r,v);if(nv==null)delete o[k];else o[k]=nv;return o};
@@ -177,13 +180,14 @@ if(LOCAL){ // test mode: tabs talk through BroadcastChannel
     es.addEventListener('patch',e=>{const d=JSON.parse(e.data);applyEvt(which,'patch',d.path,d.data)});
     es.addEventListener('cancel',()=>{NET.ok=0;netUI('🔐 Locked (admin: publish rules)')});
     es.onerror=()=>{NET.ok=0;netUI()};es.onopen=()=>netUI();return es};
-  NET.es=[open('live','/land/live'),open('board','/land/board')];
+  NET.es=[open('live','/'+BASE+'/live'),open('board','/'+BASE+'/board')];
 }
 function localWrite(path,val,remote){const ks=path.split('/').filter(Boolean),which=ks.shift();val=fixTS(val);NET[which]=setAt(NET[which],ks,val)||{};fire(which=='board');if(!remote)BC.postMessage({w:[[path,val]]})}
 // write(path,value) and patch({path:value}) with paths under /land
-NET.write=async(path,val,auth)=>{if(LOCAL)return localWrite(path,val);const q=auth?'?auth='+encodeURIComponent(await admTok()||''):'';return fetch(`${DB}/land/${path}.json${q}`,{method:val==null?'DELETE':'PUT',body:val==null?undefined:JSON.stringify(val),keepalive:true}).then(r=>{if(!r.ok)throw r.status}).catch(e=>console.warn('write',path,e))};
-NET.patch=obj=>{if(LOCAL){for(const p in obj)localWrite(p,obj[p]);return}return fetch(`${DB}/land.json`,{method:'PATCH',body:JSON.stringify(obj)}).catch(e=>console.warn('patch',e))};
-function netUI(msg){$('#net').textContent=msg||(NET.ok?(LOCAL?'🧪 Local test':'🟢 Live'):'🔴 Reconnecting…')}
+NET.write=async(path,val,auth)=>{if(LOCAL)return localWrite(path,val);const q=RMX?await rq():auth?'?auth='+encodeURIComponent(await admTok()||''):'';return fetch(`${DB}/${BASE}/${path}.json${q}`,{method:val==null?'DELETE':'PUT',body:val==null?undefined:JSON.stringify(val),keepalive:true}).then(r=>{if(!r.ok)throw r.status}).catch(e=>console.warn('write',path,e))};
+NET.patch=async obj=>{if(LOCAL){for(const p in obj)localWrite(p,obj[p]);return}return fetch(`${DB}/${BASE}.json${await rq()}`,{method:'PATCH',body:JSON.stringify(obj)}).catch(e=>console.warn('patch',e))};
+function netUI(msg){$('#net').textContent=msg||(NET.ok?(LOCAL?'🧪 Local test':RMX?'🔒 Room '+RMX.code:'🟢 Live'):'🔴 Reconnecting…')}
+if(RMX){$('#go').textContent='🚀 Enter private room '+RMX.code;$('#rmb').hidden=true;const an=window.indexAccount&&indexAccount.get();if(an&&!$('#nick').value)$('#nick').value=an.n}
 
 /* ---------------- three.js world ---------------- */
 const cv=$('#v'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
