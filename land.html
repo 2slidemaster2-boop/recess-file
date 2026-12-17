@@ -10,7 +10,7 @@
 :root{--pink:#ff3d9a;--cy:#22e4ff;--yl:#ffe14d;--bg:#0b0220}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Rubik,system-ui,sans-serif;color:#fff;touch-action:none}
-canvas#v{display:block;width:100vw;height:100vh}
+canvas#v{display:block;width:100vw;height:100vh}#rbar{top:62px!important}
 [hidden]{display:none!important}
 .b{font:800 16px Rubik;border:0;border-radius:14px;padding:12px 20px;min-height:44px;background:var(--pink);color:#fff;cursor:pointer;box-shadow:0 6px 0 #a0145c;transition:transform .1s}
 .b:active{transform:translateY(3px);box-shadow:0 3px 0 #a0145c}
@@ -470,7 +470,7 @@ function getZapped(){ME.dead=1;document.exitPointerLock?.();disintegrate(ME.x,ME
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('#toasts').append(d);setTimeout(()=>d.remove(),Math.max(2600,t.length*75))}
 
 /* ---------------- join / ban flow ---------------- */
-let nick='';try{nick=localStorage.getItem('ra_cnick')||localStorage.getItem('ra_wname')||''}catch(e){}$('#nick').value=nick;
+let nick='';try{nick=localStorage.getItem('ra_cnick')||localStorage.getItem('ra_wname')||''}catch(e){}if(!nick&&RMX){const an=window.indexAccount&&indexAccount.get();if(an)nick=an.n.slice(0,16)}$('#nick').value=nick;
 $('#go').onclick=()=>{const n=$('#nick').value.trim();if(!n)return $('#err').textContent='Pick a name first 🙂';if(BAD.test(n))return $('#err').textContent='🧼 Pick a nicer name';
   if(isBanned(me))return showBan();ME.name=n.slice(0,16);try{localStorage.setItem('ra_cnick',ME.name)}catch(e){}$('#start').hidden=true;$('#hud').hidden=false;$('#touch').hidden=!TOUCH;ME.in=1;if(ADM.on){$('#adm').hidden=false;setTimeout(()=>toast('👑 Admin powers on: aim and press L (or right-click) for laser eyes 👁️👁️'),2800)}
   if(TOUCH)$('#hint').textContent='Left stick: walk · drag: look · E: use · V: vote';else cv.requestPointerLock?.();toast('👋 Welcome to 3D Land, '+ME.name+'!');setTimeout(()=>toast('🖍️ Whiteboard: south plaza · 🔨 Ban Arena: north'),1400);sendMe(1)};
