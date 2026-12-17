@@ -123,7 +123,7 @@ const CSS=`#acc{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:
 @keyframes ftin{from{transform:translateX(-120%) scale(.8)}}
 #amv .fadd{display:flex;gap:8px;margin-top:6px}#amv .fadd input{margin-top:0!important}#amv .fadd button{white-space:nowrap}
 #amv .frq,#amv .fls{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:46vh;overflow:auto}#amv .fi{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;background:#ffffff10}#amv .fi.rq{background:#ffb02022;box-shadow:inset 0 0 0 2px #ffb02066}
-#amv .fi>span:first-child{flex:1}#amv .fi .fn{flex:1;display:flex;flex-direction:column}#amv .fi .fn small{font:600 12px Rubik,system-ui;color:#cfc6ff}#amv .fi .dot{flex:0 0 10px!important;height:10px;border-radius:50%;background:#666}#amv .fi.on .dot{background:#7dff6a;box-shadow:0 0 8px #7dff6a}
+#amv .fi>span:first-child{flex:1}#amv .fi .fn{flex:1;display:flex;flex-direction:column}#amv .fi .fn b{font:900 15px Rubik,system-ui}#amv .fi .fn small{font:600 12px Rubik,system-ui;color:#cfc6ff}#amv .fi .dot{flex:0 0 10px!important;height:10px;border-radius:50%;background:#666}#amv .fi.on .dot{background:#7dff6a;box-shadow:0 0 8px #7dff6a}
 #amv .fi button{padding:7px 10px!important}#achip .fon{min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#7dff6a;color:#03010a;font:900 11px Rubik,system-ui;display:grid;place-items:center}
 #amv .rp{display:grid;gap:10px;margin-top:10px}#amv .rp button{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:left;padding:12px;border-radius:14px;background:#ffffff12;color:#fff;font-size:30px;align-items:center;border:2px solid #ffffff1f;transition:transform .15s,border-color .15s}#amv .rp button:not(:disabled):hover{transform:scale(1.03);border-color:#ffe14d}#amv .rp button b{grid-column:2;font:900 15px Rubik,system-ui}#amv .rp button span{grid-column:2;font:600 12px Rubik,system-ui;color:#cfc6ff}#amv .rp button{grid-template-areas:'i t' 'i s'}#amv .rp button:disabled{opacity:.5}
 #amv .ck{display:flex;gap:8px;align-items:center;margin-top:12px}#amv .mvc{display:flex;flex-direction:column;gap:4px;margin-top:10px;padding:12px;border-radius:12px;background:#ffffff10;font:700 14px Rubik,system-ui}#amv .mvc b{font-size:17px}#amv .warn{color:#ffb020}
@@ -413,7 +413,7 @@ function chipRefresh(){const c=document.getElementById('achip');if(c&&A){const n
 
 /* ---------- 👥 FRIENDS + 🟢 online alerts ---------- */
 const RDB='https://index-game-50d9c-default-rtdb.firebaseio.com';
-async function rj(path,method,body){const t=await tok();const r=await fetch(RDB+path+'.json?auth='+t,{method:method||'GET',body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error(r.status==401?'Not allowed':'HTTP '+r.status);return r.json()}
+async function rj(path,method,body){const t=await tok();const r=await fetch(RDB+(path||'/')+'.json?auth='+t,{method:method||'GET',body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error(r.status==401?'Not allowed':'HTTP '+r.status);return r.json()}
 const PAGEG=['land','bean','gary','watch'];
 const gameNow=()=>{const f=(location.pathname.split('/').pop()||'').replace('.html','');if(PAGEG.includes(f))return f;try{if(window.parent!==window&&parent.location.hash.slice(1)&&PAGEG.includes(parent.location.hash.slice(1)))return parent.location.hash.slice(1)}catch(e){}
  if(document.body&&document.body.classList.contains('playing'))return(L.g('ra_last')||'hub').replace(/[^a-z0-9]/g,'').slice(0,12)||'hub';return'hub'};

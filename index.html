@@ -1004,6 +1004,7 @@ const fpatch=(path,o)=>({update:{name:DOC(path),fields:enc(o)},updateMask:{field
 async function fget(path,tok){const r=await fetch(FBU+'/'+path+'?key='+FB.apiKey,tok?{headers:{Authorization:'Bearer '+tok}}:{});if(r.status==404)return null;if(!r.ok)throw r.status;return r.json()}
 const nm=()=>PT.me.n||'Player';
 const IA=()=>window.indexAccount;
+window.idxStart=k=>{if(G[k])start(k)};
 // 👀 show a champion with their shop look (badge + name color)
 function champInto(el,c,pre){el.textContent=c?pre+c.n+' · '+c.s:'';if(c&&c.u&&IA())IA().looksOf(c.u).then(lk=>{if(!lk||!el.isConnected)return;el.textContent=pre;const sp=document.createElement('span');IA().paintName(sp,c.n,lk);el.append(sp,' · '+c.s)})}
 addEventListener('idx-pts',e=>{PT.me.p=e.detail;pshow()});
@@ -1674,5 +1675,5 @@ let buf='';function secret(k){buf=(buf+k).slice(-20);if(buf.toLowerCase().endsWi
 </ul></div>
 </div>
 <script>/* ▶ Join: open a game straight from a link or a friend's toast */{const q=new URLSearchParams(location.search);let g=q.get('play');try{const x=sessionStorage.getItem('idx_play');if(x){sessionStorage.removeItem('idx_play');g=g||x}}catch(e){}
-if(g&&g!='hub'&&typeof G!='undefined'&&G[g]&&!['land','bean','gary','watch'].includes(g)){const I=document.getElementById('intro');if(I)I.remove();setTimeout(()=>start(g),500)}}</script><script>{const b=document.getElementById('ulb'),p=document.getElementById('ulp'),V='v1.2';try{if(localStorage.getItem('ra_ulog')==V)b.querySelector('i').remove()}catch(e){}
+if(g&&g!='hub'&&/^[a-z0-9]+$/.test(g)&&!['land','bean','gary','watch'].includes(g)&&window.idxStart){const I=document.getElementById('intro');if(I)I.remove();setTimeout(()=>idxStart(g),500)}}</script><script>{const b=document.getElementById('ulb'),p=document.getElementById('ulp'),V='v1.2';try{if(localStorage.getItem('ra_ulog')==V)b.querySelector('i').remove()}catch(e){}
 b.onclick=e=>{e.stopPropagation();p.classList.toggle('on');b.querySelector('i')?.remove();try{localStorage.setItem('ra_ulog',V)}catch(e){}};document.addEventListener('click',e=>{if(!p.contains(e.target))p.classList.remove('on')})}</script></body></html>
