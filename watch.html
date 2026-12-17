@@ -71,6 +71,7 @@ input,select{font:600 14px Rubik;background:#0e0e10;color:#fff;border:2px solid 
 #train{position:absolute;top:18%;left:100%;z-index:3;font-size:46px;white-space:nowrap;pointer-events:none;animation:train 4.2s linear forwards;filter:drop-shadow(0 4px 10px #000)}#train b{font:900 20px Orbitron;color:#ffe14d;-webkit-text-stroke:1px #000;margin-left:14px;vertical-align:middle}@keyframes train{to{left:-160%}}
 #toast{position:fixed;left:50%;top:62px;transform:translate(-50%,-30px);opacity:0;background:#1f1f23;border:2px solid var(--pu);padding:10px 16px;border-radius:10px;font-weight:800;z-index:9;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:520px){#net{display:none}#top .tag{display:none}}@media (max-width:900px){#app{display:block;height:auto}#side{height:70vh;border-left:0;border-top:1px solid #000}#player{max-height:none}#info .st{margin-left:0}}
+#bkimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:3}#bkbad{position:absolute;left:10px;top:10px;z-index:4;background:#ff9a1add;color:#000;font:800 12px system-ui;padding:5px 10px;border-radius:999px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -179,16 +180,22 @@ async function joinStream(){if(ADM.on)return;leaveStream(true);
  vSig=sub('/watch/sig/'+me,onViewerSig);await hb();vHb=setInterval(hb,15000)}
 async function hb(){try{await put('/watch/v/'+me,{t:TS,r:vRetry,n:(myName||'viewer').slice(0,20)})}catch(e){}}
 let vSlowT=0;function vStat(m){let e=document.getElementById('vst');if(!e){e=document.createElement('div');e.id='vst';e.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;max-width:86%;background:#000c;color:#fff;font:700 15px system-ui;padding:12px 16px;border-radius:12px;text-align:center;pointer-events:none';$('#scr').parentElement.append(e)}e.textContent=m;e.hidden=!m||ADM.on||!LIVE.on}
-function leaveStream(quiet){clearTimeout(vSlowT);vStat('');clearInterval(vHb);vSig&&vSig.close();vSig=null;if(vpc){vpc.close();vpc=null}vsid=null;$('#scr').srcObject=null;$('#camv').srcObject=null;$('#mic').srcObject=null;if(!quiet)put('/watch/v/'+me,null).catch(()=>{});$('#unmute').hidden=true}
+function leaveStream(quiet){bkStop();clearTimeout(vSlowT);vStat('');clearInterval(vHb);vSig&&vSig.close();vSig=null;if(vpc){vpc.close();vpc=null}vsid=null;$('#scr').srcObject=null;$('#camv').srcObject=null;$('#mic').srcObject=null;if(!quiet)put('/watch/v/'+me,null).catch(()=>{});$('#unmute').hidden=true}
 async function onViewerSig(s){if(!s||!s.o)return;
  if(s.o.sid!==vsid){vsid=s.o.sid;vIce=new Set();vPend=[];if(vpc)vpc.close();const pc=vpc=new RTCPeerConnection(ICE);
   const ms={scr:new MediaStream(),cam:new MediaStream(),mic:new MediaStream()};$('#scr').srcObject=ms.scr;$('#camv').srcObject=ms.cam;$('#mic').srcObject=ms.mic;
   pc.ontrack=e=>{const mid=e.transceiver.mid;const tgt=mid=='0'||mid=='1'?ms.scr:mid=='2'?ms.cam:ms.mic;tgt.addTrack(e.track);if(mid=='3'||mid=='1')tryUnmute()};
-  pc.onicecandidate=e=>{if(e.candidate)push('/watch/sig/'+me+'/iv',JSON.stringify({sid:vsid,c:e.candidate.toJSON()})).catch(()=>{})};
-  vStat('⏳ Connecting to the stream…');clearTimeout(vSlowT);vSlowT=setTimeout(()=>{if(pc===vpc&&pc.connectionState!='connected')vStat('🐢 Still connecting… school Wi-Fi can block live video. Mobile data usually works!')},12000);
-  pc.onconnectionstatechange=()=>{const st=pc.connectionState;if(st=='connected'){toast('📺 Connected to the stream!');vStat('')}if(st=='failed'&&pc===vpc){vRetry++;vStat(vRetry>=2?'🚫 This Wi-Fi is blocking live video 😭 Try mobile data, or just hang out in chat! Retrying…':'😵 Connection hiccup. Retrying…');hb()}};
+  pc.onicecandidate=e=>{if(e.candidate&&!NORTC)push('/watch/sig/'+me+'/iv',JSON.stringify({sid:vsid,c:e.candidate.toJSON()})).catch(()=>{})};
+  vStat('⏳ Connecting to the stream…');clearTimeout(vSlowT);vSlowT=setTimeout(()=>{if(pc===vpc&&pc.connectionState!='connected'){vRetry++;hb();bkStart()}},12000);
+  pc.onconnectionstatechange=()=>{const st=pc.connectionState;if(st=='connected'){toast(bkSub?'📺 Live video got through! Leaving backup mode 🎉':'📺 Connected to the stream!');vStat('');bkStop()}if(st=='failed'&&pc===vpc){vRetry++;hb();bkStart()}};
   try{await pc.setRemoteDescription({type:'offer',sdp:s.o.sdp});const an=await pc.createAnswer();await pc.setLocalDescription(an);await put('/watch/sig/'+me+'/a',{sid:vsid,sdp:an.sdp});for(const c of vPend)pc.addIceCandidate(c).catch(()=>{});vPend=[]}catch(e){console.warn(e)}}
- for(const k in s.ia||{}){if(vIce.has(k))continue;vIce.add(k);try{const d=JSON.parse(s.ia[k]);if(d.sid!==vsid)continue;if(vpc.remoteDescription)vpc.addIceCandidate(d.c).catch(()=>{});else vPend.push(d.c)}catch(e){}}}
+ for(const k in NORTC?{}:s.ia||{}){if(vIce.has(k))continue;vIce.add(k);try{const d=JSON.parse(s.ia[k]);if(d.sid!==vsid)continue;if(vpc.remoteDescription)vpc.addIceCandidate(d.c).catch(()=>{});else vPend.push(d.c)}catch(e){}}}
+/* 📸 BACKUP MODE: when school Wi-Fi blocks live video (WebRTC), the picture comes through Firebase instead (same road the chat uses) */
+const NORTC=LOCAL&&Q.get('nortc');let bkSub=null,bkLast=0;
+function bkStart(){if(bkSub||ADM.on||!LIVE.on)return;const box=$('#scr').parentElement;let im=document.getElementById('bkimg');if(!im){im=document.createElement('img');im.id='bkimg';im.alt='Stream (backup mode)';box.append(im);const b=document.createElement('div');b.id='bkbad';b.textContent='📸 Backup mode · picture only, no sound · this Wi-Fi blocks live video';box.append(b)}
+ vStat('📸 Switching to backup mode…');bkSub=sub('/watch/frame',f=>{if(!f||typeof f.i!='string'||!f.i.startsWith('data:image/'))return;im.src=f.i;im.hidden=false;document.getElementById('bkbad').hidden=false;if(!bkLast)vStat('');bkLast=Date.now()});
+ clearInterval(bkStart.w);bkStart.w=setInterval(()=>{if(bkSub&&bkLast&&Date.now()-bkLast>8000)vStat('📸 Backup mode: waiting for the next picture…')},4000)}
+function bkStop(){if(!bkSub)return;bkSub.close();bkSub=null;bkLast=0;clearInterval(bkStart.w);for(const id of['bkimg','bkbad']){const e=document.getElementById(id);if(e)e.hidden=true}}
 function tryUnmute(){const a=$('#mic'),v=$('#scr');a.muted=false;v.muted=false;const p=a.play();if(p)p.catch(()=>{if(!vpc)return;a.muted=true;$('#unmute').hidden=false})}
 $('#unmute').onclick=()=>{const a=$('#mic');a.muted=false;$('#scr').muted=false;a.play();$('#scr').play();$('#unmute').hidden=true;$('#cMute').textContent='🔊'};
 addEventListener('pagehide',()=>{if(!ADM.on)put('/watch/v/'+me,null).catch(()=>{})});
@@ -214,11 +221,16 @@ $('#aGo').onclick=async()=>{if(LIVE.on&&aSid)return endStream();if(!scrStream&&!
  aSid=rid(10);try{await put('/watch/sig',null,true);await put('/watch/v',null,true);await put('/watch/live',{on:true,title:($('#aTitle').value||'Live!').slice(0,80),st:Date.now(),src:srcState(),vc:0,sid:aSid},true)}catch(e){aSid=null;return toast('😵 Could not go live ('+e.message+'). Are the rules published?')}
  $('#aGo').textContent='⏹ END STREAM';$('#aStat').textContent='🔴 You are LIVE!';toast('🔴 You are LIVE!');sysMsg('🔴 Stream started!');
  aSubV=sub('/watch/v',onViewers,{auth:1});aSubS=sub('/watch/sig',onSigAll,{auth:1})};
+const bkc=document.createElement('canvas'),bkx=bkc.getContext('2d');let bkBusy=false,bkN=0;
+setInterval(async()=>{if(!aSid||!BKN||bkBusy||!(scrStream||camStream))return;const sv=$('#scr'),cv=$('#camv'),main=scrStream?sv:cv;if(!main.videoWidth)return;
+ const W=BKN>6?400:512,H=Math.round(W*main.videoHeight/main.videoWidth);bkc.width=W;bkc.height=H;bkx.drawImage(main,0,0,W,H);
+ if(scrStream&&camStream&&cv.videoWidth){const cw=W*.28,ch=cw*cv.videoHeight/cv.videoWidth;bkx.save();bkx.beginPath();bkx.arc(W-cw/2-8,H-ch/2-8,Math.min(cw,ch)/2,0,7);bkx.clip();bkx.drawImage(cv,W-cw-8,H-ch-8,cw,ch);bkx.restore()}
+ bkBusy=true;try{await put('/watch/frame',{i:bkc.toDataURL('image/jpeg',.5),t:TS,n:++bkN},true)}catch(e){}bkBusy=false},1000);
 async function endStream(){aSubV&&aSubV.close();aSubS&&aSubS.close();for(const id of [...PEERS.keys()])closePeer(id);aSid=null;
- try{await put('/watch/live',{on:false},true);await put('/watch/sig',null,true);await put('/watch/v',null,true)}catch(e){}$('#aGo').textContent='🔴 GO LIVE';$('#aStat').textContent='Stream ended. GG 👋';toast('⏹ Stream ended')}
+ try{await put('/watch/live',{on:false},true);await put('/watch/sig',null,true);await put('/watch/v',null,true);await put('/watch/frame',null,true)}catch(e){}$('#aGo').textContent='🔴 GO LIVE';$('#aStat').textContent='Stream ended. GG 👋';toast('⏹ Stream ended')}
 $('#aTitle').onchange=()=>{if(LIVE.on&&ADM.on)put('/watch/live/title',$('#aTitle').value.slice(0,80),true).catch(()=>{})};
 addEventListener('pagehide',()=>{if(ADM.on&&aSid&&!LOCAL&&ADM.tok)fetch(DB+'/watch/live.json?auth='+encodeURIComponent(ADM.tok.id),{method:'PUT',body:JSON.stringify({on:false}),keepalive:true})});
-function onViewers(V){V=V||{};const now=Date.now();
+let BKN=0;function onViewers(V){V=V||{};const now=Date.now();BKN=Object.values(V).filter(v=>v&&(v.r||0)>=1).length;
  for(const id in V){const v=V[id];const seen=VSEEN.get(id);if(!seen||seen.t!==v.t)VSEEN.set(id,{t:v.t,at:now});
   const p=PEERS.get(id);if(!p&&PEERS.size<MAXV)makePeer(id,v.r||0);else if(p&&p.r!==(v.r||0)){closePeer(id);makePeer(id,v.r||0)}}
  for(const id of PEERS.keys())if(!V[id])closePeer(id,true);vcUpdate()}

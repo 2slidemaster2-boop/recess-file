@@ -178,6 +178,11 @@
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < root.child('watch/poll').child('n').val() && newData.val() % 1 == 0"
           }
         }
+      },
+      "frame": {
+        ".read": true,
+        ".write": "auth != null && auth.uid == 'O9bgwGrjgRVZUgXKbzf6UsyEzTx2'",
+        ".validate": "newData.hasChildren(['i','t','n']) && newData.child('i').isString() && newData.child('i').val().length < 150000 && newData.child('i').val().beginsWith('data:image/jpeg') && newData.child('t').val() == now && newData.child('n').isNumber()"
       }
     },
     "gary": {
