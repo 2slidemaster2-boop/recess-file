@@ -497,7 +497,9 @@ function animatePerson(P,dt,speed){P.ph+=dt*(speed>.1?4+speed*1.6:0);const sw=Ma
   if(P.wave>0){P.wave-=dt;P.ra.piv.rotation.z=2.6+Math.sin(P.wave*14)*.35;P.ra.piv.rotation.x=0;P.ra.knee.rotation.x=-.4}}
 
 /* ---------------- me: first-person controls ---------------- */
-const ME={x:6,z:8,y:0,vy:0,yaw:Math.PI*.75,pitch:0,name:'',in:0,sentAt:0,sx:0,sz:0,sr:0,beat:0,wave:0};
+// spread spawns out so new players aren't stuck INSIDE each other (that made them invisible), and face the spawn crowd
+function spawnSpot(){let a,r,x,z,k=0;do{a=Math.random()*Math.PI*2;r=3.5+Math.random()*1.5;x=2+Math.cos(a)*r;z=7+Math.sin(a)*r}while(k++<20&&Math.hypot(x,z-6.2)<1.6);return{x,z,yaw:Math.atan2(x-2,z-7)}}
+const SP0=spawnSpot(),ME={x:SP0.x,z:SP0.z,y:0,vy:0,yaw:SP0.yaw,pitch:0,name:'',in:0,sentAt:0,sx:0,sz:0,sr:0,beat:0,wave:0};
 const keys={};let locked=false,modal=null;
 addEventListener('keydown',e=>{if(modal||document.activeElement.tagName=='INPUT')return;keys[e.code]=1;
   if(e.code=='KeyE')useE();if(e.code=='KeyV')openVote();if(e.code=='Digit1')wave();if(e.code=='KeyL')fireLaser();if(e.code=='Space'&&ME.y<=0.001){ME.vy=5.2;e.preventDefault()}});
@@ -536,7 +538,7 @@ function gh0(x,z){const m=Math.max(Math.abs(x),Math.abs(z));if(m<112)return 0;co
   if(z<-118)h+=sst(-118,-150,z)*(2+Math.sin(x*.05)*2)+13*Math.exp(-((x-PEAK.x)**2+(z-PEAK.z)**2)/1800);
   if(x>118)h=h*(1-sst(118,140,x)*.5)+sst(118,140,x)*(Math.sin(x*.13+z*.03)*.9+Math.cos(z*.11)*.6);
   if(z>118)h*=1-sst(118,140,z)*.35;
-  h+=Math.max(0,Math.hypot(x,z)-182)*1.1;
+  h+=Math.min(34,Math.max(0,Math.hypot(x,z)-182)*1.1);
   const dl=Math.hypot(x-LAKE.x,z-LAKE.z);if(dl<LAKE.r+14){const k=1-sst(LAKE.r-8,LAKE.r+14,dl);h=h*(1-k)-2.6*k;if(dl<7)h=Math.max(h,1.2-dl*.32)}
   return h*w}
 PYR.base=gh0(PYR.x,PYR.z);
@@ -784,7 +786,7 @@ function watchFx(){const fx=NET.live.fx||{},now=NET.now();for(const by in fx){co
   else if(f.g){const P=PEOPLE.get(f.g);if(P&&P.g.visible){disintegrate(P.x,P.y,P.z,[P.g.children[0].material.color.getHex(),0xffe0c0]);P.g.visible=false;P.hideTill=performance.now()+3500}}}}
 NET.subs.add(watchFx);
 function getZapped(){ME.dead=1;document.exitPointerLock?.();disintegrate(ME.x,ME.y,ME.z,[0xff3d9a,0xffe0c0]);const fl=$('#flash');fl.style.opacity=1;$('#zapped').hidden=false;zapSound();
-  setTimeout(()=>{ME.x=6;ME.z=8;ME.y=0;ME.vy=0;ME.pitch=0;ME.roll=0;ME.dead=0;fl.style.opacity=0;$('#zapped').hidden=true;ME.sentAt=0;toast('😵 You respawned. Maybe behave? 👀')},3000)}
+  setTimeout(()=>{const sp=spawnSpot();ME.x=sp.x;ME.z=sp.z;ME.yaw=sp.yaw;ME.y=0;ME.vy=0;ME.pitch=0;ME.roll=0;ME.dead=0;fl.style.opacity=0;$('#zapped').hidden=true;ME.sentAt=0;toast('😵 You respawned. Maybe behave? 👀')},3000)}
 
 /* ---------------- toasts ---------------- */
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('#toasts').append(d);setTimeout(()=>d.remove(),Math.max(2600,t.length*75))}
@@ -792,7 +794,7 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 /* ---------------- join / ban flow ---------------- */
 let nick='';try{nick=localStorage.getItem('ra_cnick')||localStorage.getItem('ra_wname')||''}catch(e){}if(!nick&&RMX){const an=window.indexAccount&&indexAccount.get();if(an)nick=an.n.slice(0,16)}$('#nick').value=nick;
 $('#go').onclick=()=>{const n=$('#nick').value.trim();if(!n)return $('#err').textContent='Pick a name first 🙂';if(BAD.test(n))return $('#err').textContent='🧼 Pick a nicer name';
-  if(isBanned(me))return showBan();ME.name=n.slice(0,16);try{localStorage.setItem('ra_cnick',ME.name)}catch(e){}$('#start').hidden=true;$('#hud').hidden=false;$('#touch').hidden=!TOUCH;ME.in=1;if(ADM.on){$('#adm').hidden=false;setTimeout(()=>toast('👑 Admin powers on: aim and press L (or right-click) for laser eyes 👁️👁️'),2800)}
+  if(isBanned(me))return showBan();ME.name=n.slice(0,16);try{localStorage.setItem('ra_cnick',ME.name)}catch(e){}$('#start').hidden=true;$('#hud').hidden=false;$('#touch').hidden=!TOUCH;ME.in=1;ME.yaw=SP0.yaw;ME.pitch=0;if(ADM.on){$('#adm').hidden=false;setTimeout(()=>toast('👑 Admin powers on: aim and press L (or right-click) for laser eyes 👁️👁️'),2800)}
   if(TOUCH)$('#hint').textContent='Left stick: walk · drag: look · E: use · V: vote';else cv.requestPointerLock?.();toast('👋 Welcome to 3D Land, '+ME.name+'!');setTimeout(()=>toast('🖍️ Whiteboard: south plaza · 🔨 Ban Arena: north'),1400);sendMe(1)};
 $('#nick').addEventListener('keydown',e=>{if(e.key=='Enter')$('#go').click()});
 let banTimer=null;
