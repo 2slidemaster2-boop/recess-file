@@ -502,7 +502,7 @@ function spawnSpot(){let a,r,x,z,k=0;do{a=Math.random()*Math.PI*2;r=3.5+Math.ran
 const SP0=spawnSpot(),ME={x:SP0.x,z:SP0.z,y:0,vy:0,yaw:SP0.yaw,pitch:0,name:'',in:0,sentAt:0,sx:0,sz:0,sr:0,beat:0,wave:0};
 const keys={};let locked=false,modal=null;
 addEventListener('keydown',e=>{if(modal||document.activeElement.tagName=='INPUT')return;keys[e.code]=1;
-  if(e.code=='KeyE')useE();if(e.code=='KeyV')openVote();if(e.code=='Digit1')wave();if(e.code=='KeyL')fireLaser();if(e.code=='Space'&&ME.y<=0.001){ME.vy=5.2;e.preventDefault()}});
+  if(e.code=='KeyE')useE();if(e.code=='KeyV')openVote();if(e.code=='Digit1')wave();if(e.code=='KeyL')fireLaser();if(e.code=='Space'&&ME.k){giantWiggle();e.preventDefault()}else if(e.code=='Space'&&ME.y<=0.001){ME.vy=ME.sc>1.5?7:5.2;e.preventDefault()}});
 addEventListener('keyup',e=>keys[e.code]=0);
 cv.addEventListener('contextmenu',e=>{if(ADM.on){e.preventDefault();fireLaser()}});
 cv.addEventListener('mousedown',e=>{if(e.button==2&&ADM.on&&locked)fireLaser()});
@@ -518,7 +518,7 @@ if(TOUCH){const j=$('#joy'),kn=$('#knob');
   cv.addEventListener('pointerdown',e=>{lookId=e.pointerId;lx=e.clientX;ly=e.clientY});
   addEventListener('pointermove',e=>{if(e.pointerId!=lookId)return;ME.yaw-=(e.clientX-lx)*.005;ME.pitch=Math.max(-1.4,Math.min(1.4,ME.pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY});
   addEventListener('pointerup',e=>{if(e.pointerId==lookId)lookId=null});
-  $('#tJ').onclick=()=>{if(ME.y<=.001)ME.vy=5.2};$('#tE').onclick=useE;$('#tV').onclick=openVote;$('#tW').onclick=wave;$('#tL').onclick=fireLaser;$('#tL').hidden=!ADM.on}
+  $('#tJ').onclick=()=>{if(ME.k)return giantWiggle();if(ME.y<=.001)ME.vy=ME.sc>1.5?7:5.2};$('#tE').onclick=useE;$('#tV').onclick=openVote;$('#tW').onclick=wave;$('#tL').onclick=fireLaser;$('#tL').hidden=!ADM.on}
 function collide(x,z){const r=.4;{const d=Math.hypot(x,z);if(d>EDGE){x*=EDGE/d;z*=EDGE/d}}
   for(const b of COL){if(x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r){const dl=x-(b[0]-r),dr=b[1]+r-x,dn=z-(b[2]-r),df=b[3]+r-z,m=Math.min(dl,dr,dn,df);if(m==dl)x=b[0]-r;else if(m==dr)x=b[1]+r;else if(m==dn)z=b[2]-r;else z=b[3]+r}}
   // arena stands: a ring you can only pass through the 4 gaps
@@ -667,7 +667,7 @@ const MM=document.createElement('canvas');MM.id='mmap';MM.width=MM.height=264;co
 $('#hud').append(MM);MM.onclick=()=>MM.classList.toggle('big');addEventListener('keydown',e=>{if(e.code=='KeyM'&&ME.in&&!modal)MM.classList.toggle('big')});
 const MMI=[['❄️',PEAK.x,PEAK.z],['🗼',LAKE.x,LAKE.z],['🔺',PYR.x,PYR.z],['🌳',GTREE.x,GTREE.z],['🔨',AR.x,AR.z],['🖍️',WB.x,WB.z]];
 function drawMap(){const S=MM.width,k=S/(2*EDGE*1.08),X=x=>S/2+x*k,Z=z=>S/2+z*k;mmx.clearRect(0,0,S,S);mmx.save();mmx.beginPath();mmx.arc(S/2,S/2,S/2-2,0,7);mmx.clip();mmx.imageSmoothingEnabled=true;mmx.drawImage(MMB,0,0,S,S);
-  mmx.font=`${S/13}px system-ui`;mmx.textAlign='center';mmx.textBaseline='middle';for(const[e,x,z]of MMI)mmx.fillText(e,X(x),Z(z));
+  mmx.font=`${S/13}px system-ui`;mmx.textAlign='center';mmx.textBaseline='middle';for(const[e,x,z]of MMI)mmx.fillText(e,X(x),Z(z));for(const P of POTS.values())mmx.fillText('🧪',X(P.x),Z(P.z));
   mmx.fillStyle='#22e4ff';for(const P of PEOPLE.values())if(P.g.visible){mmx.beginPath();mmx.arc(X(P.x),Z(P.z),S/60,0,7);mmx.fill()}
   mmx.translate(X(ME.x),Z(ME.z));mmx.rotate(-ME.yaw);mmx.fillStyle='#ffd23f';mmx.strokeStyle='#000';mmx.lineWidth=2;mmx.beginPath();mmx.moveTo(0,-S/22);mmx.lineTo(S/34,S/40);mmx.lineTo(-S/34,S/40);mmx.closePath();mmx.stroke();mmx.fill();mmx.restore();
   mmx.fillStyle='#fff';mmx.font=`bold ${S/16}px system-ui`;mmx.fillText('N',S/2,S/14);mmx.font=`bold ${S/20}px system-ui`;mmx.fillText('🗺️ '+DISC.size+'/'+NDISC,S/2,S-S/12)}
@@ -697,6 +697,82 @@ function wildTick(dt,t){crystal.rotation.y+=dt*.5;crystal.position.y=CRY.y+Math.
   for(const M2 of MUSH){if(M2.sq>0){M2.sq=Math.max(0,M2.sq-dt*3);const s=1-Math.sin(M2.sq*Math.PI)*.35;M2.g.scale.set(1/s*.95+.05,s,1/s*.95+.05)}
     if(ME.in&&ME.y<.05&&Math.hypot(ME.x-M2.x,ME.z-M2.z)<1.5){ME.vy=12.5;M2.sq=1;if(t-boingT>2){boingT=t;toast('🍄 BOING!')}}}
   regionTick()}
+
+/* ================= 🧪 GROWTH POTIONS: every house, every minute, 1/200 chance =================
+   Spawns are worked out from the server clock (same answer on every screen, no writes needed).
+   Grabbing one writes live/pot/<key> once (first grab wins). Drinking makes you x3 for 60s:
+   E = pick up the nearest person, E again = THROW them. Carried people mash SPACE to escape. */
+const POT_CH=LOCAL&&Q.get('pot')?1:1/200,POT_LIFE=10,GIANT_MS=60000;
+const potHash=(m,i)=>{let h=(m*2654435761^(i+1)*40503)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;h=Math.imul(h,3266489917)>>>0;h^=h>>>16;return(h>>>0)/4294967296};
+const potSpot=i=>{const p=DOORS[i].p;return[p[0],p[1]+(p[1]<0?2.2:-2.2)]};
+// the bottle: round glass flask, glowing liquid, bubbles, neck, cork, label, beacon + ground ring + sparkles
+const potGlass=new THREE.MeshLambertMaterial({color:0xcff8ff,transparent:true,opacity:.38,depthWrite:false}),potJuice=new THREE.MeshLambertMaterial({color:0x7dff6a,emissive:0x2aa82a});
+const potBeamM=new THREE.MeshBasicMaterial({color:0x9dff8a,transparent:true,opacity:.25,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+function makePotion(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);
+  const prof=[[0,0],[.18,.01],[.27,.08],[.31,.2],[.29,.33],[.21,.42],[.1,.47],[.08,.5],[.08,.66],[.1,.69]].map(([x,y])=>new THREE.Vector2(x,y));
+  const glass=new THREE.Mesh(new THREE.LatheGeometry(prof,22),potGlass);b.add(glass);
+  const juice=new THREE.Mesh(new THREE.SphereGeometry(.26,18,12,0,Math.PI*2,Math.PI*.28,Math.PI*.72),potJuice);juice.position.y=.21;b.add(juice);
+  const top=new THREE.Mesh(new THREE.CircleGeometry(.245,18),potJuice);top.rotation.x=-Math.PI/2;top.position.y=.33;b.add(top);
+  const cork=new THREE.Mesh(new THREE.CylinderGeometry(.075,.065,.12,10),mat(0xa0703a));cork.position.y=.71;b.add(cork);
+  const lab=new THREE.Mesh(new THREE.CylinderGeometry(.3,.31,.09,22,1,true),mat(0xfff1c8));lab.position.y=.2;b.add(lab);
+  const str=new THREE.Mesh(new THREE.TorusGeometry(.085,.012,6,14),mat(0xd8333a));str.rotation.x=Math.PI/2;str.position.y=.6;b.add(str);
+  const bub=[];for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.025+i%2*.012,6,5),new THREE.MeshBasicMaterial({color:0xeaffe0}));b.add(s);bub.push(s)}
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.55,.75,32),new THREE.MeshBasicMaterial({color:0x9dff8a,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.04;g.add(ring);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.18,.35,22,12,1,true),potBeamM);beam.position.y=11;g.add(beam);
+  const sp=[];for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.OctahedronGeometry(.05,0),new THREE.MeshBasicMaterial({color:0xffffaa}));g.add(s);sp.push(s)}
+  b.scale.setScalar(1.25);g.userData={b,bub,ring,sp,beam};scene.add(g);return g}
+const POTS=new Map();let potSeen=new Set();
+function potKeysNow(){const m=Math.floor(NET.now()/60000),out=[];for(let mm=m-POT_LIFE+1;mm<=m;mm++)for(let i=0;i<DOORS.length;i++)if(potHash(mm,i)<POT_CH)out.push([mm+'_'+i,i]);return out}
+function potSync(){if(!DOORS.length)return;const taken=(NET.live.pot)||{},want=new Map(),used=new Set();for(const[k,i]of potKeysNow())if(!taken[k]&&!used.has(i)){used.add(i);want.set(k,i)}
+  for(const[k,P]of POTS)if(!want.has(k)){scene.remove(P.g);POTS.delete(k)}
+  for(const[k,i]of want)if(!POTS.has(k)){const[x,z]=potSpot(i),g=makePotion();g.position.set(x,walkG(x,z),z);POTS.set(k,{g,x,z,i});
+    if(!potSeen.has(k)&&ME.in&&potSeen.size)toast('🧪 A GROWTH POTION appeared outside a house! Find it on the map 👀');potSeen.add(k)}
+  if(!potSeen.size)potSeen.add('_')}
+setInterval(potSync,2000);
+// ---- me being a giant ----
+ME.sc=1;ME.gu=0;ME.c='';ME.k='';ME.kx=0;ME.kz=0;ME.wig=0;ME.esc={};
+const giant=()=>ME.gu>NET.now();
+function grabPotion(k,P){if(P.grab)return;P.grab=1;NET.write(`live/pot/${k}`,me).then(()=>setTimeout(()=>{const who=(NET.live.pot||{})[k];if(who==me)drink();else{toast('😤 Someone else grabbed it first!');P.grab=0}},LOCAL?50:900))}
+function drink(){ME.gu=NET.now()+GIANT_MS;ME.c='';sendMe(true);toast('🧪 GLUG GLUG… YOU ARE A GIANT! 🦖 E = pick someone up, E again = THROW');potFx(ME.x,ME.z);boom()}
+function boom(){try{const A=new AudioContext(),o=A.createOscillator(),g=A.createGain();o.type='sawtooth';o.frequency.setValueAtTime(320,A.currentTime);o.frequency.exponentialRampToValueAtTime(60,A.currentTime+.9);g.gain.setValueAtTime(.18,A.currentTime);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+1);o.connect(g).connect(A.destination);o.start();o.stop(A.currentTime+1);setTimeout(()=>A.close(),1500)}catch(e){}}
+const POTFX=[];function potFx(x,z){for(let i=0;i<24;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.09,6,5),new THREE.MeshBasicMaterial({color:i%2?0x7dff6a:0xeaffe0,transparent:true}));m.position.set(x,walkG(x,z)+.5,z);const a=Math.random()*6.28;m.userData={vx:Math.cos(a)*3,vy:2+Math.random()*4,vz:Math.sin(a)*3,l:1};scene.add(m);POTFX.push(m)}}
+// carrying: E picks up the closest normal-size person, E again throws them
+function giantE(){if(!giant())return false;
+  if(ME.c){ME.c='';sendMe(true);toast('💨 YEET!');return true}
+  let best=null,bd=3.6;for(const[id,P]of PEOPLE){if(!P.g.visible||(P.gu||0)>NET.now()||P.k)continue;const d=Math.hypot(P.x-ME.x,P.z-ME.z);if(d<bd){bd=d;best=id}}
+  if(!best){toast('🤲 Get closer to someone to pick them up');return true}ME.c=best;sendMe(true);toast('🤲 Gotcha! Press E to THROW 😈');return true}
+function giantWiggle(){ME.wig++;if(ME.wig>=10){ME.esc[ME.k]=Date.now();const P=PEOPLE.get(ME.k);ME.k='';ME.wig=0;ME.vy=6;if(P){ME.kx=-Math.sin(P.r)*7;ME.kz=-Math.cos(P.r)*7}sendMe(true);toast('💪 You wiggled free!')}else if(ME.wig%3==1)toast('😤 Mash SPACE to escape! '+ME.wig+'/10')}
+const handPos=P=>[P.x-Math.sin(P.r)*1.25,P.z-Math.cos(P.r)*1.25];
+let gHud=null,stepT=0;
+function giantTick(dt,t){
+  // potions: bob, spin, bubbles, sparkles, pickup
+  for(const[k,P]of POTS){const u=P.g.userData;u.b.position.y=.35+Math.sin(t*2+P.i)*.12;u.b.rotation.y+=dt*1.2;u.ring.rotation.z+=dt;u.ring.material.opacity=.45+Math.sin(t*4)*.25;u.beam.material.opacity=.18+Math.sin(t*3)*.08;
+    u.bub.forEach((s,j)=>{const f=(t*.6+j*.2)%1;s.position.set(Math.sin(j*2.1)*.12,.08+f*.3,Math.cos(j*1.7)*.12);s.visible=f<.95});
+    u.sp.forEach((s,j)=>{const a=t*1.5+j*1.57;s.position.set(Math.cos(a)*.6,.4+Math.sin(t*3+j)*.25,Math.sin(a)*.6);s.rotation.y+=dt*4});
+    if(ME.in&&!ME.dead&&!ME.k&&!giant()&&Math.hypot(ME.x-P.x,ME.z-P.z)<1.4)grabPotion(k,P)}
+  for(let i=POTFX.length-1;i>=0;i--){const m=POTFX[i],u=m.userData;u.vy-=9*dt;m.position.x+=u.vx*dt;m.position.y+=u.vy*dt;m.position.z+=u.vz*dt;u.l-=dt*.8;m.material.opacity=Math.max(0,u.l);if(u.l<=0){scene.remove(m);POTFX.splice(i,1)}}
+  // my size
+  const G=giant(),tg=G?3:1;if(Math.abs(ME.sc-tg)>.001){ME.sc+=(tg-ME.sc)*Math.min(1,dt*3);if(Math.abs(ME.sc-tg)<.01)ME.sc=tg}
+  if(!G&&ME.gu&&ME.gu<NET.now()){ME.gu=0;if(ME.c)ME.c='';sendMe(true);toast('🧪 The potion wore off… you are tiny again 🥲')}
+  if(G&&ME.in){const l=keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||JOY.x||JOY.y;if(l&&ME.y<.01&&t-stepT>.55){stepT=t;ME.shake=.12}}
+  ME.shake=(ME.shake||0)*Math.exp(-8*dt);
+  if(!gHud){gHud=document.createElement('span');gHud.className='pill';gHud.id='ghud';gHud.hidden=true;$('#top').append(gHud)}
+  const left=G?Math.ceil((ME.gu-NET.now())/1000):0,ht=G?`🦖 GIANT ${left}s · E = ${ME.c?'THROW 💨':'pick up 🤲'}`:'';if(gHud.textContent!==ht){gHud.textContent=ht;gHud.hidden=!G}
+  // carried people sit in a giant's hand (only if BOTH agree: giant.c == them and them.k == giant)
+  const now=NET.now(),byId=id=>id==me?null:PEOPLE.get(id),lp=NET.live.p||{};for(const[id,P]of PEOPLE){const q=lp[id]||{};P.gu=typeof q.g=='number'?q.g:0;P.c=typeof q.c=='string'?q.c:'';P.k=typeof q.k=='string'?q.k:'';P.g.rotation.z=0}
+  for(const[id,P]of PEOPLE){const s=(P.gu||0)>now?3:1;P.sc=P.sc==null?s:P.sc+(s-P.sc)*Math.min(1,dt*3);P.g.scale.setScalar(P.sc)}
+  for(const[id,P]of PEOPLE){if(!P.c||(P.gu||0)<=now)continue;const[hx,hz]=handPos(P),hy=walkG(P.x,P.z)+P.y+3.1;
+    if(P.c==me)continue;const V=byId(P.c);if(V&&V.k==id){V.g.position.set(hx,hy,hz);V.g.rotation.y=P.r;V.g.rotation.z=Math.sin(t*9)*.25}}
+  if(ME.c){const V=PEOPLE.get(ME.c);if(V&&V.k==me){V.g.position.set(ME.x-Math.sin(ME.yaw)*1.25,walkG(ME.x,ME.z)+ME.y+3.1,ME.z-Math.cos(ME.yaw)*1.25);V.g.rotation.y=ME.yaw;V.g.rotation.z=Math.sin(t*9)*.25}}
+  // am I being carried?
+  let car=null;for(const[id,P]of PEOPLE)if(P.c==me&&(P.gu||0)>now&&!(ME.esc[id]&&Date.now()-ME.esc[id]<8000)){car=[id,P];break}
+  if(car&&!ME.k&&!G&&!ME.dead){ME.k=car[0];ME.wig=0;if(ME.c)ME.c='';sendMe(true);toast('😱 A GIANT PICKED YOU UP! Mash SPACE to escape')}
+  if(ME.k){const P=PEOPLE.get(ME.k);if(!car||car[0]!==ME.k){ME.k='';ME.vy=8;if(P){ME.kx=-Math.sin(P.r)*14;ME.kz=-Math.cos(P.r)*14}sendMe(true);toast('🌀 WHEEEEE!')}
+    else{const[hx,hz]=handPos(P);ME.x=hx;ME.z=hz;ME.y=Math.max(0,walkG(P.x,P.z)+P.y+3.1-walkG(hx,hz));ME.vy=0;sendMe()}}
+  // my carried victim: drop them if they wiggled free
+  if(ME.c){const V=PEOPLE.get(ME.c);if(!V||(V.k!==me&&V.kSeen)){ME.c='';sendMe(true)}else if(V.k==me)V.kSeen=1}
+  // throw impulse glides (no teleport)
+  if(Math.abs(ME.kx)+Math.abs(ME.kz)>.05){[ME.x,ME.z]=collide(ME.x+ME.kx*dt,ME.z+ME.kz*dt);const d=Math.exp(-(ME.y>0?1.2:6)*dt);ME.kx*=d;ME.kz*=d}else ME.kx=ME.kz=0}
 
 /* ---------------- others ---------------- */
 const PEOPLE=new Map();
@@ -749,7 +825,7 @@ const sendStroke=()=>{if(!cur)return;const s={c:cur.c,w:cur.w,p:cur.p,t:TS};NET.
 const up=()=>{if(cur){sendStroke();cur=null}};bc.addEventListener('pointerup',up);bc.addEventListener('pointercancel',up);
 $('#bclr').onclick=()=>{if($('#bclr').dataset.sure){NET.write('board',null);delete $('#bclr').dataset.sure;$('#bclr').textContent='🧹 Clear board';toast('🧹 Board cleared')}else{$('#bclr').dataset.sure=1;$('#bclr').textContent='Sure? Tap again';setTimeout(()=>{delete $('#bclr').dataset.sure;$('#bclr').textContent='🧹 Clear board'},2500)}};
 $('#bdone').onclick=()=>{$('#board').hidden=true;modal=null};
-function useE(){if(!ME.in||modal)return;const it=nearItem();if(it)return useItem(it);if(nearBoard()){document.exitPointerLock?.();modal='board';$('#board').hidden=false;drawBoards();return}
+function useE(){if(!ME.in||modal)return;if(giantE())return;const it=nearItem();if(it)return useItem(it);if(nearBoard()){document.exitPointerLock?.();modal='board';$('#board').hidden=false;drawBoards();return}
   if(Math.hypot(ME.x-duck.position.x,ME.z-duck.position.z)<3){quack();return}}
 function quack(){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(520,a.currentTime);o.frequency.exponentialRampToValueAtTime(240,a.currentTime+.25);g.gain.setValueAtTime(.15,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.3);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.3)}catch(e){}
   duck.userData.hop=1;toast('🦆 QUACK! You found the secret duck!')}
@@ -807,25 +883,25 @@ NET.subs.add(()=>{const mine=(NET.live.p||{})[me];if(mine&&typeof mine.t=='numbe
 // my position: send when moving (4/s max) + a heartbeat every 3 s; stale players get tidied up
 function sendMe(force){if(!ME.in)return;const t=performance.now(),moved=Math.hypot(ME.x-ME.sx,ME.z-ME.sz)>.05||Math.abs(ME.yaw-ME.sr)>.05;
   if(!force&&!(moved&&t-ME.sentAt>250)&&t-ME.sentAt<3000)return;ME.sentAt=t;ME.sx=ME.x;ME.sz=ME.z;ME.sr=ME.yaw;ME.lastSend=Date.now();
-  const v={n:ME.name,x:+ME.x.toFixed(2),z:+ME.z.toFixed(2),r:+ME.yaw.toFixed(2),y:+ME.y.toFixed(2),t:TS};if(ME.wave)v.e=ME.wave;if(MYFIT)v.o=MYFIT;if(ADM.on)v.a=true;NET.write(`live/p/${me}`,v,ADM.on)}
-setInterval(()=>{const p=NET.live.p||{},now=NET.now(),del={};let n=0;for(const id in p)if(id!=me&&p[id]&&now-(p[id].t||0)>120000&&n++<20)del[`live/p/${id}`]=null;if(n)NET.patch(del)},30000);
+  const v={n:ME.name,x:+ME.x.toFixed(2),z:+ME.z.toFixed(2),r:+ME.yaw.toFixed(2),y:+ME.y.toFixed(2),t:TS};if(ME.wave)v.e=ME.wave;if(MYFIT)v.o=MYFIT;if(ME.gu>NET.now())v.g=Math.round(ME.gu);if(ME.c)v.c=ME.c;if(ME.k)v.k=ME.k;if(ADM.on)v.a=true;NET.write(`live/p/${me}`,v,ADM.on)}
+setInterval(()=>{const p=NET.live.p||{},now=NET.now(),del={};let n=0;for(const id in p)if(id!=me&&p[id]&&now-(p[id].t||0)>120000&&n++<20)del[`live/p/${id}`]=null;{const m=Math.floor(now/60000);for(const k in NET.live.pot||{})if(+k.split('_')[0]<m-POT_LIFE-1&&n++<30)del[`live/pot/${k}`]=null}if(n)NET.patch(del)},30000);
 addEventListener('pagehide',()=>{if(ME.in)NET.write(`live/p/${me}`,null)});
 
 /* ---------------- game loop ---------------- */
 const clock=new THREE.Clock();let zoneWas=false;
 function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
   if(ME.dead){ME.roll=Math.min(1.4,(ME.roll||0)+dt*1.2);ME.pitch=Math.max(-1.2,ME.pitch-dt*.6)}
-  if(ME.in&&!modal&&!ME.dead){let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-JOY.y,s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+JOY.x;
+  if(ME.in&&!modal&&!ME.dead&&!ME.k){let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-JOY.y,s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+JOY.x;
     if(keys.ArrowLeft)ME.yaw+=dt*2.2;if(keys.ArrowRight)ME.yaw-=dt*2.2;
-    const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const sp=(keys.ShiftLeft||keys.ShiftRight?8:4.5)*(inWater(ME.x,ME.z)?.55:1),sy=Math.sin(ME.yaw),cy=Math.cos(ME.yaw);
+    const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const sp=(keys.ShiftLeft||keys.ShiftRight?8:4.5)*(inWater(ME.x,ME.z)?.55:1)*(ME.sc>1.5?1.6:1),sy=Math.sin(ME.yaw),cy=Math.cos(ME.yaw);
     [ME.x,ME.z]=collide(ME.x+(-sy*f+cy*s)*sp*dt,ME.z+(-cy*f-sy*s)*sp*dt);ME.bob=(ME.bob||0)+l*dt*(sp>5?13:9);
     ME.vy-=15*dt;ME.y=Math.max(0,ME.y+ME.vy*dt);if(ME.y==0)ME.vy=0}
-  {const g=walkG(ME.x,ME.z);ME.gs=ME.gs==null||Math.abs(g-ME.gs)>3?g:ME.gs+(g-ME.gs)*Math.min(1,dt*12)}cam.position.set(ME.x,ME.gs+1.62+ME.y+Math.sin(ME.bob||0)*.04,ME.z);cam.position.y-=(ME.roll||0)*.9;cam.rotation.set(ME.pitch,ME.yaw,ME.roll||0,'YXZ');
+  {const g=walkG(ME.x,ME.z);ME.gs=ME.gs==null||Math.abs(g-ME.gs)>3?g:ME.gs+(g-ME.gs)*Math.min(1,dt*12)}cam.position.set(ME.x+(Math.random()-.5)*(ME.shake||0),ME.gs+1.62*ME.sc+ME.y+(ME.shake||0)*Math.sin(t*60)+Math.sin(ME.bob||0)*.04,ME.z);cam.position.y-=(ME.roll||0)*.9;cam.rotation.set(ME.pitch,ME.yaw,ME.roll||0,'YXZ');
   sendMe();tickFX(dt);tickHouses(dt);wildTick(dt,t);
   for(const P of PEOPLE.values())if(!P.g.visible&&performance.now()>(P.hideTill||0))P.g.visible=true;
   for(const P of PEOPLE.values()){const k=Math.min(1,dt*8),ox=P.x,oz=P.z;P.x+=(P.tx-P.x)*k;P.z+=(P.tz-P.z)*k;P.y+=(P.ty-P.y)*k;P.r=lerpA(P.r,P.tr,Math.min(1,dt*10));
     const spd=Math.hypot(P.x-ox,P.z-oz)/Math.max(dt,1e-3);P.g.position.set(P.x,walkG(P.x,P.z)+P.y,P.z);P.g.rotation.y=P.r+Math.PI;animatePerson(P,dt,spd);wearAnim(P,dt,spd,t)}
-  for(const fl of AR.fl||[])fl.scale.set(1,.8+Math.sin(t*12+fl.userData.fl)*.25,1);
+  giantTick(dt,t);for(const fl of AR.fl||[])fl.scale.set(1,.8+Math.sin(t*12+fl.userData.fl)*.25,1);
   duck.rotation.y=Math.sin(t)*.4;if(duck.userData.hop>0){duck.userData.hop-=dt*1.5;duck.position.y=.3+Math.sin(duck.userData.hop*Math.PI)*1.2}
   if(ME.in){const z=inArena();if(z!=zoneWas){$('#zone').classList.toggle('on',z);zoneWas=z}
     const pr=$('#prompt');const ni=nearItem(),msg=modal?'':ni?{tv:'📺 Press E: change channel',lamp:'💡 Press E: light switch',bed:'🛏️ Press E to nap',sock:'✨ Press E'}[ni.k]:nearBoard()?'🖍️ Press E to draw on the whiteboard':Math.hypot(ME.x-duck.position.x,ME.z-duck.position.z)<3?'🦆 Press E':z?'🔨 Press V to vote':'';if(pr.textContent!==msg){pr.textContent=msg;pr.hidden=!msg}}
@@ -834,7 +910,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta
 drawBoards();loop();
 setInterval(()=>{syncPeople();checkVotes()},2000);
 if(isBanned(me))showBan();
-window.__land={ME,NET,players,tally,me,PEOPLE,inArena,ADM,fireLaser,ITEMS,useItem,inHouse,DOORS};
+window.__land={POTS,DOORS,ME,NET,players,tally,me,PEOPLE,inArena,ADM,fireLaser,ITEMS,useItem,inHouse,DOORS};
 window.__landReady=true;window.__3d&&(window.__3d.ok=true,window.__3d.step='running');
 </script>
 </body>

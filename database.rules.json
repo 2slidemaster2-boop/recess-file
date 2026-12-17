@@ -37,6 +37,15 @@
             },
             "o": {
               ".validate": "newData.isString() && newData.val().matches(/^(fit_[a-z]{1,8})?$/)"
+            },
+            "g": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 70000"
+            },
+            "c": {
+              ".validate": "newData.isString() && newData.val().length <= 24"
+            },
+            "k": {
+              ".validate": "newData.isString() && newData.val().length <= 24"
             }
           }
         },
@@ -70,6 +79,12 @@
           "$id": {
             ".write": "auth != null && auth.uid == 'O9bgwGrjgRVZUgXKbzf6UsyEzTx2'",
             ".validate": "newData.hasChildren(['t', 'x', 'y', 'z', 'g'])"
+          }
+        },
+        "pot": {
+          "$k": {
+            ".write": "(!data.exists() && newData.exists()) || (data.exists() && !newData.exists())",
+            ".validate": "$k.length <= 16 && newData.isString() && newData.val().length >= 4 && newData.val().length <= 32"
           }
         }
       },
