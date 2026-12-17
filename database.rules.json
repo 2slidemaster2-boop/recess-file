@@ -374,6 +374,16 @@
             },
             "race": {
               ".validate": "root.child('rooms/'+$code+'/meta/h').val() == auth.uid"
+            },
+            "p": {
+              "$id": {
+                ".validate": "$id == auth.uid && newData.child('n').isString() && newData.child('n').val().length <= 16"
+              }
+            },
+            "ev": {
+              "$k": {
+                ".validate": "newData.child('by').val() == auth.uid && newData.child('to').isString() && newData.child('to').val().length <= 40"
+              }
             }
           }
         }
