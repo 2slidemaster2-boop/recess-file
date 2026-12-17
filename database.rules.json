@@ -214,6 +214,57 @@
           ".validate": false
         }
       }
+    },
+    "fr": {
+      "req": {
+        "$to": {
+          ".read": "auth != null && auth.uid == $to",
+          "$from": {
+            ".write": "auth != null && ((auth.uid == $from && $from != $to && !root.child('fr/list/'+$to+'/'+$from).exists()) || (auth.uid == $to && !newData.exists()) || (auth.uid == $from && !newData.exists()))",
+            ".validate": "newData.hasChildren(['n','t'])",
+            "n": {
+              ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_]{3,16}$/)"
+            },
+            "t": {
+              ".validate": "newData.val() == now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "list": {
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          "$f": {
+            ".write": "auth != null && (!newData.exists() ? (auth.uid == $uid || auth.uid == $f) : ((auth.uid == $uid && root.child('fr/req/'+$uid+'/'+$f).exists()) || (auth.uid == $f && root.child('fr/req/'+$f+'/'+$uid).exists())))",
+            ".validate": "newData.hasChildren(['n'])",
+            "n": {
+              ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_]{3,16}$/)"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "on": {
+        "$uid": {
+          ".read": "auth != null && (auth.uid == $uid || root.child('fr/list/'+$uid+'/'+auth.uid).exists())",
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "newData.hasChildren(['g','t'])",
+          "g": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{1,12}$/)"
+          },
+          "t": {
+            ".validate": "newData.val() == now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
