@@ -551,7 +551,8 @@ let NRUN=0;
 // State goes to rooms/<code>/d/<game>/p/<uid> about 10x a second; hits go to rooms/<code>/d/<game>/ev.
 const HMP=(()=>{const GAMES=['noodle','meteor','boom'],RDB='https://index-game-50d9c-default-rtdb.firebaseio.com';
  let R=null,ready=null,tree={},es=null,sentAt=0,busy=false,evSeen=new Set(),game=null,reopen=0;const M={on:false,onHit:null,
-  peers(){if(!R)return[];const p=tree.p||{},now=R.now(),out=[];for(const id in p){const q=p[id];if(id==R.uid||!q||now-(q.t||0)>6000)continue;out.push([id,q])}return out}};
+  peers(){if(!R)return[];const p=tree.p||{},now=R.now(),out=[];for(const id in p){const q=p[id];if(id==R.uid||!q||now-(q.t||0)>6000)continue;out.push([id,q.ck?{...q,n:'🐔 '+String(q.n||'?').slice(0,14)}:q])}return out}};
+ let gk=[];addEventListener('keydown',e=>{if(!M.on||e.key!='g'&&e.key!='G')return;const n=performance.now();gk=gk.filter(v=>n-v<900);gk.push(n);if(gk.length>=3){gk=[];M.ck=!M.ck;try{toast(M.ck?'🐔 BAWK! Everyone in the room now sees a chicken on your name':'🐔 Chicken mode off')}catch(_){}}});
  const COLS=['#ff3d9a','#7dff6a','#c77dff','#ff8a3d','#5ad1ff','#ff6b8a','#9dff7a','#b46bff','#4dffd2','#ff5fa8'];
  M.col=id=>{let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return COLS[h%COLS.length]};
  const setAt=(o,ks,v)=>{if(!ks.length)return v;o=o&&typeof o=='object'?o:{};const[k,...r]=ks;const nv=setAt(o[k],r,v);if(nv==null)delete o[k];else o[k]=nv;return o};
@@ -563,7 +564,7 @@ const HMP=(()=>{const GAMES=['noodle','meteor','boom'],RDB='https://index-game-5
  M.init=async g=>{if(!GAMES.includes(g)||!window.idxRooms)return null;if(game&&game!==g)return null;if(ready)return ready;game=g;
   ready=(async()=>{R=await idxRooms.enter(g);if(!R){game=null;ready=null;return null}M.on=true;M.uid=R.uid;M.code=R.code;open();return R})();return ready};
  M.send=(st,force)=>{if(!M.on||(busy&&!force))return;const n=performance.now();if(!force&&n-sentAt<110)return;sentAt=n;busy=true;
-  R.tok().then(t=>fetch(RDB+'/'+R.base+'/p/'+R.uid+'.json?auth='+encodeURIComponent(t),{method:'PUT',body:JSON.stringify({...st,n:(window.indexAccount&&indexAccount.get()||{n:'?'}).n.slice(0,16),t:{'.sv':'timestamp'}})})).catch(()=>{}).finally(()=>busy=false)};
+  R.tok().then(t=>fetch(RDB+'/'+R.base+'/p/'+R.uid+'.json?auth='+encodeURIComponent(t),{method:'PUT',body:JSON.stringify({...st,...(M.ck?{ck:1}:{}),n:(window.indexAccount&&indexAccount.get()||{n:'?'}).n.slice(0,16),t:{'.sv':'timestamp'}})})).catch(()=>{}).finally(()=>busy=false)};
  M.hit=(to,extra)=>{if(!M.on)return;R.tok().then(t=>fetch(RDB+'/'+R.base+'/ev.json?auth='+encodeURIComponent(t),{method:'POST',body:JSON.stringify({to,by:R.uid,k:'hit',...(extra||{}),t:{'.sv':'timestamp'}})})).catch(()=>{})};
  const SM={};M.sm=(id,x,y)=>{const q=SM[id]||(SM[id]={x,y});if(Math.hypot(x-q.x,y-q.y)>120){q.x=x;q.y=y}q.x+=(x-q.x)*.3;q.y+=(y-q.y)*.3;return q};
  M.nameOf=id=>{const q=(tree.p||{})[id];return q&&q.n||'someone'};
