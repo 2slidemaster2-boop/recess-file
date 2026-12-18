@@ -114,10 +114,13 @@ input,select{font:600 14px Rubik;background:#0e0e10;color:#fff;border:2px solid 
  </div>
 </div>
 <div id="toast"></div>
-<script>
+<script>(async()=>{
 const $=s=>document.querySelector(s);
 const DB='https://index-game-50d9c-default-rtdb.firebaseio.com',ADMIN_UID='O9bgwGrjgRVZUgXKbzf6UsyEzTx2',APIKEY='AIzaSyB1_akTmDfQE5pxazuamTBdXQvuNdvJvbE';
 const Q=new URLSearchParams(location.search),LOCAL=Q.get('net')=='local';
+// 🔒 watch party: inside a private room, the room's host streams and the room's data lives under rooms/<code>/d/watch
+const RMW=!LOCAL&&window.idxRooms&&(Q.get('room')||(()=>{try{return sessionStorage.getItem('idx_room')}catch(e){}})())?await idxRooms.enter('watch').catch(()=>null):null;
+const WB=RMW?'/'+RMW.base:'/watch',HOSTN=RMW?'The host':'Isaiah';
 const BAD=/\b(fuck|shit|bitch|ass(hole)?|dick|cunt|nigg|fag|retard|porn|sex|kys)\w*/i,LINK=/(https?:|www\.|\.(com|net|org|io|gg|ly|xyz)\b|discord)/i;
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']}]};
 const MAXV=25,TS={'.sv':'timestamp'};
@@ -129,7 +132,8 @@ const ADM={tok:null,on:false};
 function admCheck(){try{const pl=JSON.parse(atob(ADM.tok.id.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));ADM.on=pl.user_id==ADMIN_UID}catch(e){ADM.on=false}return ADM.on}
 try{ADM.tok=JSON.parse(sessionStorage.getItem('ra_adm')||'null');if(ADM.tok)admCheck()}catch(e){ADM.tok=null}
 if(LOCAL&&Q.get('admin'))ADM.on=true; // local test only
-async function admTok(){if(LOCAL)return 'x';if(!ADM.tok)return null;if(Date.now()<ADM.tok.exp-60000)return ADM.tok.id;
+if(RMW)ADM.on=!!RMW.isHost();
+async function admTok(){if(LOCAL)return 'x';if(RMW)return RMW.tok();if(!ADM.tok)return null;if(Date.now()<ADM.tok.exp-60000)return ADM.tok.id;
  const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+APIKEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(ADM.tok.rf)});
  if(!r.ok){ADM.on=false;return null}const j=await r.json();ADM.tok={id:j.id_token,rf:j.refresh_token,exp:Date.now()+(+j.expires_in)*1000};try{sessionStorage.setItem('ra_adm',JSON.stringify(ADM.tok))}catch(e){}return ADM.tok.id}
 $('#alog').onsubmit=async e=>{e.preventDefault();const m=$('#amsg');m.textContent='Logging in…';
@@ -156,19 +160,19 @@ function sub(path,cb,o={}){const ks=path.split('/').filter(Boolean);
   es.addEventListener('auth_revoked',()=>open());es.addEventListener('cancel',()=>netUI(0,'🔐 locked'));es.onerror=()=>netUI(0);
   if(o.auth){clearTimeout(timer);timer=setTimeout(open,45*60*1000)}};
  open();return{close(){dead=true;es&&es.close();clearTimeout(timer)}}}
-async function put(path,val,auth){if(LOCAL)return lw(path,val);const q=auth?'?auth='+encodeURIComponent(await admTok()||''):'';const r=await fetch(DB+path+'.json'+q,{method:val==null?'DELETE':'PUT',body:val==null?undefined:JSON.stringify(val),keepalive:JSON.stringify(val||'').length<60000});if(!r.ok)throw new Error('write '+path+' '+r.status);return r}
-async function push(path,val,auth){if(LOCAL){const k=Date.now().toString(36)+rid(4);lw(path+'/'+k,val);return k}const q=auth?'?auth='+encodeURIComponent(await admTok()||''):'';const r=await fetch(DB+path+'.json'+q,{method:'POST',body:JSON.stringify(val)});if(!r.ok)throw new Error('push '+r.status);return (await r.json()).name}
+async function put(path,val,auth){if(LOCAL)return lw(path,val);const q=(auth||RMW)?'?auth='+encodeURIComponent(await admTok()||''):'';const r=await fetch(DB+path+'.json'+q,{method:val==null?'DELETE':'PUT',body:val==null?undefined:JSON.stringify(val),keepalive:JSON.stringify(val||'').length<60000});if(!r.ok)throw new Error('write '+path+' '+r.status);return r}
+async function push(path,val,auth){if(LOCAL){const k=Date.now().toString(36)+rid(4);lw(path+'/'+k,val);return k}const q=(auth||RMW)?'?auth='+encodeURIComponent(await admTok()||''):'';const r=await fetch(DB+path+'.json'+q,{method:'POST',body:JSON.stringify(val)});if(!r.ok)throw new Error('push '+r.status);return (await r.json()).name}
 function netUI(ok,msg){$('#net').textContent=msg||(ok?(LOCAL?'🧪 local test':'🟢 connected'):'🔴 reconnecting…')}
 
 /* ---------- live state (everyone) ---------- */
 let LIVE={on:false},me=null;try{me=sessionStorage.getItem('w_id')}catch(e){}if(!me){me=rid(20);try{sessionStorage.setItem('w_id',me)}catch(e){}}
 const fmt=ms=>{const s=Math.max(0,ms/1000|0),h=s/3600|0,m=(s/60|0)%60,x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
-sub('/watch/live',v=>{const was=LIVE.on;LIVE=v||{on:false};render();if(!ADM.on){if(LIVE.on&&!was){joinStream();if(was===false&&seenLive)toast('🔴 Isaiah just went LIVE!')}if(!LIVE.on&&was)leaveStream()}seenLive=1});
+sub(WB+'/live',v=>{const was=LIVE.on;LIVE=v||{on:false};render();if(!ADM.on){if(LIVE.on&&!was){joinStream();if(was===false&&seenLive)toast('🔴 '+HOSTN+' just went LIVE!')}if(!LIVE.on&&was)leaveStream()}seenLive=1});
 let seenLive=0;
 function render(){const on=!!LIVE.on,src=LIVE.src||{};
  const off=$('#off');if(ADM.on){off.hidden=!!(scrStream||camStream);$('#offT').textContent=micStream?'🎙 MIC ONLY':'YOUR STREAM PREVIEW';$('#offS').textContent=micStream?'Viewers hear you, but see this screen':'Turn on your screen or camera below 👇'}
- else if(!on){off.hidden=false;$('#offT').textContent='ISAIAH IS OFFLINE';$('#offS').textContent='Hang out in chat until the next stream 💜'}
- else{off.hidden=!!(src.s||src.c);$('#offT').textContent='🎙 AUDIO ONLY';$('#offS').textContent='Isaiah is live with just the mic 🎤'}
+ else if(!on){off.hidden=false;$('#offT').textContent=RMW?'WAITING FOR THE HOST':'ISAIAH IS OFFLINE';$('#offS').textContent=RMW?'The room host starts the stream 🍿':'Hang out in chat until the next stream 💜'}
+ else{off.hidden=!!(src.s||src.c);$('#offT').textContent='🎙 AUDIO ONLY';$('#offS').textContent=HOSTN+' is live with just the mic 🎤'}
  $('#bLive').hidden=$('#bView').hidden=$('#bUp').hidden=!on;$('#av').classList.toggle('live',on);
  $('#iTitle').textContent=on?(LIVE.title||'Live!'):'Offline';$('#bView').textContent='👀 '+(LIVE.vc||0);$('#iView').textContent=LIVE.vc||0;
  const c=$('#cam');if(ADM.on){c.hidden=!camStream;c.classList.toggle('solo',!scrStream&&!!camStream)}else{c.hidden=!on||!src.c;c.classList.toggle('solo',on&&!src.s&&!!src.c)}}
@@ -177,28 +181,28 @@ setInterval(()=>{const up=LIVE.on&&LIVE.st?fmt(Date.now()-LIVE.st):'--';$('#bUp'
 /* ---------- viewer side ---------- */
 let vpc=null,vsid=null,vSig=null,vHb=0,vRetry=0,vIce=new Set(),vPend=[];
 async function joinStream(){if(ADM.on)return;leaveStream(true);
- vSig=sub('/watch/sig/'+me,onViewerSig);await hb();vHb=setInterval(hb,15000)}
-async function hb(){try{await put('/watch/v/'+me,{t:TS,r:vRetry,n:(myName||'viewer').slice(0,20)})}catch(e){}}
+ vSig=sub(WB+'/sig/'+me,onViewerSig);await hb();vHb=setInterval(hb,15000)}
+async function hb(){try{await put(WB+'/v/'+me,{t:TS,r:vRetry,n:(myName||'viewer').slice(0,20)})}catch(e){}}
 let vSlowT=0;function vStat(m){let e=document.getElementById('vst');if(!e){e=document.createElement('div');e.id='vst';e.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;max-width:86%;background:#000c;color:#fff;font:700 15px system-ui;padding:12px 16px;border-radius:12px;text-align:center;pointer-events:none';$('#scr').parentElement.append(e)}e.textContent=m;e.hidden=!m||ADM.on||!LIVE.on}
-function leaveStream(quiet){bkStop();clearTimeout(vSlowT);vStat('');clearInterval(vHb);vSig&&vSig.close();vSig=null;if(vpc){vpc.close();vpc=null}vsid=null;$('#scr').srcObject=null;$('#camv').srcObject=null;$('#mic').srcObject=null;if(!quiet)put('/watch/v/'+me,null).catch(()=>{});$('#unmute').hidden=true}
+function leaveStream(quiet){bkStop();clearTimeout(vSlowT);vStat('');clearInterval(vHb);vSig&&vSig.close();vSig=null;if(vpc){vpc.close();vpc=null}vsid=null;$('#scr').srcObject=null;$('#camv').srcObject=null;$('#mic').srcObject=null;if(!quiet)put(WB+'/v/'+me,null).catch(()=>{});$('#unmute').hidden=true}
 async function onViewerSig(s){if(!s||!s.o)return;
  if(s.o.sid!==vsid){vsid=s.o.sid;vIce=new Set();vPend=[];if(vpc)vpc.close();const pc=vpc=new RTCPeerConnection(ICE);
   const ms={scr:new MediaStream(),cam:new MediaStream(),mic:new MediaStream()};$('#scr').srcObject=ms.scr;$('#camv').srcObject=ms.cam;$('#mic').srcObject=ms.mic;
   pc.ontrack=e=>{const mid=e.transceiver.mid;const tgt=mid=='0'||mid=='1'?ms.scr:mid=='2'?ms.cam:ms.mic;tgt.addTrack(e.track);if(mid=='3'||mid=='1')tryUnmute()};
-  pc.onicecandidate=e=>{if(e.candidate&&!NORTC)push('/watch/sig/'+me+'/iv',JSON.stringify({sid:vsid,c:e.candidate.toJSON()})).catch(()=>{})};
+  pc.onicecandidate=e=>{if(e.candidate&&!NORTC)push(WB+'/sig/'+me+'/iv',JSON.stringify({sid:vsid,c:e.candidate.toJSON()})).catch(()=>{})};
   vStat('⏳ Connecting to the stream…');clearTimeout(vSlowT);vSlowT=setTimeout(()=>{if(pc===vpc&&pc.connectionState!='connected'){vRetry++;hb();bkStart()}},12000);
   pc.onconnectionstatechange=()=>{const st=pc.connectionState;if(st=='connected'){toast(bkSub?'📺 Live video got through! Leaving backup mode 🎉':'📺 Connected to the stream!');vStat('');bkStop()}if(st=='failed'&&pc===vpc){vRetry++;hb();bkStart()}};
-  try{await pc.setRemoteDescription({type:'offer',sdp:s.o.sdp});const an=await pc.createAnswer();await pc.setLocalDescription(an);await put('/watch/sig/'+me+'/a',{sid:vsid,sdp:an.sdp});for(const c of vPend)pc.addIceCandidate(c).catch(()=>{});vPend=[]}catch(e){console.warn(e)}}
+  try{await pc.setRemoteDescription({type:'offer',sdp:s.o.sdp});const an=await pc.createAnswer();await pc.setLocalDescription(an);await put(WB+'/sig/'+me+'/a',{sid:vsid,sdp:an.sdp});for(const c of vPend)pc.addIceCandidate(c).catch(()=>{});vPend=[]}catch(e){console.warn(e)}}
  for(const k in NORTC?{}:s.ia||{}){if(vIce.has(k))continue;vIce.add(k);try{const d=JSON.parse(s.ia[k]);if(d.sid!==vsid)continue;if(vpc.remoteDescription)vpc.addIceCandidate(d.c).catch(()=>{});else vPend.push(d.c)}catch(e){}}}
 /* 📸 BACKUP MODE: when school Wi-Fi blocks live video (WebRTC), the picture comes through Firebase instead (same road the chat uses) */
 const NORTC=LOCAL&&Q.get('nortc');let bkSub=null,bkLast=0;
 function bkStart(){if(bkSub||ADM.on||!LIVE.on)return;const box=$('#scr').parentElement;let im=document.getElementById('bkimg');if(!im){im=document.createElement('img');im.id='bkimg';im.alt='Stream (backup mode)';box.append(im);const b=document.createElement('div');b.id='bkbad';b.textContent='📸 Backup mode · picture only, no sound · this Wi-Fi blocks live video';box.append(b)}
- vStat('📸 Switching to backup mode…');bkSub=sub('/watch/frame',f=>{if(!f||typeof f.i!='string'||!f.i.startsWith('data:image/'))return;im.src=f.i;im.hidden=false;document.getElementById('bkbad').hidden=false;if(!bkLast)vStat('');bkLast=Date.now()});
+ vStat('📸 Switching to backup mode…');bkSub=sub(WB+'/frame',f=>{if(!f||typeof f.i!='string'||!f.i.startsWith('data:image/'))return;im.src=f.i;im.hidden=false;document.getElementById('bkbad').hidden=false;if(!bkLast)vStat('');bkLast=Date.now()});
  clearInterval(bkStart.w);bkStart.w=setInterval(()=>{if(bkSub&&bkLast&&Date.now()-bkLast>8000)vStat('📸 Backup mode: waiting for the next picture…')},4000)}
 function bkStop(){if(!bkSub)return;bkSub.close();bkSub=null;bkLast=0;clearInterval(bkStart.w);for(const id of['bkimg','bkbad']){const e=document.getElementById(id);if(e)e.hidden=true}}
 function tryUnmute(){const a=$('#mic'),v=$('#scr');a.muted=false;v.muted=false;const p=a.play();if(p)p.catch(()=>{if(!vpc)return;a.muted=true;$('#unmute').hidden=false})}
 $('#unmute').onclick=()=>{const a=$('#mic');a.muted=false;$('#scr').muted=false;a.play();$('#scr').play();$('#unmute').hidden=true;$('#cMute').textContent='🔊'};
-addEventListener('pagehide',()=>{if(!ADM.on)put('/watch/v/'+me,null).catch(()=>{})});
+addEventListener('pagehide',()=>{if(!ADM.on)put(WB+'/v/'+me,null).catch(()=>{})});
 
 /* ---------- streamer side ---------- */
 let scrStream=null,camStream=null,micStream=null,PEERS=new Map(),aSubV=null,aSubS=null,aSid=null,VSEEN=new Map();
@@ -215,36 +219,36 @@ function srcChanged(){$('#sS').classList.toggle('on',!!scrStream);$('#sC').class
  $('#sS').textContent=scrStream?'🖥 Screen ON':'🖥 Share screen';$('#sC').textContent=camStream?'📷 Camera ON':'📷 Camera';$('#sM').textContent=micStream?'🎤 Mic ON':'🎤 Mic';
  $('#scr').srcObject=scrStream;$('#camv').srcObject=camStream;render();
  const tr=curTracks();for(const p of PEERS.values())p.tx.forEach((t,i)=>t.sender.replaceTrack(tr[K[i]]).catch(()=>{}));
- if(LIVE.on&&ADM.on)put('/watch/live/src',srcState(),true).catch(()=>{})}
+ if(LIVE.on&&ADM.on)put(WB+'/live/src',srcState(),true).catch(()=>{})}
 $('#sS').onclick=()=>toggleSrc('s');$('#sC').onclick=()=>toggleSrc('c');$('#sM').onclick=()=>toggleSrc('m');
 $('#aGo').onclick=async()=>{if(LIVE.on&&aSid)return endStream();if(!scrStream&&!camStream&&!micStream)return toast('🎛 Turn on your screen, camera or mic first!');
- aSid=rid(10);try{await put('/watch/sig',null,true);await put('/watch/v',null,true);await put('/watch/live',{on:true,title:($('#aTitle').value||'Live!').slice(0,80),st:Date.now(),src:srcState(),vc:0,sid:aSid},true)}catch(e){aSid=null;return toast('😵 Could not go live ('+e.message+'). Are the rules published?')}
+ aSid=rid(10);try{await put(WB+'/sig',null,true);await put(WB+'/v',null,true);await put(WB+'/live',{on:true,title:($('#aTitle').value||'Live!').slice(0,80),st:Date.now(),src:srcState(),vc:0,sid:aSid},true)}catch(e){aSid=null;return toast('😵 Could not go live ('+e.message+'). Are the rules published?')}
  $('#aGo').textContent='⏹ END STREAM';$('#aStat').textContent='🔴 You are LIVE!';toast('🔴 You are LIVE!');sysMsg('🔴 Stream started!');
- aSubV=sub('/watch/v',onViewers,{auth:1});aSubS=sub('/watch/sig',onSigAll,{auth:1})};
+ aSubV=sub(WB+'/v',onViewers,{auth:1});aSubS=sub(WB+'/sig',onSigAll,{auth:1})};
 const bkc=document.createElement('canvas'),bkx=bkc.getContext('2d');let bkBusy=false,bkN=0;
 setInterval(async()=>{if(!aSid||!BKN||bkBusy||!(scrStream||camStream))return;const sv=$('#scr'),cv=$('#camv'),main=scrStream?sv:cv;if(!main.videoWidth)return;
  const W=BKN>6?400:512,H=Math.round(W*main.videoHeight/main.videoWidth);bkc.width=W;bkc.height=H;bkx.drawImage(main,0,0,W,H);
  if(scrStream&&camStream&&cv.videoWidth){const cw=W*.28,ch=cw*cv.videoHeight/cv.videoWidth;bkx.save();bkx.beginPath();bkx.arc(W-cw/2-8,H-ch/2-8,Math.min(cw,ch)/2,0,7);bkx.clip();bkx.drawImage(cv,W-cw-8,H-ch-8,cw,ch);bkx.restore()}
- bkBusy=true;try{await put('/watch/frame',{i:bkc.toDataURL('image/jpeg',.5),t:TS,n:++bkN},true)}catch(e){}bkBusy=false},1000);
+ bkBusy=true;try{await put(WB+'/frame',{i:bkc.toDataURL('image/jpeg',.5),t:TS,n:++bkN},true)}catch(e){}bkBusy=false},1000);
 async function endStream(){aSubV&&aSubV.close();aSubS&&aSubS.close();for(const id of [...PEERS.keys()])closePeer(id);aSid=null;
- try{await put('/watch/live',{on:false},true);await put('/watch/sig',null,true);await put('/watch/v',null,true);await put('/watch/frame',null,true)}catch(e){}$('#aGo').textContent='🔴 GO LIVE';$('#aStat').textContent='Stream ended. GG 👋';toast('⏹ Stream ended')}
-$('#aTitle').onchange=()=>{if(LIVE.on&&ADM.on)put('/watch/live/title',$('#aTitle').value.slice(0,80),true).catch(()=>{})};
-addEventListener('pagehide',()=>{if(ADM.on&&aSid&&!LOCAL&&ADM.tok)fetch(DB+'/watch/live.json?auth='+encodeURIComponent(ADM.tok.id),{method:'PUT',body:JSON.stringify({on:false}),keepalive:true})});
+ try{await put(WB+'/live',{on:false},true);await put(WB+'/sig',null,true);await put(WB+'/v',null,true);await put(WB+'/frame',null,true)}catch(e){}$('#aGo').textContent='🔴 GO LIVE';$('#aStat').textContent='Stream ended. GG 👋';toast('⏹ Stream ended')}
+$('#aTitle').onchange=()=>{if(LIVE.on&&ADM.on)put(WB+'/live/title',$('#aTitle').value.slice(0,80),true).catch(()=>{})};
+addEventListener('pagehide',()=>{if(ADM.on&&aSid&&!LOCAL&&ADM.tok)fetch(DB+WB+'/live.json?auth='+encodeURIComponent(ADM.tok.id),{method:'PUT',body:JSON.stringify({on:false}),keepalive:true})});
 let BKN=0;function onViewers(V){V=V||{};const now=Date.now();BKN=Object.values(V).filter(v=>v&&(v.r||0)>=1).length;
  for(const id in V){const v=V[id];const seen=VSEEN.get(id);if(!seen||seen.t!==v.t)VSEEN.set(id,{t:v.t,at:now});
   const p=PEERS.get(id);if(!p&&PEERS.size<MAXV)makePeer(id,v.r||0);else if(p&&p.r!==(v.r||0)){closePeer(id);makePeer(id,v.r||0)}}
  for(const id of PEERS.keys())if(!V[id])closePeer(id,true);vcUpdate()}
-setInterval(()=>{if(!aSid)return;const now=Date.now();for(const [id,s] of VSEEN)if(now-s.at>45000){VSEEN.delete(id);if(PEERS.has(id)){closePeer(id);put('/watch/v/'+id,null,true).catch(()=>{})}}vcUpdate()},10000);
-let lastVc=-1;let lastN=-1;function vcUpdate(){{const k=[...PEERS.values()].filter(q=>q.pc.connectionState=='connected');if(k.length!=lastN){lastN=k.length;k.forEach(q=>{try{setBitrates(q)}catch(e){}})}}const n=[...PEERS.values()].filter(p=>p.pc.connectionState!='failed').length;$('#aStat').textContent=aSid?`🔴 LIVE · ${n} viewer${n==1?'':'s'}`:$('#aStat').textContent;if(n!==lastVc&&aSid){lastVc=n;put('/watch/live/vc',n,true).catch(()=>{})}}
+setInterval(()=>{if(!aSid)return;const now=Date.now();for(const [id,s] of VSEEN)if(now-s.at>45000){VSEEN.delete(id);if(PEERS.has(id)){closePeer(id);put(WB+'/v/'+id,null,true).catch(()=>{})}}vcUpdate()},10000);
+let lastVc=-1;let lastN=-1;function vcUpdate(){{const k=[...PEERS.values()].filter(q=>q.pc.connectionState=='connected');if(k.length!=lastN){lastN=k.length;k.forEach(q=>{try{setBitrates(q)}catch(e){}})}}const n=[...PEERS.values()].filter(p=>p.pc.connectionState!='failed').length;$('#aStat').textContent=aSid?`🔴 LIVE · ${n} viewer${n==1?'':'s'}`:$('#aStat').textContent;if(n!==lastVc&&aSid){lastVc=n;put(WB+'/live/vc',n,true).catch(()=>{})}}
 async function makePeer(id,r){const pc=new RTCPeerConnection(ICE),sid=aSid+'-'+r+'-'+rid(4),tr=curTracks();
  const tx=K.map(k=>pc.addTransceiver(k=='sa'||k=='ma'?'audio':'video',{direction:'sendonly'}));tx.forEach((t,i)=>t.sender.replaceTrack(tr[K[i]]));
  const p={pc,tx,sid,r,ice:new Set(),ans:false,pend:[]};PEERS.set(id,p);
- pc.onicecandidate=e=>{if(e.candidate)push('/watch/sig/'+id+'/ia',JSON.stringify({sid,c:e.candidate.toJSON()}),true).catch(()=>{})};
+ pc.onicecandidate=e=>{if(e.candidate)push(WB+'/sig/'+id+'/ia',JSON.stringify({sid,c:e.candidate.toJSON()}),true).catch(()=>{})};
  pc.onconnectionstatechange=()=>{if(pc.connectionState=='connected'){setBitrates(p)}vcUpdate()};
- const of=await pc.createOffer();await pc.setLocalDescription(of);await put('/watch/sig/'+id+'/o',{sid,sdp:of.sdp},true).catch(e=>console.warn(e))}
+ const of=await pc.createOffer();await pc.setLocalDescription(of);await put(WB+'/sig/'+id+'/o',{sid,sdp:of.sdp},true).catch(e=>console.warn(e))}
 // 📉 your upload is shared by every viewer, so split a fixed budget between them
 function setBitrates(p){const n=Math.max(1,[...PEERS.values()].filter(q=>q.pc.connectionState=='connected').length);[[0,Math.max(250000,Math.min(1500000,6000000/n))],[2,Math.max(100000,Math.min(400000,1200000/n))]].forEach(([i,b])=>{const s=p.tx[i].sender,pa=s.getParameters();if(!pa.encodings||!pa.encodings.length)pa.encodings=[{}];pa.encodings[0].maxBitrate=b;s.setParameters(pa).catch(()=>{})})}
-function closePeer(id){const p=PEERS.get(id);if(!p)return;p.pc.close();PEERS.delete(id);put('/watch/sig/'+id,null,true).catch(()=>{});vcUpdate()}
+function closePeer(id){const p=PEERS.get(id);if(!p)return;p.pc.close();PEERS.delete(id);put(WB+'/sig/'+id,null,true).catch(()=>{});vcUpdate()}
 async function onSigAll(S){S=S||{};for(const [id,p] of PEERS){const s=S[id];if(!s)continue;
  if(s.a&&s.a.sid===p.sid&&!p.ans){p.ans=true;try{await p.pc.setRemoteDescription({type:'answer',sdp:s.a.sdp});for(const c of p.pend)p.pc.addIceCandidate(c).catch(()=>{});p.pend=[]}catch(e){console.warn(e)}}
  for(const k in s.iv||{}){if(p.ice.has(k))continue;p.ice.add(k);try{const d=JSON.parse(s.iv[k]);if(d.sid!==p.sid)continue;if(p.ans)p.pc.addIceCandidate(d.c).catch(()=>{});else p.pend.push(d.c)}catch(e){}}}}
@@ -261,7 +265,7 @@ $('#cFs').onclick=()=>{const p=$('#player');document.fullscreenElement?document.
  c.addEventListener('pointerup',()=>{d=null;c.style.cursor=''})}
 
 /* ---------- chat ---------- */
-let myName='';try{myName=localStorage.getItem('ra_cnick')||''}catch(e){}
+let myName='';try{myName=localStorage.getItem('ra_cnick')||''}catch(e){}if(!myName)try{const a=window.indexAccount&&indexAccount.get();if(a&&a.n)myName=String(a.n).slice(0,20)}catch(e){}
 const COLS=['#ff4a4a','#3d9bff','#2fbf4f','#ff7f50','#b980ff','#ff69b4','#1ec8c8','#daa520','#9acd32','#ff9f1a','#7fdbff','#e05ab8'];
 const col=n=>{let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return COLS[h%COLS.length]};
 const EMO={':fire:':'🔥',':lol:':'😂',':heart:':'💜',':pog:':'😮',':bean:':'🫘',':gary:':'🐔',':dead:':'💀',':gg:':'🏆',':clap:':'👏',':cool:':'😎',':dino:':'🦖',':zap:':'⚡',':cry:':'😭',':hype:':'🎉',':wave:':'👋',':think:':'🤔'};
@@ -275,7 +279,7 @@ async function send(text,kind){text=(text||'').trim();if(!text)return;if(!setNam
  if(!kind&&secretCmd(text))return;
  const now=Date.now();if(now-lastSend<(kind?600:2000))return toast('🐢 Slow mode: wait a sec');lastSend=now;
  const msg={n:myName,m:text.slice(0,200),t:TS};if(kind)msg.k=kind;if(ADM.on&&!LOCAL)msg.a=true;if(LOCAL&&ADM.on)msg.a=true;
- try{await push('/watch/chat',msg,ADM.on)}catch(e){toast('😵 Message blocked or offline')}}
+ try{await push(WB+'/chat',msg,ADM.on)}catch(e){toast('😵 Message blocked or offline')}}
 $('#cs').onclick=()=>{send($('#ci').value);$('#ci').value=''};$('#ci').onkeydown=e=>{if(e.key=='Enter'){send($('#ci').value);$('#ci').value=''}};
 {const em=$('#emo');for(const k in EMO){const b=document.createElement('button');b.textContent=EMO[k];b.title=k;b.onclick=()=>{$('#ci').value+=k+' ';$('#ci').focus()};em.append(b)}$('#ce').onclick=()=>em.hidden=!em.hidden}
 document.querySelectorAll('#rx button').forEach(b=>b.onclick=()=>send(b.textContent,'r'));
@@ -283,25 +287,25 @@ const MS=$('#msgs');let SEEN=new Set(),first=true,stick=true;
 MS.addEventListener('scroll',()=>{stick=MS.scrollHeight-MS.scrollTop-MS.clientHeight<40;$('#more').hidden=stick});$('#more').onclick=()=>{MS.scrollTop=MS.scrollHeight;stick=true;$('#more').hidden=true};
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}
 function sysMsg(t){const d=document.createElement('div');d.className='m sys';d.textContent=t;MS.append(d);if(stick)MS.scrollTop=MS.scrollHeight}
-sub('/watch/chat',C=>{C=C||{};const keys=Object.keys(C).sort();
+sub(WB+'/chat',C=>{C=C||{};const keys=Object.keys(C).sort();
  for(const el of [...MS.querySelectorAll('.m[data-k]')])if(!C[el.dataset.k])el.remove();
  for(const k of keys){if(SEEN.has(k))continue;SEEN.add(k);const c=C[k];if(!c||typeof c.m!='string')continue;
   if(c.k=='r'){if(!first)floatRx(c.m);continue}
   const d=document.createElement('div');d.className='m'+(c.n===myName?' mine':'');d.dataset.k=k;
   d.innerHTML=`${c.a?'<span class="bd" title="Streamer">👑</span>':''}<span class="n" style="color:${c.a?'#ffd23f':col(c.n||'?')}">${esc(c.n||'?')}</span>: <span>${esc(emo(c.m))}</span><button class="del" title="Delete">🗑</button>`;
-  d.querySelector('.del').onclick=()=>put('/watch/chat/'+k,null,true).catch(()=>toast('😵 Could not delete'));
+  d.querySelector('.del').onclick=()=>put(WB+'/chat/'+k,null,true).catch(()=>toast('😵 Could not delete'));
   MS.append(d)}
  while(MS.children.length>150)MS.firstChild.remove();
  if(first&&!keys.length)sysMsg('Welcome to the chat! Be nice 💜');first=false;if(stick)MS.scrollTop=MS.scrollHeight},{query:'orderBy=%22%24key%22&limitToLast=80'});
 function floatRx(e){hype();const p=$('#player'),f=document.createElement('div');f.className='fl';f.textContent=e;f.style.left=(10+Math.random()*80)+'%';f.style.setProperty('--dx',(Math.random()*120-60)+'px');p.append(f);setTimeout(()=>f.remove(),3300)}
-$('#aClear').onclick=async()=>{if(!confirm('Clear the whole chat for everyone?'))return;try{await put('/watch/chat',null,true);MS.innerHTML='';SEEN.clear();sysMsg('🧹 Chat was cleared by the streamer')}catch(e){toast('😵 Could not clear')}};
+$('#aClear').onclick=async()=>{if(!confirm('Clear the whole chat for everyone?'))return;try{await put(WB+'/chat',null,true);MS.innerHTML='';SEEN.clear();sysMsg('🧹 Chat was cleared by the streamer')}catch(e){toast('😵 Could not clear')}};
 function secretCmd(t){if(t.toLowerCase()=='!gary'){const g=document.createElement('div');g.id='gary';g.innerHTML='<i>🐔</i>';document.getElementById('gary')?.remove();$('#player').append(g);setTimeout(()=>g.remove(),6200);return true}return false}
 
 
 /* ---------- polls ---------- */
 let POLL=null,VOTES={},pTick=0,pDone='';let voter=null;try{voter=localStorage.getItem('w_voter')}catch(e){}if(!voter){voter=rid(20);try{localStorage.setItem('w_voter',voter)}catch(e){}}
 let vSub=null;
-sub('/watch/poll',p=>{POLL=p&&p.id?p:null;if(vSub){vSub.close();vSub=null}VOTES={};if(POLL){vSub=sub('/watch/votes/'+POLL.id,v=>{VOTES=v||{};drawPoll()})}drawPoll();admPollUI()});
+sub(WB+'/poll',p=>{POLL=p&&p.id?p:null;if(vSub){vSub.close();vSub=null}VOTES={};if(POLL){vSub=sub(WB+'/votes/'+POLL.id,v=>{VOTES=v||{};drawPoll()})}drawPoll();admPollUI()});
 const pOpen=()=>POLL&&!POLL.x&&Date.now()<POLL.end;
 function drawPoll(){const el=$('#poll');if(!POLL){el.hidden=true;return}el.hidden=false;const n=POLL.o.length,c=Array(n).fill(0);for(const k in VOTES){const v=VOTES[k];if(v>=0&&v<n)c[v]++}const tot=c.reduce((a,b)=>a+b,0),mine=VOTES[voter],open=pOpen(),best=Math.max(...c);
  const left=Math.max(0,POLL.end-Date.now());
@@ -309,7 +313,7 @@ function drawPoll(){const el=$('#poll');if(!POLL){el.hidden=true;return}el.hidde
  el.querySelectorAll('.po:not(:disabled)').forEach(b=>b.onclick=()=>vote(+b.dataset.i));
  if(!open&&tot&&pDone!==POLL.id){pDone=POLL.id;confetti(el)}}
 setInterval(()=>{if(POLL&&!POLL.x&&Date.now()<POLL.end+1500)drawPoll()},1000);
-async function vote(i){if(!pOpen()||VOTES[voter]!=null)return;VOTES[voter]=i;drawPoll();try{await put('/watch/votes/'+POLL.id+'/'+voter,i)}catch(e){delete VOTES[voter];drawPoll();toast('😵 Vote did not count (poll closed?)')}}
+async function vote(i){if(!pOpen()||VOTES[voter]!=null)return;VOTES[voter]=i;drawPoll();try{await put(WB+'/votes/'+POLL.id+'/'+voter,i)}catch(e){delete VOTES[voter];drawPoll();toast('😵 Vote did not count (poll closed?)')}}
 function confetti(el){const C=['#ff3d9a','#22e4ff','#ffe14d','#5dff8a','#9147ff'];for(let i=0;i<40;i++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'%';d.style.background=C[i%5];d.style.setProperty('--dx',(Math.random()*80-40)+'px');d.style.animationDelay=Math.random()*.4+'s';el.append(d);setTimeout(()=>d.remove(),2200)}}
 // streamer: build + run polls
 function optRow(v=''){const r=document.createElement('div');r.className='opt';r.innerHTML='<input maxlength="40" placeholder="Option"><button class="b g" title="Remove">✕</button>';r.querySelector('input').value=v;r.querySelector('button').onclick=()=>{if($('#pOpts').children.length>2)r.remove()};$('#pOpts').append(r)}
@@ -319,9 +323,9 @@ function admPollUI(){if(!ADM.on)return;const open=pOpen();$('#pGo').hidden=open;
 $('#pGo').onclick=async()=>{const q=$('#pQ').value.trim(),o=[...$('#pOpts').querySelectorAll('input')].map(x=>x.value.trim()).filter(Boolean);
  if(!q)return toast('❓ Type a question first');if(o.length<2)return toast('Need at least 2 options');if([q,...o].some(t=>BAD.test(t)||LINK.test(t)))return toast('🙅 Keep it school-friendly');
  const dur=+$('#pDur').value*1000,id=Date.now().toString(36)+rid(4);
- try{await put('/watch/poll',{id,q:q.slice(0,90),o:o.slice(0,5).map(x=>x.slice(0,40)),n:o.length,st:TS,dur,end:Date.now()+dur},true);toast('📊 Poll started!');sysMsg('📊 New poll: '+q)}catch(e){toast('😵 Could not start poll ('+e.message+')')}};
-$('#pEnd').onclick=async()=>{try{await put('/watch/poll/x',true,true);await put('/watch/poll/end',Date.now(),true)}catch(e){toast('😵 '+e.message)}};
-$('#pDel').onclick=async()=>{try{const id=POLL&&POLL.id;await put('/watch/poll',null,true);if(id)await put('/watch/votes/'+id,null,true)}catch(e){toast('😵 '+e.message)}};
+ try{await put(WB+'/poll',{id,q:q.slice(0,90),o:o.slice(0,5).map(x=>x.slice(0,40)),n:o.length,st:TS,dur,end:Date.now()+dur},true);toast('📊 Poll started!');sysMsg('📊 New poll: '+q)}catch(e){toast('😵 Could not start poll ('+e.message+')')}};
+$('#pEnd').onclick=async()=>{try{await put(WB+'/poll/x',true,true);await put(WB+'/poll/end',Date.now(),true)}catch(e){toast('😵 '+e.message)}};
+$('#pDel').onclick=async()=>{try{const id=POLL&&POLL.id;await put(WB+'/poll',null,true);if(id)await put(WB+'/votes/'+id,null,true)}catch(e){toast('😵 '+e.message)}};
 
 /* ---------- 🚂 hype train: reactions fill the meter, every 12 = level up ---------- */
 let HY={h:0,lv:0,at:0};const HN=['','🚂 Choo choo!','🔥 Getting HOT','⚡ HYPE OVERLOAD','🌋 ERUPTION','👑 LEGENDARY'];
@@ -330,8 +334,10 @@ function hyUI(){const el=$('#hype');el.hidden=HY.h<=0;$('#hyT').textContent=`�
 function train(lv){document.getElementById('train')?.remove();const t=document.createElement('div');t.id='train';t.innerHTML='🚂'+'🚃'.repeat(lv+1)+`<b>HYPE TRAIN LV ${lv}!</b>`;$('#player').append(t);setTimeout(()=>t.remove(),4300);const h=$('#hype');h.classList.remove('lv');void h.offsetWidth;h.classList.add('lv');if(lv==5)for(const e of ['👑','🎉','🔥','💜','🎉'])setTimeout(()=>floatOnly(e),Math.random()*800)}
 function floatOnly(e){const p=$('#player'),f=document.createElement('div');f.className='fl';f.textContent=e;f.style.left=(10+Math.random()*80)+'%';f.style.setProperty('--dx',(Math.random()*120-60)+'px');p.append(f);setTimeout(()=>f.remove(),3300)}
 setInterval(()=>{if(HY.h>0&&Date.now()-HY.at>3000){HY.h=Math.max(0,HY.h-1);if(HY.h<HY.lv*12-6)HY.lv=Math.floor(HY.h/12);hyUI()}},700);
+if(RMW){$('#top .tag').textContent='🔒 Watch Party · '+RMW.code;$('#info h1').textContent='🔒 Watch party';$('#offT').textContent=ADM.on?'YOUR STREAM PREVIEW':'WAITING FOR THE HOST';$('#offS').textContent=ADM.on?'Turn on your screen or camera below 👇':'The room host starts the stream 🍿';$('#admlog').hidden=true;$('#av').textContent='🍿'}
+{const b=document.createElement('button');b.className='b g';b.id='wparty';b.textContent='🔒 Watch party';b.title='Stream to your friends in a private room';b.style.cssText='padding:7px 12px;margin-right:8px;cursor:pointer';b.hidden=!!RMW;b.onclick=()=>window.idxRooms?idxRooms.lobby('watch'):toast('🔒 Sign in on the hub first');$('#net').after(b)}
 if(ADM.on)admUI();
 window.__w={get LIVE(){return LIVE},PEERS,ADM,get vpc(){return vpc},toggleSrc,send};
-</script>
+})()</script>
 </body>
 </html>

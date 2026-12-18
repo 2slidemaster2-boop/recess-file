@@ -299,7 +299,8 @@ button.ghost{background:#ffffff18;border:2px solid #ffffff40}
 #sv h3{font:900 20px Orbitron;margin:0 0 6px}#sv p{margin:10px 0 6px;font-size:14px;opacity:.85}
 #sv textarea{width:100%;height:84px;resize:vertical;background:#0b0220;color:#e6fbff;border:2px solid var(--cy);border-radius:12px;padding:10px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}#sv textarea:focus{outline:none;border-color:var(--yl)}
 .svr{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:8px}.svr form{margin:0}#svmsg{margin-right:auto;font-weight:800;color:var(--yl)}
-#mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:420px;margin:auto}
+#hmpd{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;max-width:620px;margin:0 auto 10px;font:700 13px Rubik,system-ui;color:#fff}#hmpd[hidden]{display:none}#hmpd .st{width:100%;text-align:center;font-weight:900;color:#ffe14d;font-size:16px;text-shadow:0 2px 0 #0008}#hmpd .pc{padding:4px 11px;border-radius:99px;background:#ffffff14;border:2px solid var(--c);transition:.2s}#hmpd .pc.turn{background:var(--c);color:#0b0220;box-shadow:0 0 14px var(--c);transform:scale(1.08)}#hmpd .pc.out{opacity:.45}
+#mem button.ok.mine{filter:drop-shadow(0 0 10px var(--mc))}#mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:420px;margin:auto}
 #mem button{aspect-ratio:1;font-size:34px;border:0;padding:0;background:none;color:#fff;cursor:pointer;perspective:600px;animation:mdeal .5s cubic-bezier(.34,1.56,.64,1) backwards;animation-delay:calc(var(--i)*40ms)}
 #mem .in{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.34,1.4,.64,1)}
 #mem button:hover .in{transform:translateY(-4px) rotateX(8deg)}#mem button.up .in{transform:rotateY(180deg)}
@@ -339,7 +340,7 @@ footer{text-align:center;padding:24px;opacity:.6;font-size:13px}
 <section id="menu" class="grid"></section>
 <section id="stage">
 <div id="bar"><button class="b" id="back">← Menu</button><span id="score">0</span><span class="rbtn"><button class="b" id="fs" title="Full screen (F)" aria-label="Full screen">⛶</button><button class="b" id="rgo" hidden title="Start a race for everyone in the room">▶ Start race</button><button class="b" id="onl" hidden title="Play with friends in a private room">🔒 Online</button><button class="b" id="again">Restart</button></span></div>
-<canvas id="c" style="background:#0b0220" width="480" height="480"></canvas><div id="mem"></div>
+<div id="hmpd" hidden></div><canvas id="c" style="background:#0b0220" width="480" height="480"></canvas><div id="mem"></div>
 <div id="quiz"><div class="qh"><span id="qn">Q1</span><span id="qhp"></span></div><div id="qq"></div><div id="qa"></div><div id="qfb" role="status"></div></div>
 <div id="chat"><div class="wh"><b>💬 Chat</b><small id="cmode">Connecting…</small></div>
 <form id="cnick"><p>Pick a nickname to join the chat 👇</p><div class="wr"><input id="cnn" maxlength="16" autocomplete="off" placeholder="Nickname" aria-label="Nickname" required><button class="b">Join 🚀</button></div></form>
@@ -454,7 +455,7 @@ x.font='10px "Press Start 2P"';x.fillStyle=`rgba(255,255,255,${.4+Math.sin(f*.1)
 if(f>30)for(const q of C){q.vy+=.25;q.vx*=.99;q.x+=q.vx;q.y+=q.vy;q.a+=q.va;if(q.y>500)continue;x.save();x.translate(q.x,q.y);x.rotate(q.a);x.scale(1,Math.cos(f*.2+q.a));x.fillStyle=q.c;x.fillRect(-q.w/2,-q.w/4,q.w,q.w/2);x.restore()}
 if(f<260)loop=requestAnimationFrame(fr)};loop=requestAnimationFrame(fr)}
 function confetti(){const p=[...Array(80)].map(()=>({x:240,y:200,vx:(Math.random()-.5)*10,vy:-Math.random()*9,a:Math.random()*6,c:['#ff3d9a','#22e4ff','#ffe14d'][Math.random()*3|0]}));let t=0;const f=()=>{p.forEach(q=>{q.vy+=.3;q.x+=q.vx;q.y+=q.vy;q.a+=.2;x.save();x.translate(q.x,q.y);x.rotate(q.a);x.fillStyle=q.c;x.fillRect(-3,-1.5,6,3);x.restore()});if(++t<70)requestAnimationFrame(f)};f()}
-function start(k){try{if(HMP.G.includes(k)&&!HMP.on&&!HMP.tried&&(/[?&]room=/.test(location.search)||sessionStorage.getItem('idx_room'))){HMP.tried=1;toast('🔒 Joining the room…');HMP.init(k).then(()=>start(k),()=>start(k));return}HMP.init(k);const ob=document.getElementById('onl');ob.hidden=!HMP.G.includes(k)||!!(window.idxRooms&&idxRooms.code());ob.onclick=()=>window.idxRooms&&idxRooms.lobby(k);const rg=document.getElementById('rgo');rg.hidden=true;rg.onclick=()=>{HMP.startRace();rg.hidden=true};document.getElementById('again').style.visibility=HMP.on&&['orb','bricks'].includes(k)?'hidden':''}catch(e){}try{localStorage.setItem('ra_last',k)}catch(e){}try{if(FBU&&G[k])fetch(FBU.replace(/\/documents$/,'/documents:commit')+'?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[{transform:{document:`projects/${FB.projectId}/databases/(default)/documents/plays/${k}`,fieldTransforms:[{fieldPath:'n',increment:{integerValue:'1'}}]}}]})}).catch(()=>{})}catch(e){}if(k=='gary'){location.href='gary.html';return}if(k=='watch'){if(window.claude&&claude.use)return toast('📺 Admin Watch lives on the GitHub site! Open index.games there to watch.');location.href='watch.html';return}if(k=='bean'){location.href='bean.html';return}if(k=='land'){if(window.claude&&claude.use)return toast('🌐 3D Land lives on the GitHub site! Open index.games there to play with everyone.');location.href='land.html';return}if(!inGame){history.pushState({g:k},'');inGame=1}stop();cur=k;keys={};px=null;menu.style.display='none';document.body.classList.add('playing');scrollTo(0,0);stage.style.display='block';help.textContent=G[k].h;requestAnimationFrame(hires);cv.style.display=['match','code','bot','quiz','wish','chat','pboard'].includes(k)?'none':'';$('#pb').style.display=k=='pboard'?'block':'none';$('#chat').style.display=k=='chat'?'block':'none';$('#wish').style.display=k=='wish'?'block':'none';$('#quiz').style.display=k=='quiz'?'block':'none';mem.style.display=k=='match'?'grid':'none';lab.style.display=k=='code'?'block':'none';$('#bot').style.display=k=='bot'?'block':'none';$('#score').style.display=$('#again').style.display=['code','bot','wish','chat','pboard'].includes(k)?'none':'';show(0);({orb,blast,noodle,bricks,meteor,match,code,bot,quiz,boom,wish,chat,pboard})[k]()}
+function start(k){try{if(HMP.G.includes(k)&&!HMP.on&&!HMP.tried&&(/[?&]room=/.test(location.search)||sessionStorage.getItem('idx_room'))){HMP.tried=1;toast('🔒 Joining the room…');HMP.init(k).then(()=>start(k),()=>start(k));return}HMP.init(k);const ob=document.getElementById('onl');ob.hidden=!HMP.G.includes(k)||!!(window.idxRooms&&idxRooms.code());ob.onclick=()=>window.idxRooms&&idxRooms.lobby(k);const rg=document.getElementById('rgo');rg.hidden=true;rg.onclick=()=>{HMP.startRace();rg.hidden=true};document.getElementById('again').style.visibility=HMP.on&&['orb','bricks','match','quiz'].includes(k)?'hidden':'';HMP.onTree=null;document.getElementById('hmpd').hidden=true}catch(e){}try{localStorage.setItem('ra_last',k)}catch(e){}try{if(FBU&&G[k])fetch(FBU.replace(/\/documents$/,'/documents:commit')+'?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[{transform:{document:`projects/${FB.projectId}/databases/(default)/documents/plays/${k}`,fieldTransforms:[{fieldPath:'n',increment:{integerValue:'1'}}]}}]})}).catch(()=>{})}catch(e){}if(k=='gary'){location.href='gary.html';return}if(k=='watch'){if(window.claude&&claude.use)return toast('📺 Admin Watch lives on the GitHub site! Open index.games there to watch.');location.href='watch.html';return}if(k=='bean'){location.href='bean.html';return}if(k=='land'){if(window.claude&&claude.use)return toast('🌐 3D Land lives on the GitHub site! Open index.games there to play with everyone.');location.href='land.html';return}if(!inGame){history.pushState({g:k},'');inGame=1}stop();cur=k;keys={};px=null;menu.style.display='none';document.body.classList.add('playing');scrollTo(0,0);stage.style.display='block';help.textContent=G[k].h;requestAnimationFrame(hires);cv.style.display=['match','code','bot','quiz','wish','chat','pboard'].includes(k)?'none':'';$('#pb').style.display=k=='pboard'?'block':'none';$('#chat').style.display=k=='chat'?'block':'none';$('#wish').style.display=k=='wish'?'block':'none';$('#quiz').style.display=k=='quiz'?'block':'none';mem.style.display=k=='match'?'grid':'none';lab.style.display=k=='code'?'block':'none';$('#bot').style.display=k=='bot'?'block':'none';$('#score').style.display=$('#again').style.display=['code','bot','wish','chat','pboard'].includes(k)?'none':'';show(0);({orb,blast,noodle,bricks,meteor,match,code,bot,quiz,boom,wish,chat,pboard})[k]()}
 
 
 // 🚀 Upgrade Blaster: waves of enemies, pick 1 of 3 upgrades between rounds
@@ -555,12 +556,45 @@ const f=()=>{if(RUN!=SRUN)return;loop=requestAnimationFrame(f);t++;stT++;
  SP.click=0;show(score)};
 loop=requestAnimationFrame(f)}
 
+// 🔒 room strip for DOM games (Match / Quiz): status line + one chip per player
+function hstrip(st,chips){const D=$('#hmpd');D.hidden=false;const h='<div class="st"></div>'+chips.map(()=>'<span class="pc"></span>').join('');if(D.children.length!=chips.length+1)D.innerHTML=h;D.firstChild.textContent=st;chips.forEach(([c,t,cls],i)=>{const e=D.children[i+1];e.style.setProperty('--c',c);e.textContent=t;e.className='pc '+(cls||'')})}
+function hostBtn(show,txt,fn){const rg=$('#rgo');if(rg.hidden==show)rg.hidden=!show;if(rg.textContent!=txt)rg.textContent=txt;rg.onclick=()=>{rg.hidden=true;fn()}}
+// 🧠 Match online: turns on ONE shared board. Every flip is pushed to mv/; everyone replays the same log, so all boards agree
+let MRN=0;
+function matchRoom(){const RUN=++MRN,E8=['🍕','🐸','🚀','🎸','🌮','👾','🦖','🍩'];let RID=null,deck=[],pend=-1,S={};mem.classList.remove('win','perfect');mem.innerHTML='';
+ const meN=()=>(window.indexAccount&&indexAccount.get()||{n:'you'}).n;
+ const nm=id=>id==HMP.uid?'you':String(HMP.nameOf(id)).slice(0,12);
+ function replay(){const r=HMP.race();if(!r||!r.pl||HMP.now()-r.st>3600000)return null;
+  if(r.id!==RID){RID=r.id;pend=-1;mem.classList.remove('win');const R2=HMP.rng(r.seed);deck=[...E8,...E8];for(let i=15;i>0;i--){const j=R2()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]]}
+   mem.innerHTML=deck.map((v,i)=>`<button data-i="${i}" style="--i:${i}" aria-label="Hidden card"><span class="in"><span class="bc"></span><span class="fc">${v}</span></span></button>`).join('')}
+  const L=Object.entries(HMP.tree('mv')||{}).filter(([,v])=>v&&v.r==RID).sort((a,b)=>a[0]<b[0]?-1:1).map(e=>e[1]);
+  let turn=0,open=[],got={},sc={},miss=null,lastT=r.st;const O=r.pl;
+  for(const v of L){if(v.k=='skip'){if(v.by!==r.by||v.n!==turn)continue;open=[];miss=null;turn=(turn+1)%O.length;lastT=v.t;continue}
+   if(v.by!==O[turn]||!(v.i>=0&&v.i<16)||got[v.i]!=null||open.includes(v.i))continue;miss=null;open.push(v.i);lastT=v.t;
+   if(open.length==2){const[a,b]=open;if(deck[a]==deck[b]){got[a]=got[b]=v.by;sc[v.by]=(sc[v.by]||0)+1}else{miss=[a,b,v.t];turn=(turn+1)%O.length}open=[]}}
+  return{r,O,turn,open,got,sc,miss,lastT,done:Object.keys(got).length==16}}
+ function draw(){if(cur!='match'||RUN!=MRN)return;S=replay();const PE=HMP.peers(),here=new Set([HMP.uid,...PE.map(p=>p[0])]),host=HMP.host();
+  if(!S){hostBtn(host,'▶ Start game',go);hstrip(host?'👑 You host! Press ▶ Start game up top':'⏳ Waiting for the host to start…',[[HMP.col(HMP.uid),'⭐ you'],...PE.map(([id,q])=>[HMP.col(id),q.n||'?'])]);return}
+  const{r,O,turn,open,got,sc,miss,done}=S,now=HMP.now(),who=O[turn],showMiss=miss&&now-miss[2]<1300;
+  [...mem.children].forEach((b,i)=>{const up=got[i]!=null||open.includes(i)||(showMiss&&miss.includes(i))||i==pend;b.classList.toggle('up',up);b.classList.toggle('ok',got[i]!=null);b.classList.toggle('no',!!showMiss&&miss.includes(i));b.classList.toggle('mine',got[i]!=null);if(got[i]!=null)b.style.setProperty('--mc',HMP.col(got[i]));b.setAttribute('aria-label',up?deck[i]:'Hidden card')});
+  {const dn=[...mem.children].findIndex((b,i)=>deck[i]=='🦖'&&got[i]==HMP.uid);if(dn>=0&&S.r&&!matchRoom.dino){matchRoom.dino=RID;mem.animate([{transform:'rotate(0)'},{transform:'rotate(-3deg)'},{transform:'rotate(3deg)'},{transform:'rotate(0)'}],{duration:500,iterations:3});toast('🦖 RAWR! You tamed the dino pair. Gary is hiding behind a card 🐔')}if(dn<0&&matchRoom.dino&&matchRoom.dino!==RID)matchRoom.dino=0}
+  let st;if(now<r.st)st='🧠 Starting in '+Math.ceil((r.st-now)/1000)+'…';
+  else if(done){const best=Math.max(...O.map(u=>sc[u]||0)),W=O.filter(u=>(sc[u]||0)==best);st=W.length>1?'🤝 TIE! '+W.map(nm).join(' & ')+' · '+best+' pairs':W[0]==HMP.uid?'🏆 YOU WIN with '+best+' pairs!':'🏆 '+nm(W[0])+' WINS with '+best+' pairs!';if(!S.won){S.won=1;if(W[0]==HMP.uid)mem.classList.add('win')}}
+  else st=who==HMP.uid?'👉 YOUR TURN! Flip 2 cards':'⏳ '+nm(who)+'\'s turn…';
+  const idle=!done&&now>=r.st&&who!==HMP.uid&&(!here.has(who)||now-S.lastT>25000);
+  hostBtn(host&&(done||idle),idle&&!done?'⏭ Skip '+nm(who):'🔁 New game',idle&&!done?()=>HMP.req('mv','POST',{r:RID,k:'skip',n:turn,by:HMP.uid,t:{'.sv':'timestamp'}}):go);
+  hstrip(st,O.map((u,k)=>[HMP.col(u),(k==turn&&!done?'👉 ':'')+nm(u)+' · '+(sc[u]||0),(k==turn&&!done?'turn':'')+(here.has(u)?'':' out')]))}
+ function go(){const pl=[HMP.uid,...HMP.peers().map(p=>p[0])].slice(0,8);HMP.req('mv','PUT',null).finally(()=>HMP.startRace({pl,by:HMP.uid}))}
+ mem.onclick=ev=>{const b=ev.target.closest('button');if(!b||!S||!S.r||S.done)return;const i=+b.dataset.i;if(HMP.now()<S.r.st||S.O[S.turn]!==HMP.uid||b.classList.contains('up')||pend>=0)return;
+  pend=i;b.classList.add('up');HMP.req('mv','POST',{r:RID,i,by:HMP.uid,t:{'.sv':'timestamp'}}).catch(()=>{}).finally(()=>setTimeout(()=>{pend=-1;draw()},250))};
+ HMP.onTree=draw;const hb=setInterval(()=>{if(cur!='match'||RUN!=MRN){clearInterval(hb);return}HMP.send({m:1},true);draw()},400);HMP.send({m:1},true);draw();show('🔒 Online')}
+
 // 🐍 Noodle Dash: grid logic, smooth drawing in between steps
 let NRUN=0;
 
 // 🌐 HUB ONLINE ROOMS (Noodle / Meteor / Boom-Range): everyone in a private room shares the arena.
 // State goes to rooms/<code>/d/<game>/p/<uid> about 10x a second; hits go to rooms/<code>/d/<game>/ev.
-const HMP=(()=>{const GAMES=['noodle','meteor','boom','blast','orb','bricks'],RDB='https://index-game-50d9c-default-rtdb.firebaseio.com';
+const HMP=(()=>{const GAMES=['noodle','meteor','boom','blast','orb','bricks','match','quiz'],RDB='https://index-game-50d9c-default-rtdb.firebaseio.com';
  let R=null,ready=null,tree={},es=null,sentAt=0,busy=false,evSeen=new Set(),game=null,reopen=0;const M={on:false,onHit:null,
   peers(){if(!R)return[];const p=tree.p||{},now=R.now(),out=[];for(const id in p){const q=p[id];if(id==R.uid||!q||now-(q.t||0)>6000)continue;out.push([id,q.ck?{...q,n:'🐔 '+String(q.n||'?').slice(0,14)}:q])}return out}};
  let gk=[];addEventListener('keydown',e=>{if(!M.on||e.key!='g'&&e.key!='G')return;const n=performance.now();gk=gk.filter(v=>n-v<900);gk.push(n);if(gk.length>=3){gk=[];M.ck=!M.ck;try{toast(M.ck?'🐔 BAWK! Everyone in the room now sees a chicken on your name':'🐔 Chicken mode off')}catch(_){}}});
@@ -571,7 +605,7 @@ const HMP=(()=>{const GAMES=['noodle','meteor','boom','blast','orb','bricks'],RD
   es.addEventListener('put',e=>{const d=JSON.parse(e.data);tree=d.path=='/'?(d.data||{}):setAt(tree,d.path.split('/').filter(Boolean),d.data)||{};evs()});
   es.addEventListener('patch',e=>{const d=JSON.parse(e.data),ks=d.path.split('/').filter(Boolean);for(const k in d.data)tree=setAt(tree,[...ks,k],d.data[k])||{};evs()});
   es.addEventListener('auth_revoked',open);clearTimeout(reopen);reopen=setTimeout(open,45*60*1000)}catch(e){setTimeout(open,5000)}}
- function evs(){const E=tree.ev||{},now=R.now();for(const k in E){if(evSeen.has(k))continue;evSeen.add(k);const v=E[k];if(!v||v.to!==R.uid||now-(v.t||0)>6000)continue;if(M.onHit)try{M.onHit(v)}catch(e){}}}
+ function evs(){const E=tree.ev||{},now=R.now();for(const k in E){if(evSeen.has(k))continue;evSeen.add(k);const v=E[k];if(!v||v.to!==R.uid||now-(v.t||0)>6000)continue;if(M.onHit)try{M.onHit(v)}catch(e){}}if(M.onTree)try{M.onTree()}catch(e){}}
  M.init=async g=>{if(!GAMES.includes(g)||!window.idxRooms)return null;if(game&&game!==g)return null;if(ready)return ready;game=g;
   ready=(async()=>{R=await idxRooms.enter(g);if(!R){game=null;ready=null;return null}M.on=true;M.uid=R.uid;M.code=R.code;open();return R})();return ready};
  M.send=(st,force)=>{if(!M.on||(busy&&!force))return;const n=performance.now();if(!force&&n-sentAt<110)return;sentAt=n;busy=true;
@@ -586,7 +620,8 @@ const HMP=(()=>{const GAMES=['noodle','meteor','boom','blast','orb','bricks'],RD
  M.tag=(x,px,py,name,c)=>{x.save();x.font='bold 11px Rubik,system-ui';x.textAlign='center';const w=x.measureText(name).width+10;x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.roundRect(px-w/2,py-9,w,15,7);x.fill();x.fillStyle=c;x.fillText(name,px,py+2);x.restore()};
  // 🏁 races (Orb Rush / Bricks): the host writes race {id,st,seed}; everyone starts at st on the same seeded track
  M.G=GAMES;M.host=()=>!!(R&&R.isHost());M.now=()=>R?R.now():Date.now();M.race=()=>tree.race||null;
- M.startRace=()=>{if(!M.host())return;R.tok().then(t=>fetch(RDB+'/'+R.base+'/race.json?auth='+encodeURIComponent(t),{method:'PUT',body:JSON.stringify({id:Math.random().toString(36).slice(2,8),st:Math.round(R.now()+4000),seed:Math.random()*1e9|0})})).catch(()=>{try{toast('😵 Could not start the race')}catch(_){}})};
+ M.tree=k=>tree[k];M.req=(path,method,val)=>R.tok().then(t=>fetch(RDB+'/'+R.base+'/'+path+'.json?auth='+encodeURIComponent(t),{method,body:JSON.stringify(val)}));
+ M.startRace=extra=>{if(!M.host())return;R.tok().then(t=>fetch(RDB+'/'+R.base+'/race.json?auth='+encodeURIComponent(t),{method:'PUT',body:JSON.stringify({id:Math.random().toString(36).slice(2,8),st:Math.round(R.now()+4000),seed:Math.random()*1e9|0,...(extra||{})})})).catch(()=>{try{toast('😵 Could not start the race')}catch(_){}})};
  M.rng=seed=>{let a=seed>>>0||1;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
  M.raceOv=(x,o)=>{const r=tree.race,now=M.now(),PE=M.peers().filter(([,q])=>!o.rid||q.rid==o.rid);
   const rows=[['#ffe14d','you',o.prog,o.fin|0],...PE.map(([id,q])=>[M.col(id),q.n||'?',o.rid?o.peerProg(q):0,o.rid?q.fin|0:0])].sort((a,b)=>(a[3]||1e12)-(b[3]||1e12)||b[2]-a[2]);
@@ -921,12 +956,12 @@ const QS=[
 {q:'What goes up but never comes down?',a:()=>[['A balloon'],['Your age',1],['A rocket'],['Grades']]},
 {q:'Click <b>NO</b>.',a:()=>[['NO.'],['N0'],['ИO'],['NO',1]],shuf:1},
 {t:'final',q:'Last question! Do you want to win? 🏆'}];
-function quiz(){let i=0,hp=3;const Q=$('#qq'),A=$('#qa'),F=$('#qfb'),box=$('#quiz');
+let QRN=0;function quiz(){let i=0,hp=3;const QN=++QRN,RMq=HMP.on,r0=RMq&&HMP.race();let RID=RMq&&r0&&r0.id&&!r0.pl&&HMP.now()<r0.st+6000?r0.id:null,fin=0,out=0;const Q=$('#qq'),A=$('#qa'),F=$('#qfb'),box=$('#quiz');
 const hearts=()=>$('#qhp').textContent='❤️'.repeat(hp)+'🖤'.repeat(3-hp);
 const off=()=>{box.onclick=null;onkeydown=null;Q.onclick=null;A.onpointermove=null};const win=()=>{qclr();off();F.textContent=pick(['✅ Nice!','✅ Big brain!','✅ Sheesh!','✅ Correct!']);F.style.color='#9dff7a';A.style.pointerEvents='none';qt.push(setTimeout(()=>{i++;next()},650))};
 const lose=m=>{qclr();off();A.style.pointerEvents='none';hp--;hearts();F.textContent='❌ '+(m||pick(['Nope!','Not even close 💀','Bruh.','Wrong! 🤡']));F.style.color='#ff6b8a';box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');
 if(hp<1){A.style.pointerEvents='none';qt.push(setTimeout(()=>end(0),700))}else qt.push(setTimeout(()=>{F.textContent='';next()},900))};
-const end=w=>{qclr();box.dataset.q=0;save('quiz',i);Q.innerHTML=w?'🏆 YOU BEAT THE NO-WAY QUIZ!':'💀 GAME OVER<br><small style="font-size:18px">You reached question '+(i+1)+' of '+QS.length+'</small>';A.innerHTML='<button class="go">Play again</button>';A.style.pointerEvents='';F.textContent='';A.onclick=null;off();A.firstChild.onclick=e=>{e.stopPropagation();start('quiz')};show(w?'WIN!':'Q'+(i+1));if(w)burst()};
+const end=w=>{if(RMq){if(w)fin=Math.max(1,HMP.now()-r0.st);else out=1;HMP.send({q:i,hp,rid:RID||'',fin,o:out},true)}qclr();box.dataset.q=0;save('quiz',i);Q.innerHTML=w?'🏆 YOU BEAT THE NO-WAY QUIZ!':'💀 GAME OVER<br><small style="font-size:18px">You reached question '+(i+1)+' of '+QS.length+'</small>';A.innerHTML='<button class="go">Play again</button>';A.style.pointerEvents='';F.textContent='';A.onclick=null;off();A.firstChild.onclick=e=>{e.stopPropagation();start('quiz')};if(RMq)A.innerHTML='<small style="opacity:.7">🔒 Room race · the host can start a new one</small>';show(w?'WIN!':'Q'+(i+1));if(w)burst()};
 const burst=()=>{for(let k=0;k<40;k++){const e=document.createElement('i');e.textContent=pick(['🎉','⭐','✨','🏆']);e.style.cssText=`position:absolute;left:${R()*100}%;top:-20px;font-size:${16+R()*18}px;font-style:normal;transition:transform 1.6s,opacity 1.6s;pointer-events:none`;box.append(e);requestAnimationFrame(()=>{e.style.transform=`translateY(${360+R()*120}px) rotate(${R()*720}deg)`;e.style.opacity=0});setTimeout(()=>e.remove(),1700)}};
 const btns=(list,shuf)=>{const L=list.map(([h,ok])=>({h,ok}));if(shuf)L.sort(()=>R()-.5);A.innerHTML=L.map((o,k)=>`<button data-k="${k}">${o.h}</button>`).join('');A.onclick=e=>{const b=e.target.closest('button');if(b)L[b.dataset.k].ok?win():lose()}};
 function next(){qclr();box.dataset.q=i;if(i>=QS.length){box.dataset.q=0;return end(1)}const q=QS[i];A.style.pointerEvents='';A.style.minHeight='';A.onclick=null;off();F.textContent='';Q.innerHTML=q.q;Q.className='qwin';$('#qn').textContent='Q'+(i+1)+' / '+QS.length;show('Q'+(i+1));
@@ -940,7 +975,18 @@ A.onclick=e=>{const t=e.target.closest('button');if(!t)return;t==b?win():lose()}
 if(q.t=='hide'){A.innerHTML='<button>here?</button><button>maybe here?</button><button>definitely here</button><button class="ghost2">✅</button>';A.onclick=e=>{const t=e.target.closest('button');if(t)t.classList.contains('ghost2')?win():lose('Nope! Keep looking 🔦')}}
 if(q.t=='key'){A.innerHTML='<button class="go">any key</button>';A.onclick=e=>e.target.closest('button')&&win();qt.push(setTimeout(()=>onkeydown=e=>{if(!e.repeat)lose('That\'s not the "any key"! 🔑')},150))}
 if(q.t=='final'){A.innerHTML='<button>YES!!</button><button>no</button>';A.onclick=e=>{const t=e.target.closest('button');if(!t)return;t.textContent=='no'?win():lose('Too eager! 😏')}}}
-qclr();hp=3;hearts();next()}
+qclr();hp=3;hearts();
+if(RMq){const nm=q=>String(q.n||'?').slice(0,12),qt2=setInterval(()=>{if(cur!='quiz'||QN!=QRN){clearInterval(qt2);return}const r=HMP.race(),now=HMP.now(),host=HMP.host();
+  if(r&&r.id&&!r.pl&&r.id!==RID&&now<r.st+6000){clearInterval(qt2);quiz();return}
+  if(RID&&!started&&now>=r0.st){started=1;next()}
+  HMP.send({q:i,hp,rid:RID||'',fin,o:out},true);const PE=HMP.peers().filter(([,q])=>!RID||q.rid==RID);
+  if(!RID){Q.innerHTML='🔒 LIVE QUIZ RACE<br><small style="font-size:17px">'+(host?'👑 You host! Press ▶ Start race up top':'⏳ Waiting for the host to start…')+'</small>';A.innerHTML='';hostBtn(host,'▶ Start race',()=>HMP.startRace());hstrip('🧠 '+(PE.length+1)+' player'+(PE.length?'s':'')+' in the room',[['#ffe14d','⭐ you'],...PE.map(([id,q])=>[HMP.col(id),nm(q)])]);return}
+  if(now<r0.st){Q.innerHTML='🧠 GET READY…<br><span style="font-size:64px">'+Math.ceil((r0.st-now)/1000)+'</span>';A.innerHTML=''}
+  const rows=[{c:'#ffe14d',n:'you',q:i,hp,fin,o:out},...PE.map(([id,q])=>({c:HMP.col(id),n:nm(q),q:q.q|0,hp:q.hp|0,fin:q.fin|0,o:q.o|0}))],W=rows.filter(w=>w.fin).sort((a,b)=>a.fin-b.fin)[0],allOut=rows.every(w=>w.o||w.fin);
+  let st=W?(W.n=='you'?'🏆 YOU WIN! Beat the quiz in '+(W.fin/1000).toFixed(1)+'s':'🏆 '+W.n+' WINS! ('+(W.fin/1000).toFixed(1)+'s)'):allOut?(()=>{const b=rows.sort((a,b)=>b.q-a.q)[0];return'💀 Everyone is out! '+(b.n=='you'?'You got':b.n+' got')+' furthest (Q'+(b.q+1)+')'})():'🧠 Race to the end of the No-Way Quiz!';
+  hostBtn(host&&(!!W||allOut||now-r0.st>600000),'🔁 Race again',()=>HMP.startRace());
+  hstrip(st,rows.map(w=>[w.c,w.n+' · '+(w.fin?'🏁':w.o?'💀':'Q'+(w.q+1)+' '+'❤️'.repeat(Math.max(0,w.hp))),w.o?'out':'']))},300);let started=0;Q.innerHTML='';A.innerHTML='';F.textContent='';$('#qn').textContent='🔒';show('🔒 Online')}
+else next()}
 const BP={x:240,y:240,down:0,tap:0,touch:0};
 {const pos=e=>{const r=cv.getBoundingClientRect();BP.x=(e.clientX-r.left)*480/r.width;BP.y=(e.clientY-r.top)*480/r.height};
 cv.addEventListener('pointerdown',e=>{pos(e);BP.down=1;BP.tap=1;BP.touch=e.pointerType!='mouse'});cv.addEventListener('pointermove',pos);addEventListener('pointerup',()=>BP.down=0)}
@@ -1304,7 +1350,7 @@ $('#lock').onclick=()=>{if(!FBU){toast('🔐 The admin panel works on the GitHub
 $('#alog').onsubmit=async e=>{e.preventDefault();aMsg('Logging in…');try{const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('#aem').value,password:$('#apw').value,returnSecureToken:true})});const j=await r.json();if(!r.ok)throw j.error?.message||'fail';
 AD.tok={id:j.idToken,rf:j.refreshToken,exp:Date.now()+j.expiresIn*1000};try{sessionStorage.setItem('ra_adm',JSON.stringify(AD.tok))}catch(_){}$('#apw').value='';$('#alog').hidden=true;$('#apanel').hidden=false;aLoad()}catch(err){aMsg(/PASSWORD|EMAIL|CREDENTIAL/.test(err)?'Wrong email or password':/OPERATION_NOT_ALLOWED/.test(err)?'Turn on Email/Password in Firebase Auth':'Login failed 😵')}};
 $('#aref').onclick=aLoad;$('#aclr').onclick=async()=>{const b=$('#aclr');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure? 🧹';setTimeout(()=>{delete b.dataset.sure;b.textContent='🧹 Clear chat'},3000);return}b.textContent='Clearing…';try{const r=await fetch(FBU+'/chat?pageSize=300&key='+FB.apiKey),j=await r.json();let n=0;for(const d of j.documents||[]){if(await aDo('/chat/'+d.name.split('/').pop(),{method:'DELETE'}))n++}toast('🧹 Cleared '+n+' messages')}catch(e){toast('😵 Couldn\'t clear')}delete b.dataset.sure;b.textContent='🧹 Clear chat'};$('#aout').onclick=aLogout;if(location.hash=='#admin')setTimeout(()=>$('#lock').click(),800);
-function match(){const e=['🍕','🐸','🚀','🎸','🌮','👾','🦖','🍩'];let c=[...e,...e].sort(()=>Math.random()-.5),open=[],moves=0,done=0;mem.classList.remove('win','perfect');
+function match(){if(HMP.on)return matchRoom();const e=['🍕','🐸','🚀','🎸','🌮','👾','🦖','🍩'];let c=[...e,...e].sort(()=>Math.random()-.5),open=[],moves=0,done=0;mem.classList.remove('win','perfect');
 mem.innerHTML=c.map((v,i)=>`<button data-i="${i}" style="--i:${i}" aria-label="Hidden card"><span class="in"><span class="bc"></span><span class="fc">${v}</span></span></button>`).join('');
 mem.onclick=ev=>{const b=ev.target.closest('button');if(!b||b.classList.contains('up')||open.length>1)return;b.classList.add('up');b.setAttribute('aria-label',c[b.dataset.i]);open.push(b);
 if(open.length==2){moves++;show(moves+' moves');const[a,z]=open;if(c[a.dataset.i]==c[z.dataset.i]){setTimeout(()=>{a.classList.add('ok');z.classList.add('ok')},350);open=[];if(++done==8){const sc=Math.max(0,200-moves*5);save('match',sc);show('Won in '+moves+'! Score '+sc);setTimeout(()=>{mem.classList.add('win');if(moves==8){mem.classList.add('perfect');show('🧠👑 PERFECT MEMORY!');toast('🧠👑 PERFECT MEMORY! Not a single miss!')}},900)}}
