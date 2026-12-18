@@ -15,7 +15,7 @@ if(/land|bean|gary/.test(location.pathname)){const show=m=>{if(window.__3d.ok||d
  addEventListener('load',()=>setTimeout(()=>{if(!window.__3d.ok&&!window.__3d.crash&&!/blocked/.test(window.__3d.step))show('still stuck at step "'+window.__3d.step+'" after 45s')},45000))}
 (function(){
 'use strict';
-const DB='https://index-game-50d9c-default-rtdb.firebaseio.com',FSU='https://firestore.googleapis.com/v1/projects/index-game-50d9c/databases/(default)/documents',KEY='AIzaSyB1_akTmDfQE5pxazuamTBdXQvuNdvJvbE',GOAL=10000,WINDOW=7*864e5;
+const DB='https://index-game-50d9c-default-rtdb.firebaseio.com',FSU='https://firestore.googleapis.com/v1/projects/index-game-50d9c/databases/(default)/documents',KEY='AIzaSyB1_akTmDfQE5pxazuamTBdXQvuNdvJvbE',GOAL=10000,START=20000,WINDOW=7*864e5;
 const ls={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const isArt=!!(window.claude&&claude.use);
 
@@ -46,14 +46,14 @@ async function counts(){const c=await getJ(DB+'/gary/c.json')||{};let b=0;try{co
 const seenM=()=>{const v=ls.g('ev10k_seen');return v=='1'?GOAL:(+v||0)};let MS=GOAL;
 const EV={happened:seenM()>0,
  // start the next milestone if the count has passed it (any page can do this; the rules allow only +10,000 each time)
- async fire0(total){try{const cur=await getJ(DB+'/event/g10k.json');const have=cur&&cur.t?(cur.m||GOAL):0;if(total==null)total=(await counts()).total;if(total<have+GOAL)return;await fetch(DB+'/event/g10k.json',{method:'PUT',body:JSON.stringify({t:{'.sv':'timestamp'},m:have+GOAL})})}catch(e){}},
+ async fire0(total){try{const cur=await getJ(DB+'/event/g10k.json');const have=cur&&cur.t?(cur.m||GOAL):0;if(total==null)total=(await counts()).total;const nx=have?have+GOAL:START;if(total<nx)return;await fetch(DB+'/event/g10k.json',{method:'PUT',body:JSON.stringify({t:{'.sv':'timestamp'},m:nx})})}catch(e){}},
  async fire(){await EV.fire0();check()},
  play:(o)=>play(o||{})};
 window.EV10K=EV;
 let busy=false,nChk=0;
 async function check(){if(busy||playing||isArt)return;busy=true;try{let e=await getJ(DB+'/event/g10k.json');const have=e&&e.t?(e.m||GOAL):0;
  // look at the click count every 4th check (once a minute) to see if the next milestone was passed
- if(nChk++%4==0){const d0=await counts();if(d0.total>=have+GOAL){await EV.fire0(d0.total);e=await getJ(DB+'/event/g10k.json')}}
+ if(nChk++%4==0){const d0=await counts();if(d0.total>=(have?have+GOAL:START)){await EV.fire0(d0.total);e=await getJ(DB+'/event/g10k.json')}}
  if(!e||!e.t){busy=false;return}const m=e.m||GOAL;EV.happened=true;
  if(seenM()>=m||Date.now()-e.t>WINDOW){busy=false;return}
  const d=await counts();if(d.total>=m){MS=m;await play({rows:d.rows,m})}}catch(e){}busy=false}
