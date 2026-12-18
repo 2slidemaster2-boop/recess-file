@@ -161,6 +161,12 @@ function sub(path,cb,o={}){const ks=path.split('/').filter(Boolean);
   es.addEventListener('auth_revoked',()=>open());es.addEventListener('cancel',()=>netUI(0,'🔐 locked'));es.onerror=()=>netUI(0);
   if(o.auth){clearTimeout(timer);timer=setTimeout(open,45*60*1000)}};
  open();return{close(){dead=true;es&&es.close();clearTimeout(timer)}}}
+// psub: same as sub() but asks every few seconds instead of keeping a connection open (school proxies often allow only ~6 open connections)
+function psub(path,cb,ms,o={}){const ks=path.split('/').filter(Boolean);if(LOCAL){const s={ks,cb};NET.subs.push(s);setTimeout(()=>cb(getAt(STORE,ks)||null),60);return{close(){NET.subs.splice(NET.subs.indexOf(s),1)}}}
+ let dead=false,last=null,busy=false,ver=null;const go=async()=>{if(dead||busy)return;busy=true;try{const a=o.auth||RMW?'&auth='+encodeURIComponent(await admTok()||''):'';
+  if(o.ver){const r0=await fetch(DB+path+'/'+o.ver+'.json?t='+Date.now()+a,{cache:'no-store'});const v=await r0.text();if(v===ver){busy=false;return}ver=v}
+  const r=await fetch(DB+path+'.json?t='+Date.now()+a,{cache:'no-store'});const t=await r.text();if(r.ok){netUI(1);if(t!==last){last=t;cb(JSON.parse(t))}}}catch(e){}busy=false};
+ go();const iv=setInterval(go,ms);return{close(){dead=true;clearInterval(iv)},now:go}}
 async function put(path,val,auth){if(LOCAL)return lw(path,val);const q=(auth||RMW)?'?auth='+encodeURIComponent(await admTok()||''):'';const r=await fetch(DB+path+'.json'+q,{method:val==null?'DELETE':'PUT',body:val==null?undefined:JSON.stringify(val),keepalive:JSON.stringify(val||'').length<60000});if(!r.ok)throw new Error('write '+path+' '+r.status);return r}
 async function push(path,val,auth){if(LOCAL){const k=Date.now().toString(36)+rid(4);lw(path+'/'+k,val);return k}const q=(auth||RMW)?'?auth='+encodeURIComponent(await admTok()||''):'';const r=await fetch(DB+path+'.json'+q,{method:'POST',body:JSON.stringify(val)});if(!r.ok)throw new Error('push '+r.status);return (await r.json()).name}
 function netUI(ok,msg){$('#net').textContent=msg||(ok?(LOCAL?'🧪 local test':'🟢 connected'):'🔴 reconnecting…')}
@@ -182,8 +188,8 @@ setInterval(()=>{const up=LIVE.on&&LIVE.st?fmt(Date.now()-LIVE.st):'--';$('#bUp'
 /* ---------- viewer side ---------- */
 let vpc=null,vsid=null,vSig=null,vHb=0,vRetry=0,vIce=new Set(),vPend=[];
 async function joinStream(){if(ADM.on)return;leaveStream(true);
- vSig=sub(WB+'/sig/'+me,onViewerSig);await hb();vHb=setInterval(hb,15000);bkUI();if(MODE>=1)bkStart(MODE)}
-async function hb(){try{await put(WB+'/v/'+me,{t:TS,r:vRetry,m:BKM,n:(myName||'viewer').slice(0,20)})}catch(e){}}
+ vSig=sub(WB+'/sig/'+me,onViewerSig);bkUI();if(MODE>=1&&MODE<=3)bkStart(MODE);else await hb();vHb=setInterval(hb,15000)}
+let hbQ=Promise.resolve();function hb(){return hbQ=hbQ.then(hb1,hb1)}async function hb1(){try{await put(WB+'/v/'+me,{t:TS,r:vRetry,m:BKM,n:(myName||'viewer').slice(0,20)})}catch(e){}}
 let vSlowT=0;function vStat(m){let e=document.getElementById('vst');if(!e){e=document.createElement('div');e.id='vst';e.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;max-width:86%;background:#000c;color:#fff;font:700 15px system-ui;padding:12px 16px;border-radius:12px;text-align:center;pointer-events:none';$('#scr').parentElement.append(e)}e.textContent=m;e.hidden=!m||ADM.on||!LIVE.on}
 function leaveStream(quiet){bkStop();clearTimeout(vSlowT);vStat('');clearInterval(vHb);vSig&&vSig.close();vSig=null;if(vpc){vpc.close();vpc=null}vsid=null;$('#scr').srcObject=null;$('#camv').srcObject=null;$('#mic').srcObject=null;if(!quiet)put(WB+'/v/'+me,null).catch(()=>{});$('#unmute').hidden=true}
 async function onViewerSig(s){if(!s||!s.o)return;
@@ -210,9 +216,8 @@ function bkUI(){const box=$('#scr').parentElement;if(document.getElementById('bk
 function bkAuto(){if(MODE==4){vStat('⚡ Live only mode: still trying… (pick 📡 Auto to use backups)');return}if(MODE>=1)return;if(!BKM)bkStart(1)}
 function bkStart(m){if(ADM.on||!LIVE.on)return;bkUI();bkStop(true);BKM=m||1;bkT0=Date.now();hb();
  const bd=$('#bkbad');bd.textContent=MBAD[BKM];bd.hidden=false;vStat(['','🎬 Switching to backup clips…','📸 Switching to backup pictures…','🐢 Switching to slow pictures…'][BKM]);
- if(BKM<=2)bkSub=sub(WB+'/frame',bkFrame);
- if(BKM==3){const go=async()=>{try{const r=await fetch(DB+WB+'/frame.json?t='+Date.now(),{cache:'no-store'});bkFrame(await r.json())}catch(e){}};go();bkPoll=setInterval(go,1500)}
- if(BKM==1)bkCl=sub(WB+'/clip',bkClip);
+  bkSub=psub(WB+'/frame',bkFrame,BKM==3?3000:1200,{ver:'n'});
+ if(BKM==1)bkCl=psub(WB+'/clip',bkClip,1000,{ver:'n'});
  clearInterval(bkStart.w);bkStart.w=setInterval(()=>{const now=Date.now(),age=now-bkT0;
   if(MODE==0&&BKM==1&&!bkClLast&&age>15000){toast('🎬 Clips are not getting through, trying pictures…');return bkStart(2)}
   if(MODE==0&&BKM==2&&!bkLast&&age>10000){toast('📸 Trying slow pictures…');return bkStart(3)}
@@ -338,7 +343,7 @@ function secretCmd(t){if(t.toLowerCase()=='!gary'){const g=document.createElemen
 /* ---------- polls ---------- */
 let POLL=null,VOTES={},pTick=0,pDone='';let voter=null;try{voter=localStorage.getItem('w_voter')}catch(e){}if(!voter){voter=rid(20);try{localStorage.setItem('w_voter',voter)}catch(e){}}
 let vSub=null;
-sub(WB+'/poll',p=>{POLL=p&&p.id?p:null;if(vSub){vSub.close();vSub=null}VOTES={};if(POLL){vSub=sub(WB+'/votes/'+POLL.id,v=>{VOTES=v||{};drawPoll()})}drawPoll();admPollUI()});
+psub(WB+'/poll',p=>{POLL=p&&p.id?p:null;if(vSub){vSub.close();vSub=null}VOTES={};if(POLL){vSub=psub(WB+'/votes/'+POLL.id,v=>{VOTES=v||{};drawPoll()},2500)}drawPoll();admPollUI()},3000);
 const pOpen=()=>POLL&&!POLL.x&&Date.now()<POLL.end;
 function drawPoll(){const el=$('#poll');if(!POLL){el.hidden=true;return}el.hidden=false;const n=POLL.o.length,c=Array(n).fill(0);for(const k in VOTES){const v=VOTES[k];if(v>=0&&v<n)c[v]++}const tot=c.reduce((a,b)=>a+b,0),mine=VOTES[voter],open=pOpen(),best=Math.max(...c);
  const left=Math.max(0,POLL.end-Date.now());
