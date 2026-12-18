@@ -15,7 +15,7 @@ if(/land|bean|gary/.test(location.pathname)){const show=m=>{if(window.__3d.ok||d
  addEventListener('load',()=>setTimeout(()=>{if(!window.__3d.ok&&!window.__3d.crash&&!/blocked/.test(window.__3d.step))show('still stuck at step "'+window.__3d.step+'" after 45s')},45000))}
 (function(){
 'use strict';
-const DB='https://index-game-50d9c-default-rtdb.firebaseio.com',FSU='https://firestore.googleapis.com/v1/projects/index-game-50d9c/databases/(default)/documents',KEY='AIzaSyB1_akTmDfQE5pxazuamTBdXQvuNdvJvbE',GOAL=10000,WINDOW=150000;
+const DB='https://index-game-50d9c-default-rtdb.firebaseio.com',FSU='https://firestore.googleapis.com/v1/projects/index-game-50d9c/databases/(default)/documents',KEY='AIzaSyB1_akTmDfQE5pxazuamTBdXQvuNdvJvbE',GOAL=10000,WINDOW=7*864e5;
 const ls={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const isArt=!!(window.claude&&claude.use);
 
@@ -44,11 +44,12 @@ async function counts(){const c=await getJ(DB+'/gary/c.json')||{};let b=0;try{co
  let s=0;const rows=[];for(const k in c){const v=c[k];if(v&&typeof v.c=='number'){s+=v.c;rows.push({k,n:String(v.n||'?').slice(0,16),c:v.c})}}rows.sort((a,b)=>b.c-a.c);return{total:s+b,rows}}
 const EV={happened:ls.g('ev10k_seen')=='1',
  // called by gary.html when it sees the count reach 10,000
- async fire(){try{const cur=await getJ(DB+'/event/g10k.json');if(cur&&cur.t&&Date.now()-cur.t<600000)return;await fetch(DB+'/event/g10k.json',{method:'PUT',body:JSON.stringify({t:{'.sv':'timestamp'}})});check()}catch(e){}},
+ async fire0(){try{const cur=await getJ(DB+'/event/g10k.json');if(cur&&cur.t)return;await fetch(DB+'/event/g10k.json',{method:'PUT',body:JSON.stringify({t:{'.sv':'timestamp'}})})}catch(e){}},
+ async fire(){await EV.fire0();check()},
  play:(o)=>play(o||{})};
 window.EV10K=EV;
 let busy=false;
-async function check(){if(busy||playing||isArt)return;try{const e=await getJ(DB+'/event/g10k.json');if(!e||!e.t)return;EV.happened=true;if(ls.g('ev10k_seen')=='1'){stopPoll();return}if(Date.now()-e.t>WINDOW)return;
+async function check(){if(busy||playing||isArt)return;try{let e=await getJ(DB+'/event/g10k.json');if(!e||!e.t){const d0=await counts();if(d0.total<GOAL)return;await EV.fire0();e=await getJ(DB+'/event/g10k.json');if(!e||!e.t)return}EV.happened=true;if(ls.g('ev10k_seen')=='1'){stopPoll();return}if(Date.now()-e.t>WINDOW)return;
  busy=true;const d=await counts();if(d.total>=GOAL)await play({rows:d.rows})}catch(e){}busy=false}
 let pollT=0;function stopPoll(){clearInterval(pollT);pollT=0}
 const q=new URLSearchParams(location.search);
