@@ -207,7 +207,7 @@ const OUT=new THREE.Group();ELV.add(OUT);const ISL=[];let STREAK=null,dispTex,di
 const ARN=new THREE.Group();ARN.visible=false;scene.add(ARN);
 const AY=30,AZ0=36,AZ1=50,AXW=8,RACK=[];let BACKWALL,ADOORS,ADISP,adispCtx,GOLD;
 {const stud=canvasTex(128,128,(x)=>{x.fillStyle='#8d9199';x.fillRect(0,0,128,128);x.fillStyle='#9a9ea6';x.beginPath();x.arc(64,64,30,0,TAU);x.fill();x.strokeStyle='#7d8189';x.lineWidth=4;x.stroke();x.strokeStyle='#80848c';x.lineWidth=2;x.strokeRect(0,0,128,128)});stud.wrapS=stud.wrapT=THREE.RepeatWrapping;stud.repeat.set(50,50);
- const bp=mk(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({map:stud,roughness:.85}),0,0,0,1,1,1,ARN);bp.rotation.x=-Math.PI/2;mk(BOX,MS(0x6d7179),0,-1,0,100,2,100,ARN);
+ const bp=mk(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({map:stud,roughness:.85}),0,0,0,1,1,1,ARN);bp.rotation.x=-Math.PI/2;mk(BOX,MS(0x6d7179),0,-1.06,0,100,2,100,ARN);
  ARN.add(stars(1400,600));const plan=mk(SPH,MS(0xff6a3d,{emissive:0x401000}),-160,90,-320,40,40,40,ARN);mk(SPH,MS(0x4d7dff,{emissive:0x0a1a40}),220,140,-260,22,22,22,ARN);
  // armory box floating at the edge, its door opens over the plate
  const wm=MS(0x6a7286,{metalness:.2,roughness:.6}),fm=MS(0x4a4f5c,{roughness:.8});
@@ -236,15 +236,42 @@ function makeMech(){const g=new THREE.Group(),steel=MS(0xb8bfcc,{metalness:.85,r
  const wings=[-1,1].map(s=>{const w=new THREE.Group();w.position.set(s*4,0,0);body.add(w);mk(BOX,steel,s*1.2,0,0,2.6,.6,4.2,w);for(let k=0;k<3;k++)mk(CYL,dark,s*2.2,-.1,1.2+k*.02,.25,2.4,.25,w).rotation.x=Math.PI/2;return w});
  const head=new THREE.Group();head.position.set(0,4.2,3.2);body.add(head);mk(SPH,steel,0,0,0,2.4,2.3,2.4,head);
  const dome=mk(SPH,new THREE.MeshStandardMaterial({color:0x7fe8ff,transparent:true,opacity:.35,roughness:.05,metalness:.2}),0,.4,1.4,1.3,1.1,1.1,head);
- const pilot=label('ISAIAH','#ffd23f',256,46);pilot.position.set(0,.4,1.6);pilot.scale.set(1.8,.45,1);head.add(pilot);
+ const pilot=label('ISAIAH','#ffd23f',256,46);pilot.position.set(0,.4,1.6);pilot.scale.set(1.8,.45,1);head.add(pilot);pilot.visible=false;
  const eyes=[-1,1].map(s=>mk(SPH,new THREE.MeshBasicMaterial({color:0xff2020}),s*1.15,.5,1.95,.35,.35,.25,head));
  const beak=mk(new THREE.ConeGeometry(.8,2.2,12),gold,0,-.5,2.6,1,1,1,head);beak.rotation.x=Math.PI/2;mk(CYL,dark,0,-.5,3.7,.25,.6,.25,head).rotation.x=Math.PI/2;
  for(let i=0;i<3;i++)mk(BOX,red,0,2.3+(i==1?.3:0),-.8+i*.9,.35,1.2,.8,head);mk(BOX,red,0,-1.6,2,.5,1.2,.5,head);
  const hat=new THREE.Group();hat.position.set(0,2.9,-.2);hat.rotation.x=-.12;head.add(hat);mk(CYL,MS(0x151515),0,0,0,2.2,.2,2.2,hat);mk(CYL,MS(0x151515),0,1.4,0,1.4,2.6,1.4,hat);mk(CYL,MS(0xc0182a),0,.4,0,1.45,.4,1.45,hat);
  const claw=new THREE.Group();claw.position.set(4.6,-1.4,1);body.add(claw);mk(SPH,dark,0,0,0,.8,.8,.8,claw);const clawArm=mk(BOX,steel,0,0,1.5,.5,.5,3,claw);const clawHand=new THREE.Group();clawHand.position.z=3;claw.add(clawHand);for(let i=0;i<3;i++){const f=mk(BOX,gold,0,0,.6,.18,.18,1.2,clawHand);f.rotation.set(Math.cos(i/3*TAU)*.5,Math.sin(i/3*TAU)*.5,0)}
  const hits=[[0,10.5,0,4.4],[0,14.7,3.2,2.6],[-2.4,5,0,1.8],[2.4,5,0,1.8],[0,7,0,2.8],[-2.4,1.8,0,1.5],[2.4,1.8,0,1.5],[0,10.5,-3,3.4]];
- g.userData={hip,legs,body,head,eyes,wings,flames,claw,clawArm,clawHand,hits,walk:0,flash:0,parts:[body,head,...legs.map(l=>l.L)]};return g}
+ g.userData={pilot,hip,legs,body,head,eyes,wings,flames,claw,clawArm,clawHand,hits,walk:0,flash:0,parts:[body,head,...legs.map(l=>l.L)]};return g}
 const MECH=makeMech();ARN.add(MECH);MECH.position.set(0,0,-12);
+/* ================= 😎 Isaiah chilling on the baseplate with his jetpack (then he flies into the cockpit) ================= */
+function makeIsaiah(){const g=new THREE.Group(),skin=MS(0xffd23f,{roughness:.35}),dk=MS(0x1a1a22),silver=MS(0xc8ccd6,{metalness:.3,roughness:.35}),red=MS(0xe8202e),gold=MS(0xffb020,{metalness:.3,roughness:.35});
+ const torso=new THREE.Group();torso.position.y=.55;g.add(torso);mk(SPH,skin,0,.55,0,.5,.68,.48,torso);
+ mk(BOX,dk,0,.86,.4,.66,.07,.06,torso);for(const s2 of[-1,1])mk(BOX,dk,s2*.17,.82,.44,.25,.16,.04,torso);mk(SPH,MS(0x3a0a20),.04,.6,.44,.12,.035,.04,torso);
+ const cr=new THREE.Group();cr.position.set(0,1.2,0);cr.rotation.z=.15;torso.add(cr);mk(CYL,gold,0,0,0,.24,.14,.24,cr);for(let i=0;i<5;i++){const a=i/5*TAU;mk(new THREE.ConeGeometry(.06,.16,6),gold,Math.cos(a)*.21,.14,Math.sin(a)*.21,1,1,1,cr)}
+ const jp=new THREE.Group();jp.position.set(0,.6,-.48);torso.add(jp);const flames=[];
+ for(const s2 of[-1,1]){mk(CYL,silver,s2*.2,0,0,.15,.75,.15,jp);mk(SPH,red,s2*.2,.38,0,.15,.12,.15,jp);mk(CYL,dk,s2*.2,-.42,0,.1,.12,.1,jp);const f=mk(new THREE.ConeGeometry(.1,.5,10),new THREE.MeshBasicMaterial({color:0xffa020,transparent:true,opacity:.9}),s2*.2,-.72,0,1,1,1,jp);f.rotation.x=Math.PI;flames.push(f)}
+ mk(BOX,dk,0,.05,.12,.52,.42,.08,jp);
+ const arms=[-1,1].map(s2=>{const a=new THREE.Group();a.position.set(s2*.47,.8,0);torso.add(a);mk(CYL,skin,0,-.28,0,.09,.56,.09,a);mk(SPH,skin,0,-.58,0,.11,.11,.11,a);return a});
+ const legs=[-1,1].map(s2=>{const l=new THREE.Group();l.position.set(s2*.2,.55,0);g.add(l);mk(CYL,dk,0,-.27,0,.1,.5,.1,l);mk(SPH,MS(0xff3d6a),0,-.55,.08,.13,.08,.2,l);return l});
+ const lab=label('👑 ISAIAH','#ffd23f');lab.position.y=2.1;g.add(lab);g.userData={torso,arms,legs,flames,lab};g.scale.setScalar(2.2);return g}
+const ISA=makeIsaiah();ARN.add(ISA);const ISA_HOME=new THREE.Vector3(5,0,-3);ISA.position.copy(ISA_HOME);
+let mechOnFlag=false,boardFrom=null;const mechOn=()=>mechOnFlag||!!A.on;
+function poseIsaiah(dt){const u=ISA.userData,b=me.fightT&&S.ph!='lobby'&&S.ph!='grab'?(Date.now()-me.fightT)/1000-8:-1;
+ if(mechOn()&&!(b>=0&&b<3.4&&!A.on)){ISA.visible=false;mechPower(1);return}ISA.visible=ARN.visible;mechPower(0);
+ if(b<0){// 😎 lounging: leaned back on the jetpack, legs crossed, one hand waving now and then
+  ISA.position.set(MECH.position.x+6,-.2,MECH.position.z+14);ISA.rotation.set(0,-.25,0);u.torso.rotation.x=-.62;u.legs[0].rotation.set(-1.5,0,.1);u.legs[1].rotation.set(-1.05,0,-.3);
+  u.arms[0].rotation.set(.95,0,-.35);const wave=Math.sin(T*.6)>.55;u.arms[1].rotation.set(0,0,wave?-2.6+Math.sin(T*9)*.35:-.4);u.arms[1].rotation.x=wave?0:1.1;
+  u.torso.rotation.y=Math.sin(T*.7)*.06;u.flames.forEach(f=>f.scale.set(.5,.3+R()*.15,.5));boardFrom=null;return}
+ if(b<.7){const k=b/.7;ISA.position.y=lerp(-.2,0,k);u.torso.rotation.x=lerp(-.62,0,k);u.legs.forEach(l=>l.rotation.set(lerp(-1.4,0,k),0,0));u.arms.forEach((a,i)=>a.rotation.set(0,0,(i?-1:1)*.3));u.flames.forEach(f=>f.scale.set(.8,.6+R()*.3,.8));if(!me.saidJet){me.saidJet=1;sfx(220,.8,'sawtooth',.12,700)}return}
+ // 🚀 jetpack up into the cockpit
+ if(!boardFrom){boardFrom=ISA.position.clone();noise(2.6,.25,900,'bandpass')}const k=clamp((b-.7)/2.7,0,1),e=k*k*(3-2*k),to=MECH.userData.head.getWorldPosition(new THREE.Vector3());
+ ISA.position.set(lerp(boardFrom.x,to.x,e),lerp(boardFrom.y,to.y,e)+Math.sin(k*Math.PI)*9,lerp(boardFrom.z,to.z,e));ISA.rotation.y+=dt*(k<.8?6:1);ISA.rotation.x=Math.sin(k*Math.PI)*.3;
+ u.legs.forEach((l,i)=>l.rotation.set(.2+Math.sin(T*14+i*3)*.2,0,0));u.arms.forEach((a,i)=>a.rotation.set(0,0,(i?-1:1)*(.6+Math.sin(T*10)*.2)));u.flames.forEach(f=>f.scale.set(1.3,2.4+R()*1.2,1.3));ISA.scale.setScalar(2.2*(1-Math.max(0,k-.85)/.15*.9));
+ if(R()<.5)spark(ISA.position.clone().add(new THREE.Vector3(0,-.6,0)),0xffa020,1);
+ if(k>=1){ISA.scale.setScalar(2.2);mechOnFlag=true;shake=.8;big('🐔🤖 MECH ONLINE',1800);sfx(110,1.2,'sawtooth',.2,880);if(BOSS){A.on=1;mechSend(true)}}}
+let mechP=-1;function mechPower(on){if(mechP==on)return;mechP=on;const u=MECH.userData;u.eyes.forEach(e=>e.material.color.setHex(on?0xff2020:0x331111));u.flames.forEach(f=>f.visible=!!on);u.pilot.visible=!!on}
 
 /* ================= 🎵 music: the admin's upload, or a built-in original phonk loop ================= */
 let AC=null,MASTER=null,MLP=null,MUS=null,MEL=null,SYN=null,musMeta=null;
@@ -350,7 +377,7 @@ async function sendMe(force){if(BOSS||!ME.uid||S.ph=='off'||!S.ph)return;const n
 /* ---------- ⌨️ keys ---------- */
 function onKey(c){if(c=='KeyT'&&!BOSS&&mode!='ride'){const E=['😜','🤪','💀','🔥','😤'];me.e=E[(R()*E.length)|0];me.eT=Date.now();sendMe(true);big(me.e,1200)}
  if(c=='KeyE'&&mode=='armory'&&!me.w)grabBlaster();
- if(BOSS&&S.ph=='fight'&&mode=='boss'){const k={Digit1:'laser',Digit2:'slam',Digit3:'eggs',Digit4:'grab'}[c];if(k)bossAttack(k)}}
+ if(BOSS&&S.ph=='fight'&&mode=='boss'&&mechOn()){const k={Digit1:'laser',Digit2:'slam',Digit3:'eggs',Digit4:'grab'}[c];if(k)bossAttack(k)}}
 function grabBlaster(){const taken=new Set(Object.values(P||{}).map(p=>p&&p.w).filter(Boolean));
  if(Math.hypot(me.x-GOLD.position.x,me.z-GOLD.position.z)<2&&GOLD.visible){me.w=99;me.gold=true;GOLD.visible=false;big('✨ GOLDEN BLASTER ✨<br><span style="font-size:20px">you found the secret one</span>',3000);sfx(880,.5,'triangle',.2,1760);viewGun(true);sendMe(true);return}
  let best=-1,bd=2.4;RACK.forEach((r,i)=>{if(!r.visible||taken.has(i+1))return;const d=Math.hypot(me.x-r.position.x,me.z-r.position.z)+Math.abs(me.y+1.3-r.position.y)*.3;if(d<bd){bd=d;best=i}});
@@ -428,7 +455,7 @@ let admKey='';function renderAdmin(){if(!BOSS)return;const a=$('#adm');const ph=
  const on=(id,f)=>{const b=a.querySelector(id);if(b)b.onclick=async()=>{if(admBusy)return;admBusy=true;try{await f()}catch(e){$('#amsg').textContent='❌ '+e.message}admBusy=false;renderAdmin()}};
  on('#mup',uploadMusic);on('#mtest',async()=>{audioOn();if(S.mus&&S.mus.n){await loadMusic(S.mus);musMeta=S.mus}musicPlay();musicLevel(1,20000)});on('#mdel',async()=>{await put('boss/m',null);await patch('boss/s',{mus:null});MEL&&MEL.pause();MEL=null;hooked=false});
  a.querySelector('#hpm').onchange=e=>patch('boss/s',{hpm:+e.target.value});a.querySelector('#mcr').onchange=e=>patch('boss/s',{cr:e.target.value.slice(0,120)});
- on('#eopen',async()=>{await put('boss/p',null);await put('boss/d',null);await put('boss/a',null);armSim=[];grabbedDone={};endT=-1;await patch('boss/s',{ph:'lobby',id:Math.random().toString(36).slice(2,9),win:null,paid:null,hp0:null});location.reload()});
+ on('#eopen',async()=>{mechOnFlag=false;await put('boss/p',null);await put('boss/d',null);await put('boss/a',null);armSim=[];grabbedDone={};endT=-1;await patch('boss/s',{ph:'lobby',id:Math.random().toString(36).slice(2,9),win:null,paid:null,hp0:null});location.reload()});
  on('#egrab',()=>patch('boss/s',{ph:'grab'}));on('#edoor',startFight);on('#eoff',()=>patch('boss/s',{ph:'off'}))}
 async function uploadMusic(){const f=$('#mf').files[0];if(!f)throw new Error('Pick a song file first');if(f.size>9*1048576)throw new Error('Max 9 MB (this one is '+(f.size/1048576).toFixed(1)+' MB)');
  const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});const CH=600000,n=Math.ceil(b64.length/CH);
@@ -482,9 +509,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  FAC.userData.beacons.forEach((l,i)=>l.intensity=(S.ph=='grab'||S.ph=='fight')?8+Math.sin(T*8+i*3)*8:2);
  // mech
  if(!BOSS&&A.m){const k=1-Math.exp(-dt*6);const ox=MECH.position.x,oz=MECH.position.z;MECH.position.x=lerp(MECH.position.x,A.m[0],k);MECH.position.z=lerp(MECH.position.z,A.m[1],k);let dy=A.m[2]-MECH.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));MECH.rotation.y+=dy*k;MECH.userData.walk+=Math.hypot(MECH.position.x-ox,MECH.position.z-oz)*.5}
- poseMech(dt);runAttack(dt);
+ poseMech(dt);poseIsaiah(dt);runAttack(dt);
  // bolts & sparks
- for(let i=BOLTS.length-1;i>=0;i--){const b=BOLTS[i];b.life-=dt;const st=b.v.clone().multiplyScalar(dt/3);let hit=false;for(let k=0;k<3&&!hit;k++){b.m.position.add(st);if(endT<0&&mechHit(b.m.position))hit=true}
+ for(let i=BOLTS.length-1;i>=0;i--){const b=BOLTS[i];b.life-=dt;const st=b.v.clone().multiplyScalar(dt/3);let hit=false;for(let k=0;k<3&&!hit;k++){b.m.position.add(st);if(endT<0&&mechOn()&&mechHit(b.m.position))hit=true}
   if(hit){spark(b.m.position,b.mine?0x22e4ff:0x7dff6a,5);MECH.userData.flash=.12;if(b.mine&&S.ph=='fight'){me.d++;sfx(1200,.05,'square',.05)}}if(hit||b.life<=0||b.m.position.y<0){ARN.remove(b.m);BOLTS.splice(i,1)}}
  for(let i=SPARKS.length-1;i>=0;i--){const s=SPARKS[i];s.life-=dt;s.v.y-=30*dt;s.m.position.addScaledVector(s.v,dt);s.m.scale.multiplyScalar(.95);if(s.life<=0){s.m.parent&&s.m.parent.remove(s.m);SPARKS.splice(i,1)}}
  for(let i=EMO.length-1;i>=0;i--){const e=EMO[i];e.t-=dt;e.s.position.y+=dt*.4;e.s.material.opacity=Math.min(1,e.t);if(e.t<=0){e.b.remove(e.s);EMO.splice(i,1)}}
@@ -494,6 +521,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(redT>0){redT-=dt;document.body.style.boxShadow='inset 0 0 120px rgba(255,0,0,'+redT*2+')'}else document.body.style.boxShadow='';
  if(shake>0){cam.position.x+=(R()-.5)*shake*.4;cam.position.y+=(R()-.5)*shake*.4;shake=Math.max(0,shake-dt*2.5)}
  if(T%1<dt)updTop();
+ if(window.__camO){cam.position.set(...__camO[0]);cam.lookAt(...__camO[1])}
  ren.render(scene,cam)}
 function poseMech(dt){const u=MECH.userData;u.flash=Math.max(0,u.flash-dt);const w=u.walk;u.legs.forEach((l,i)=>{const s=Math.sin(w+i*Math.PI);l.L.rotation.x=s*.35;l.kn.rotation.x=Math.max(0,-Math.cos(w+i*Math.PI))*.6;l.ft.rotation.x=-l.L.rotation.x-l.kn.rotation.x});
  if(!ATKS.some(a=>a.k=='slam'))u.hip.position.y=7+Math.abs(Math.cos(w))*.35;u.body.position.y=u.hip.position.y+3.5;u.body.rotation.z=Math.sin(w)*.04;u.head.rotation.y=Math.sin(T*.7)*.15;u.wings.forEach((g,i)=>g.rotation.z=Math.sin(T*2+i)*.06);u.flames.forEach(f=>f.scale.set(1,.8+R()*.5,1));
@@ -502,7 +530,7 @@ function tickBoss(dt){for(const k in cdT)cdT[k]=Math.max(0,cdT[k]-dt);simArms(dt
  const view=bossView=='auto'?(ph=='lobby'||ph=='grab'?'lobby':'fight'):bossView;if(view=='lobby'&&!FAC.visible)setArea('lobby');if(view!='lobby'&&!ARN.visible)setArea('fight');
  if(view=='lobby'){const a=T*.12;cam.position.set(Math.sin(a)*24,15,Math.cos(a)*18+4);cam.lookAt(0,1,-2);$('#atk').style.display='none';tip(ph=='lobby'?'Players are gathering… press 🦾 START THE BOSS when ready':ph=='grab'?'🦾 The arms are grabbing everyone. V = look at your mech':'');return}
  // drive the mech
- if(ph=='fight'||ph=='grab'||ph=='lobby'){let turn=(K.ArrowLeft||K.KeyQ?1:0)-(K.ArrowRight||K.KeyE?1:0);if(locked){MECH.rotation.y=yaw}else{MECH.rotation.y+=turn*dt*1.4;yaw=MECH.rotation.y}
+ if(mechOn()&&ph=='fight'){let turn=(K.ArrowLeft||K.KeyQ?1:0)-(K.ArrowRight||K.KeyE?1:0);if(locked){MECH.rotation.y=yaw}else{MECH.rotation.y+=turn*dt*1.4;yaw=MECH.rotation.y}
   const iz=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),ix=(K.KeyA?1:0)-(K.KeyD?1:0),ry=MECH.rotation.y;const sp=7;MECH.position.x=clamp(MECH.position.x+(Math.sin(ry)*iz+Math.cos(ry)*ix)*sp*dt,-46,46);MECH.position.z=clamp(MECH.position.z+(Math.cos(ry)*iz-Math.sin(ry)*ix)*sp*dt,-46,46);
   if(iz||ix){const ow=MECH.userData.walk;MECH.userData.walk+=dt*3.2;if(Math.floor(ow/Math.PI)!=Math.floor(MECH.userData.walk/Math.PI)){shake=.25;sfx(60,.25,'sine',.25,30)}}mechSend()}
  if(endT<0){const ry=MECH.rotation.y;cam.position.set(MECH.position.x-Math.sin(ry)*26,19,MECH.position.z-Math.cos(ry)*26);cam.lookAt(MECH.position.x+Math.sin(ry)*12,7,MECH.position.z+Math.cos(ry)*12)}else endCam(dt);
