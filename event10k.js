@@ -42,19 +42,25 @@ addEventListener('error',e=>{if(!/SyntaxError|Unexpected|import/i.test(e.message
 async function getJ(u){const r=await fetch(u);if(!r.ok)throw r.status;return r.json()}
 async function counts(){const c=await getJ(DB+'/gary/c.json')||{};let b=0;try{const r=await fetch(FSU+'/gary/bombs?key='+KEY);if(r.ok){const f=(await r.json()).fields||{};b=+(f.s&&f.s.integerValue||0)}}catch(e){}
  let s=0;const rows=[];for(const k in c){const v=c[k];if(v&&typeof v.c=='number'){s+=v.c;rows.push({k,n:String(v.n||'?').slice(0,16),c:v.c})}}rows.sort((a,b)=>b.c-a.c);return{total:s+b,rows}}
-const EV={happened:ls.g('ev10k_seen')=='1',
- // called by gary.html when it sees the count reach 10,000
- async fire0(){try{const cur=await getJ(DB+'/event/g10k.json');if(cur&&cur.t)return;await fetch(DB+'/event/g10k.json',{method:'PUT',body:JSON.stringify({t:{'.sv':'timestamp'}})})}catch(e){}},
+/* every 10,000 clicks is a new event: event/g10k = {t, m} where m = the milestone (10000, 20000, ...) */
+const seenM=()=>{const v=ls.g('ev10k_seen');return v=='1'?GOAL:(+v||0)};let MS=GOAL;
+const EV={happened:seenM()>0,
+ // start the next milestone if the count has passed it (any page can do this; the rules allow only +10,000 each time)
+ async fire0(total){try{const cur=await getJ(DB+'/event/g10k.json');const have=cur&&cur.t?(cur.m||GOAL):0;if(total==null)total=(await counts()).total;if(total<have+GOAL)return;await fetch(DB+'/event/g10k.json',{method:'PUT',body:JSON.stringify({t:{'.sv':'timestamp'},m:have+GOAL})})}catch(e){}},
  async fire(){await EV.fire0();check()},
  play:(o)=>play(o||{})};
 window.EV10K=EV;
-let busy=false;
-async function check(){if(busy||playing||isArt)return;try{let e=await getJ(DB+'/event/g10k.json');if(!e||!e.t){const d0=await counts();if(d0.total<GOAL)return;await EV.fire0();e=await getJ(DB+'/event/g10k.json');if(!e||!e.t)return}EV.happened=true;if(ls.g('ev10k_seen')=='1'){stopPoll();return}if(Date.now()-e.t>WINDOW)return;
- busy=true;const d=await counts();if(d.total>=GOAL)await play({rows:d.rows})}catch(e){}busy=false}
+let busy=false,nChk=0;
+async function check(){if(busy||playing||isArt)return;busy=true;try{let e=await getJ(DB+'/event/g10k.json');const have=e&&e.t?(e.m||GOAL):0;
+ // look at the click count every 4th check (once a minute) to see if the next milestone was passed
+ if(nChk++%4==0){const d0=await counts();if(d0.total>=have+GOAL){await EV.fire0(d0.total);e=await getJ(DB+'/event/g10k.json')}}
+ if(!e||!e.t){busy=false;return}const m=e.m||GOAL;EV.happened=true;
+ if(seenM()>=m||Date.now()-e.t>WINDOW){busy=false;return}
+ const d=await counts();if(d.total>=m){MS=m;await play({rows:d.rows,m})}}catch(e){}busy=false}
 let pollT=0;function stopPoll(){clearInterval(pollT);pollT=0}
 const q=new URLSearchParams(location.search);
 if(q.get('cutscene')=='gary')addEventListener('load',()=>setTimeout(()=>play({preview:1}),600));
-else if(!isArt&&ls.g('ev10k_seen')!='1'){addEventListener('load',()=>setTimeout(check,1500));pollT=setInterval(()=>{if(!document.hidden)check()},15000)}
+else if(!isArt){addEventListener('load',()=>setTimeout(check,1500));pollT=setInterval(()=>{if(!document.hidden)check()},15000)}
 
 /* ---------- 🎬 the cutscene ---------- */
 const CSS=`#ev10k{position:fixed;inset:0;z-index:2147483000;font-family:system-ui,'Segoe UI',sans-serif;color:#fff;user-select:none;-webkit-user-select:none;overflow:hidden}
@@ -87,7 +93,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2
 const SHINE='<svg viewBox="-50 -50 100 100" width="70" height="70"><path d="M0-48C4-8 8-4 48 0 8 4 4 8 0 48-4 8-8 4-48 0-8-4-4-8 0-48Z" fill="#fff"/><path d="M0-30C2-5 5-2 30 0 5 2 2 5 0 30-2 5-5 2-30 0-5-2-2-5 0-30Z" fill="#fff8b0"/></svg>';
 
 async function play(o){
- if(playing)return;playing=true;if(!o.preview){ls.s('ev10k_seen','1');EV.happened=true;stopPoll()}
+ if(playing)return;playing=true;if(o.m)MS=o.m;if(!o.preview){ls.s('ev10k_seen',String(o.m||GOAL));EV.happened=true}
  pause();
  let THREE;try{THREE=await window.loadThree()}catch(e){THREE=null}
  const st=document.createElement('style');st.textContent=CSS;document.documentElement.append(st);
@@ -101,7 +107,7 @@ async function play(o){
  const after=(ms,f)=>anims.push(setTimeout(()=>{if(!done)f()},ms));
  function finish(){if(done)return;done=true;anims.forEach(clearTimeout);onKey=null;R.style.transition='opacity .6s';R.style.opacity='0';if(ba)ba.cancel();body.style.filter=oldF;body.style.transform=oldT;
   setTimeout(()=>{R.remove();st.remove();try{ren&&ren.dispose()}catch(e){}playing=false;resume();hatToast()},650)}
- function hatToast(){const t=document.createElement('div');t.textContent='🎩 Gary unlocked his TOP HAT! Thanks for 10,000 clicks!';t.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:2147483000;background:#111d;color:#ffe14d;font:800 16px system-ui;padding:12px 20px;border-radius:14px;border:2px solid #ffe14d;box-shadow:0 0 30px #ff9f1a88;max-width:90vw;text-align:center';document.documentElement.append(t);setTimeout(()=>t.remove(),6000)}
+ function hatToast(){const t=document.createElement('div');t.textContent=(MS>GOAL?'🎉 GARY HIT '+MS.toLocaleString('en-US')+'!':'🎩 Gary unlocked his TOP HAT!')+' Thanks for '+MS.toLocaleString('en-US')+' clicks!';t.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:2147483000;background:#111d;color:#ffe14d;font:800 16px system-ui;padding:12px 20px;border-radius:14px;border:2px solid #ffe14d;box-shadow:0 0 30px #ff9f1a88;max-width:90vw;text-align:center';document.documentElement.append(t);setTimeout(()=>t.remove(),6000)}
  $('.skip').onclick=finish;
  after(5000,()=>$('.skip').classList.add('on'));
  const cap=(txt,ms)=>{const c=$('.cap');c.textContent=txt;c.classList.add('on');after(ms,()=>c.classList.remove('on'))};
@@ -199,7 +205,7 @@ async function play(o){
   const a=new THREE.Mesh(new THREE.CylinderGeometry(1.9,2.1,.5,48),m1);a.position.y=.25;a.receiveShadow=true;ped.add(a);const r=new THREE.Mesh(new THREE.TorusGeometry(1.95,.06,8,64),m2);r.rotation.x=Math.PI/2;r.position.y=.5;ped.add(r);
   const fl=new THREE.Mesh(new THREE.CircleGeometry(60,48),S('#1a0b3a'));fl.rotation.x=-Math.PI/2;fl.position.y=-.01;fl.receiveShadow=true;s.add(fl);ped.add(garyG);
   // 🎆 fireworks that spell 10,000
-  const tc=document.createElement('canvas');tc.width=300;tc.height=80;const tx=tc.getContext('2d');tx.font='900 74px system-ui';tx.textAlign='center';tx.fillText('10,000',150,68);const px=tx.getImageData(0,0,300,80).data,tg=[];
+  const tc=document.createElement('canvas');tc.width=300;tc.height=80;const tx=tc.getContext('2d');tx.font='900 74px system-ui';tx.textAlign='center';tx.fillText(MS.toLocaleString('en-US'),150,68);const px=tx.getImageData(0,0,300,80).data,tg=[];
   for(let y=0;y<80;y+=3)for(let x=0;x<300;x+=3)if(px[(y*300+x)*4+3]>128)tg.push((x-150)/16,8.6-y/16,-14);
   const n=tg.length/3,pos=new Float32Array(n*3),col=new Float32Array(n*3),pal=['#ff3d9a','#ffe14d','#22e4ff','#7dff6a','#ffffff','#ff9f1a'].map(c=>new THREE.Color(c));
   for(let i=0;i<n;i++){const c=pal[i%6];col.set([c.r,c.g,c.b],i*3)}
@@ -218,21 +224,21 @@ async function play(o){
  after(13800,()=>go(null,watchShot));
  after(17300,()=>{$('.watch').style.opacity=0;go('gary',()=>{gStart=oN();cap('GARY CLICKER',2600);const c=$('.cnt');c.style.opacity=1;c.textContent='9,998'})});
  after(19900,()=>{$('.cnt').textContent='9,999';$('.cnt').animate([{transform:'translateX(-50%) scale(1.25)'},{transform:'translateX(-50%) scale(1)'}],220)});
- after(21500,()=>{const c=$('.cnt');c.textContent='10,000';c.animate([{transform:'translateX(-50%) scale(1.6)'},{transform:'translateX(-50%) scale(1)'}],400);
+ after(21500,()=>{const c=$('.cnt');c.textContent=MS.toLocaleString('en-US');c.animate([{transform:'translateX(-50%) scale(1.6)'},{transform:'translateX(-50%) scale(1)'}],400);
   $('.flash').animate([{opacity:.95},{opacity:0}],{duration:700});shake=1;G.head.getWorldPosition(gHead);gHead.y+=.25;const[x,y]=scr(gHead);shine(x-30,y,100);shine(x+30,y,250)});
  after(23000,()=>{$('.cnt').style.opacity=0;goldK=.001;cap('THE GOLDEN ERA',2600)});
  after(24300,()=>{hatT=0;G.hat.visible=true});
  after(25600,()=>{fwT=0;fw.visible=true});
  after(28200,dialogue);
  function watchShot(){cv.style.opacity=0;const w=$('.watch');w.innerHTML='<div class="wbox"><div class="wpl"><i>🔴 LIVE</i><div>🐔 9,999…<br><small style="font-size:.4em">something is happening</small></div><div class="hyp"><u></u><span>🚂 HYPE TRAIN LV1</span></div></div><div class="wch"></div></div>';w.style.opacity=1;cap('ADMIN WATCH',3000);
-  const ch=w.querySelector('.wch'),names=['bean_boi','xXgamerXx','Gary_Fan','clickgod','orbrusher','dino_mom','noodle99','pixelpal','meteorman','ISAIAH_FAN'],msgs=["IT'S HAPPENING 🔥🔥🔥","10K!!!!","GARY GARY GARY 🐔","LETS GOOOO","🔥🔥🔥🔥","CLICK CLICK CLICK","W GARY","HE'S GLOWING 😱","no way 😭","🚂🚂🚂"],nc=['#ff6b6b','#ffd93d','#6bcbff','#b388ff','#7dff6a'];
+  const ch=w.querySelector('.wch'),names=['bean_boi','xXgamerXx','Gary_Fan','clickgod','orbrusher','dino_mom','noodle99','pixelpal','meteorman','ISAIAH_FAN'],msgs=["IT'S HAPPENING 🔥🔥🔥",MS/1000+"K!!!!","GARY GARY GARY 🐔","LETS GOOOO","🔥🔥🔥🔥","CLICK CLICK CLICK","W GARY","HE'S GLOWING 😱","no way 😭","🚂🚂🚂"],nc=['#ff6b6b','#ffd93d','#6bcbff','#b388ff','#7dff6a'];
   let i=0;const tk=()=>{if(done||i>40)return;const d=document.createElement('div');d.innerHTML='<b></b>: <span></span>';d.firstChild.textContent=names[i*7%10];d.firstChild.style.color=nc[i%5];d.lastChild.textContent=msgs[i*3%10];ch.append(d);if(ch.children.length>22)ch.firstChild.remove();i++;setTimeout(tk,Math.max(40,140-i*4))};tk();
   const hu=w.querySelector('.hyp u'),hs=w.querySelector('.hyp span');let lv=1;const hy=()=>{if(done||lv>5)return;hu.style.transition='width .55s';hu.style.width=(lv*20)+'%';hs.textContent=lv<5?'🚂 HYPE TRAIN LV'+lv:'👑 LV5 LEGENDARY 👑';lv++;setTimeout(hy,560)};hy();
   const tr=document.createElement('div');tr.className='train';tr.textContent='🚂🚃🚃🚃🎉';w.querySelector('.wbox').append(tr);tr.animate([{left:'-320px'},{left:'110%'}],{duration:2600,delay:700,fill:'both'})}
 
  /* --- 💬 Gary's speech bubble --- */
  const bub=document.createElement('div');bub.className='bub';R.append(bub);
- const LINES=['BAWK! …ahem. Citizens of index.games! 🐔',"You clicked me 10,000 times. TEN. THOUSAND. You absolute legends.",`Special thanks to ${top.n}, who clicked me ${top.c.toLocaleString('en-US')} times. Your finger must be SO tired 🫡`,'I shall wear this hat forever. Now get back to your games! 🎩'];
+ const LINES=['BAWK! …ahem. Citizens of index.games! 🐔',"You clicked me "+MS.toLocaleString("en-US")+" times. "+(["TEN","TWENTY","THIRTY","FORTY","FIFTY","SIXTY","SEVENTY","EIGHTY","NINETY"][MS/1e4-1]||"SO MANY")+" THOUSAND. You absolute legends.",`Special thanks to ${top.n}, who clicked me ${top.c.toLocaleString('en-US')} times. Your finger must be SO tired 🫡`,'I shall wear this hat forever. Now get back to your games! 🎩'];
  let li=-1,typed=0,full='',autoT=0,eggs=0;
  function dialogue(){dlgOn=true;$('.cap').classList.remove('on');next()}
  function next(){li++;if(li>=LINES.length){bub.style.opacity=0;dlgOn=false;talk=0;title();return}full=LINES[li];typed=0;bub.style.opacity=1;clearTimeout(autoT)}
@@ -242,7 +248,7 @@ async function play(o){
  onKey=e=>{if(e.key=='Enter'||e.key==' ')adv();if(e.key=='Escape'&&oN()-t0>5000)finish()};
 
  /* --- 🏆 title card + credits --- */
- function title(){const T=$('.title');T.innerHTML='<h1>10,000 CLICKS</h1><h2>THE GARY ERA BEGINS</h2><div class="cred"><div class="roll"></div></div>';T.style.opacity=1;cv.style.opacity=.35;
+ function title(){const T=$('.title');T.innerHTML='<h1>'+MS.toLocaleString('en-US')+' CLICKS</h1><h2>'+(MS>GOAL?'THE GARY ERA CONTINUES':'THE GARY ERA BEGINS')+'</h2><div class="cred"><div class="roll"></div></div>';T.style.opacity=1;cv.style.opacity=.35;
   const roll=T.querySelector('.roll');roll.innerHTML='<h3>TOP CLICKERS</h3>';rows.slice(0,10).forEach((r,i)=>{const d=document.createElement('div');const a=document.createElement('span'),b=document.createElement('b');a.textContent=(i==0?'👑 ':'#'+(i+1)+' ')+r.n+(r.k==myId?' ⭐':'');b.textContent=r.c.toLocaleString('en-US');if(r.k==myId)d.className='me';d.append(a,b);roll.append(d)});
   roll.insertAdjacentHTML('beforeend','<h3>STARRING</h3><div><span>Gary</span><b>🐔</b></div><h3>AND</h3><div><span>EVERYONE WHO CLICKED</span><b>💛</b></div>');
   const hgt=roll.scrollHeight;roll.animate([{transform:'translateY(min(34vh,250px))'},{transform:`translateY(${-hgt}px)`}],{duration:9000,fill:'forwards'});
