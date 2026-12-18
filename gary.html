@@ -62,7 +62,7 @@ const fmtN=n=>Math.round(n).toLocaleString('en-US');
 
 /* ---------- three.js scene ---------- */
 const cv=$('#v'),ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.toneMapping=THREE.ACESFilmicToneMapping;
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.1,200);cam.position.set(0,3.2,9.5);cam.lookAt(0,1.6,0);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.1,200);cam.position.set(0,3.2,9.5);cam.lookAt(0,1.6,0);var HZ=0;
 {const g=new THREE.SphereGeometry(100,32,16),m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=normalize(p).y;vec3 a=vec3(.1,.04,.25),b=vec3(.55,.2,.45),c=vec3(1.,.55,.3);vec3 col=h>0.?mix(b,a,clamp(h*1.8,0.,1.)):mix(b,c,clamp(-h*3.,0.,1.));gl_FragColor=vec4(col,1.);}'});scene.add(new THREE.Mesh(g,m))}
 scene.add(new THREE.HemisphereLight('#ffe8ff','#3a1a50',.9));
 const key=new THREE.DirectionalLight('#fff2dc',2.2);key.position.set(4,8,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:30});key.shadow.bias=-.0005;key.shadow.normalBias=.02;scene.add(key);
@@ -103,6 +103,8 @@ const G={};{
 }
 // 🎩 top hat: unlocked forever at 10,000 clicks
 const HAT=new THREE.Group();{const hb=new THREE.MeshStandardMaterial({color:'#151515',roughness:.5}),hr=new THREE.MeshStandardMaterial({color:'#c0182a',roughness:.5});HAT.add(mk(new THREE.CylinderGeometry(.62,.62,.06,32),hb,0,0,0,1));HAT.add(mk(new THREE.CylinderGeometry(.38,.4,.75,32),hb,0,.4,0,1));HAT.add(mk(new THREE.CylinderGeometry(.41,.41,.14,32),hr,0,.12,0,1));HAT.position.set(0,.95,0);HAT.rotation.set(-.15,0,.12);HAT.visible=false;G.head.add(HAT)}
+// 🎩🎩 one more top hat on the stack for every 10,000 clicks (each sits on the one below, a bit smaller, and they wobble)
+const HAT0=HAT.clone(),HATS=[HAT];function setHats(n){n=Math.min(n,30);while(HATS.length<n){const h=HAT0.clone();h.position.set(0,.8,0);h.rotation.set(0,0,0);h.scale.setScalar(.85);h.visible=true;HATS[HATS.length-1].add(h);HATS.push(h)}const z=Math.min(4,(HATS.length-1)*.8);if(z!=HZ){HZ=z;onResize()}}
 // 🛍️ shop hats (from Gary's Shop) — your Gary wears your hat
 const MYHAT=(()=>{try{return(JSON.parse(localStorage.getItem('ra_eq')||'{}')||{}).hat||''}catch(e){return''}})();
 const SHAT=new THREE.Group();G.head.add(SHAT);let halo=null;
@@ -126,7 +128,7 @@ const hit=new THREE.Mesh(new THREE.SphereGeometry(1.75,12,8),new THREE.MeshBasic
 const FP=[];const featherG=new THREE.SphereGeometry(.07,6,4),featherM=new THREE.MeshStandardMaterial({color:'#fff',roughness:.8,emissive:'#777'});
 function feathers(n,gold){for(let i=0;i<n;i++){const f=new THREE.Mesh(featherG,gold?M.gold:featherM);f.scale.set(1,.3,2.2);f.position.set(rnd(-.6,.6),rnd(1.4,2.6),rnd(-.4,.8));f.userData={v:new THREE.Vector3(rnd(-3,3),rnd(2,5),rnd(-1,3)),l:1.4,s:rnd(-8,8)};scene.add(f);FP.push(f)}}
 
-function onResize(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?58:42;cam.position.set(0,w<h?3.8:3.5,w<h?14:11);cam.updateProjectionMatrix();cam.lookAt(0,w<h?2.4:2.25,0)}addEventListener('resize',onResize);onResize();
+function onResize(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?58:42;cam.position.set(0,(w<h?3.8:3.5)+HZ*.3,(w<h?14:11)+HZ*1.7);cam.updateProjectionMatrix();cam.lookAt(0,(w<h?2.4:2.25)+HZ*.35,0)}addEventListener('resize',onResize);onResize();
 
 /* ---------- sound: tiny "bawk" ---------- */
 let AC=null;function bawk(gold){try{AC=AC||new AudioContext();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='square';const f=gold?900:rnd(520,680);o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.6,t+.05);o.frequency.exponentialRampToValueAtTime(f*.7,t+.12);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.15)}catch(e){}}
@@ -208,7 +210,7 @@ let last=performance.now(),t=0,evFired=false;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
  // count roll
  const want=total+bombs+pending;shown+=(want-shown)*Math.min(1,dt*8);if(Math.abs(want-shown)<.5)shown=want;$('#cnt').textContent=fmtN(shown);$('#myc').textContent=fmtN(myServer+pending);
- if(!RMX&&(total||bombs)){const real=total+bombs;if(real>=10000||(window.EV10K&&EV10K.happened))HAT.visible=true;if(real>=10000&&!evFired&&!LOCAL){evFired=true;window.EV10K&&EV10K.fire()}}
+ if(!RMX&&(total||bombs)){const real=total+bombs;if(real>=10000||(window.EV10K&&EV10K.happened))HAT.visible=true;setHats(Math.max(1,Math.floor(real/10000)));if(real>=10000&&!evFired&&!LOCAL){evFired=true;window.EV10K&&EV10K.fire()}}
  const mile=Math.floor(want/1000);if(lastMile>=0&&mile>lastMile&&want>0){party(1);toast('🎉 '+fmtN(mile*1000)+' CLICKS! Gary is partying!')}if(total||bombs)lastMile=mile;
  const c=$('#cnt');if(squash>.9)c.classList.add('bump');else c.classList.remove('bump');
  const ct=clickTimes.filter(x=>now-x<1000).length;$('#cpsn').textContent=ct;
@@ -217,7 +219,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  gary.rotation.y+=dt*(.7+spinBoost+(pt?8*partyDir:0));
  squash=Math.max(0,squash-dt*5);const s=1+Math.sin(squash*Math.PI)*.18;G.body.scale.set(1+(s-1)*.7,1/s,1+(s-1)*.7);G.body.position.y=1.35+Math.sin(t*2.4)*.05+(pt?Math.abs(Math.sin(t*12))*.5:0);
  flap=Math.max(0,flap-dt*3);const fw=Math.sin(t*30)*flap*.9+(pt?Math.sin(t*25)*.8:0)+Math.sin(t*2)*.05;G.wings[0].rotation.z=-.1-Math.max(0,fw);G.wings[1].rotation.z=.1+Math.max(0,fw);
- G.head.rotation.x=Math.sin(t*1.7)*.08-(squash*.3);if(halo){SHAT.rotation.y=t*1.2;SHAT.position.y=1.15+Math.sin(t*2.4)*.05}G.head.rotation.z=Math.sin(t*1.1)*.1;G.beakL.rotation.x=(squash>0?squash*.5:0)+(pt?Math.abs(Math.sin(t*14))*.4:0);
+ G.head.rotation.x=Math.sin(t*1.7)*.08-(squash*.3);if(halo){SHAT.rotation.y=t*1.2;SHAT.position.y=1.15+Math.sin(t*2.4)*.05}G.head.rotation.z=Math.sin(t*1.1)*.1;for(let i=1;i<HATS.length;i++){HATS[i].rotation.z=Math.sin(t*2.2+i*.9)*.05+squash*.08*(i%2?1:-1);HATS[i].rotation.x=Math.cos(t*1.8+i*1.3)*.03}G.beakL.rotation.x=(squash>0?squash*.5:0)+(pt?Math.abs(Math.sin(t*14))*.4:0);
  G.legs[0].rotation.x=pt?Math.sin(t*14)*.5:0;G.legs[1].rotation.x=pt?-Math.sin(t*14)*.5:0;
  const bl=(t%3.4)<.1?.1:1;G.eyes.forEach(e=>e.scale.y=.19*bl);
  if(golden>0){golden-=dt;if(Math.random()<.3)feathers(1,true);if(golden<=0){allMeshes.forEach(m=>m.material=origMat.get(m));toast('Gary is back to normal 🐔')}}
