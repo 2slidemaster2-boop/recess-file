@@ -407,6 +407,58 @@
           }
         }
       }
+    },
+    "boss": {
+      ".read": true,
+      ".write": "auth != null && auth.uid == 'O9bgwGrjgRVZUgXKbzf6UsyEzTx2'",
+      "p": {
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid && (root.child('boss/s/ph').exists() && root.child('boss/s/ph').val() != 'off' || !newData.exists())",
+          ".validate": "newData.hasChildren(['n','x','z','st'])",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+          },
+          "x": {
+            ".validate": "newData.isNumber()"
+          },
+          "y": {
+            ".validate": "newData.isNumber()"
+          },
+          "z": {
+            ".validate": "newData.isNumber()"
+          },
+          "r": {
+            ".validate": "newData.isNumber()"
+          },
+          "h": {
+            ".validate": "newData.isNumber()"
+          },
+          "w": {
+            ".validate": "newData.isNumber()"
+          },
+          "f": {
+            ".validate": "newData.isNumber()"
+          },
+          "c": {
+            ".validate": "newData.isNumber()"
+          },
+          "st": {
+            ".validate": "newData.isString() && newData.val().length <= 6"
+          },
+          "e": {
+            ".validate": "newData.isString() && newData.val().length <= 8"
+          },
+          "$o": {
+            ".validate": false
+          }
+        }
+      },
+      "d": {
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid && root.child('boss/s/ph').val() == 'fight'",
+          ".validate": "newData.isNumber() && ((!data.exists() && newData.val() >= 0 && newData.val() <= 40) || (data.exists() && newData.val() >= data.val() && newData.val() <= data.val() + 40))"
+        }
+      }
     }
   }
 }

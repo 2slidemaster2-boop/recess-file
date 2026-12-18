@@ -51,7 +51,7 @@ const EV={happened:seenM()>0,
  play:(o)=>play(o||{})};
 window.EV10K=EV;
 let busy=false,nChk=0;
-async function check(){if(busy||playing||isArt)return;busy=true;try{let e=await getJ(DB+'/event/g10k.json');const have=e&&e.t?(e.m||GOAL):0;
+async function check(){if(busy||playing||isArt||window.__BOSSPAGE)return;busy=true;try{let e=await getJ(DB+'/event/g10k.json');const have=e&&e.t?(e.m||GOAL):0;
  // look at the click count every 4th check (once a minute) to see if the next milestone was passed
  if(nChk++%4==0){const d0=await counts();if(d0.total>=(have?have+GOAL:START)){await EV.fire0(d0.total);e=await getJ(DB+'/event/g10k.json')}}
  if(!e||!e.t){busy=false;return}const m=e.m||GOAL;EV.happened=true;
@@ -61,6 +61,25 @@ let pollT=0;function stopPoll(){clearInterval(pollT);pollT=0}
 const q=new URLSearchParams(location.search);
 if(q.get('cutscene')=='gary')addEventListener('load',()=>setTimeout(()=>play({preview:1}),600));
 else if(!isArt){addEventListener('load',()=>setTimeout(check,1500));pollT=setInterval(()=>{if(!document.hidden)check()},15000)}
+
+/* ---------- 🔴 THE BOSS: when Isaiah goes LIVE, every page jumps to the hub, and the hub shows only the LIVE game ---------- */
+(()=>{if(isArt||window.__BOSSPAGE)return;const LIVE=['lobby','grab','fight'];let shown=null,cntT=0;
+ const goBoss=()=>{if(window.__SINGLE)parent.__go('boss');else location.href='boss.html'};
+ const hub=()=>!!window.__HUB;
+ function overlay(s){if(shown)return;const d=document.createElement('div');d.id='bossLive';d.innerHTML=`<style>#bossLive{position:fixed;inset:0;z-index:2147482000;background:radial-gradient(ellipse at 50% 30%,#3a0614,#05010f 70%);color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+ #bossLive .lv{background:#e8202e;padding:6px 14px;border-radius:10px;font-weight:900;letter-spacing:2px;animation:blp 1s infinite}@keyframes blp{50%{opacity:.5}}
+ #bossLive h1{font-size:clamp(40px,9vw,96px);margin:14px 0 4px;letter-spacing:4px;text-shadow:0 0 30px #ff2d55}#bossLive p{opacity:.85;max-width:520px;line-height:1.4}
+ #bossLive .gc{margin-top:18px;width:min(340px,86vw);border-radius:20px;border:3px solid #ff2d55;background:#160a24;padding:18px;cursor:pointer;box-shadow:0 0 40px #ff2d5566;transition:transform .15s}#bossLive .gc:hover{transform:scale(1.04)}
+ #bossLive .gc b{display:block;font-size:64px}#bossLive .gc span{display:block;font-size:22px;font-weight:900;margin-top:6px}#bossLive .gc i{display:block;font-style:normal;opacity:.75;margin-top:4px}
+ #bossLive button{margin-top:12px;font:900 20px system-ui;border:0;border-radius:14px;padding:12px 26px;background:#ff2d55;color:#fff;cursor:pointer;box-shadow:0 5px 0 #a01838}</style>
+ <div class="lv">🔴 LIVE NOW</div><h1>THE BOSS</h1><p>Isaiah started a live event. Every game is closed until it's over. There's only one game now…</p>
+ <div class="gc" id="blgc"><b>🐔🤖</b><span>🔴 LIVE</span><i id="blct">players are joining…</i><button>▶ JOIN</button></div>`;
+  (document.body||document.documentElement).append(d);d.querySelector('#blgc').onclick=goBoss;shown=d;cnt();cntT=setInterval(cnt,5000)}
+ async function cnt(){try{const r=await fetch(DB+'/boss/p.json?shallow=true');const j=await r.json()||{};const n=Object.keys(j).length;const e=document.getElementById('blct');if(e)e.textContent=n?n+' player'+(n==1?' is':'s are')+' already inside':'be the first one in!'}catch(e){}}
+ async function bcheck(){try{const r=await fetch(DB+'/boss/s/ph.json');if(!r.ok)return;const ph=await r.json();
+  if(LIVE.includes(ph)){if(hub())overlay();else if(!sessionStorage.getItem('boss_pulled')||Date.now()-sessionStorage.getItem('boss_pulled')>4000){sessionStorage.setItem('boss_pulled',Date.now());if(window.__SINGLE)parent.__go('index');else location.href='index.html'}}
+  else if(shown){shown.remove();shown=null;clearInterval(cntT)}}catch(e){}}
+ addEventListener('load',()=>setTimeout(bcheck,600));setInterval(()=>{if(!document.hidden)bcheck()},8000)})();
 
 /* ---------- 🎬 the cutscene ---------- */
 const CSS=`#ev10k{position:fixed;inset:0;z-index:2147483000;font-family:system-ui,'Segoe UI',sans-serif;color:#fff;user-select:none;-webkit-user-select:none;overflow:hidden}

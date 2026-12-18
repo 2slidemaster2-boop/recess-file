@@ -358,6 +358,7 @@ const SHOP=[
  {id:'badge_gary',c:'badge',n:'🐔 Gary Badge',p:3,e:'🐔',d:'Show the world you love Gary.'},
  {id:'badge_gem',c:'badge',n:'💎 Gem Badge',p:5,e:'💎',d:'Rare and sparkly.'},
  {id:'badge_crown',c:'badge',n:'👑 Crown Badge',p:8,e:'👑',d:'The royal badge.'},
+ {id:'badge_boss',c:'badge',n:'🤖 BOSS Badge',p:0,x:1,e:'🤖',d:'You survived THE BOSS live event. Can not be bought.'},
  {id:'hat_party',c:'hat',n:'Party Hat',p:2,e:'🥳',d:'Gary wears it in Gary Clicker. Party time!'},
  {id:'hat_cowboy',c:'hat',n:'Cowboy Hat',p:4,e:'🤠',d:'Yeehaw, Gary. Shows on the leaderboard too.'},
  {id:'hat_crown',c:'hat',n:'Gary Crown',p:8,e:'👑',d:'King Gary. A real gold crown with gems.'},
@@ -398,7 +399,7 @@ async function shopUI(){addCss();if(document.getElementById('gshop'))return;cons
  const nm=A?A.n:(L.g('ra_cnick')||'Player');
  const draw=()=>{S0.querySelector('.bal').textContent='⚡ '+me.p;const look=Object.assign({},me.eq,tryOn||{});paintName(S0.querySelector('.yn'),nm,look);S0.querySelector('.tag').hidden=!tryOn;
   S0.querySelector('.tabs').replaceChildren(...CATS.map(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.className=k==cat?'on':'';b.onclick=()=>{cat=k;tryOn=null;draw()};return b}));
-  S0.querySelector('.grid').replaceChildren(...SHOP.filter(i=>i.c==cat).map(i=>{const d=document.createElement('div');d.className='it'+(i.soon?' soon':'');const own=me.own[i.id],on=me.eq[i.c]==i.id;
+  S0.querySelector('.grid').replaceChildren(...SHOP.filter(i=>i.c==cat&&(!i.x||me.own[i.id])).map(i=>{const d=document.createElement('div');d.className='it'+(i.soon?' soon':'');const own=me.own[i.id],on=me.eq[i.c]==i.id;
    const pv=i.c=='ship'?shipSVG(i.id,A&&A.c):i.c=='trail'?`<div class="tr" style="background:${TRAILBG[i.id]}"></div>${i.id=='trail_hearts'?'<span class="hz">💗 💖 💗</span>':''}`:i.c=='name'?`<b class="nm-${i.id.slice(5)}" style="font-size:22px">${nm.replace(/[<>&]/g,'')}</b>`:i.c=='badge'?`<span style="font-size:42px">${i.e}</span>`:i.c=='hat'?`<span class="hp"><span style="font-size:40px">🐔</span><span class="hh">${i.e}</span></span>`:`<span class="hp"><span style="font-size:40px">🧍</span><span class="hh f">${i.e}</span></span>`;
    d.innerHTML=`<div class="pv">${pv}</div><b class="in"></b><small></small><button class="b"></button>`;d.querySelector('.in').textContent=i.n;d.querySelector('small').textContent=i.soon?'Coming in the next part of the MEGA UPDATE 👀':i.d;
    const bt=d.querySelector('button');if(i.soon){bt.textContent='Soon™';bt.disabled=true}else if(on){bt.textContent='✅ Wearing · take off';bt.className='b on'}else if(own){bt.textContent='👕 Wear';bt.className='b own'}else{bt.textContent=i.p+' ⚡';bt.disabled=me.p<i.p&&!0;if(me.p<i.p)bt.title='Not enough ⚡ yet'}
