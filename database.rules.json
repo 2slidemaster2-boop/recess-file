@@ -384,6 +384,11 @@
               "$k": {
                 ".validate": "newData.child('by').val() == auth.uid && newData.child('to').isString() && newData.child('to').val().length <= 40"
               }
+            },
+            "f": {
+              "$k": {
+                ".validate": "!data.exists() && newData.isString() && newData.val() == auth.uid"
+              }
             }
           }
         }

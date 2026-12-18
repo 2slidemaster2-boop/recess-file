@@ -94,10 +94,12 @@ canvas#v{display:block;width:100vw;height:100vh}
   <li>⚡ Smite beans, drop food, spawn dinos, and <b>become any bean or dino</b>!</li>
  </ul>
  <button class="b cy" id="go" style="font-size:18px;padding:12px 26px">▶ START EVOLVING</button>
+ <button class="b" id="brgo" style="margin-left:8px;font-size:16px;padding:11px 18px" onclick="window.idxRooms?idxRooms.lobby('bean'):alert('Online rooms need the GitHub site')">🔒 Bean Royale (online)</button>
 </div></div>
 
 <script type="module">
 const THREE=await window.loadThree();
+const RMX=window.idxRooms?await idxRooms.enter('bean'):null;
 const $=s=>document.querySelector(s),TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v)};
 const angDiff=a=>{a=(a+Math.PI)%TAU;if(a<0)a+=TAU;return a-Math.PI};
@@ -246,7 +248,7 @@ function steer(c,dt,base,cap){ // player control
 function moveC(c,dt){c.x+=Math.sin(c.h)*c.v*dt;c.z+=Math.cos(c.h)*c.v*dt;const d=Math.hypot(c.x,c.z),lim=R-.8;if(d>lim){c.x*=lim/d;c.z*=lim/d;const out=Math.atan2(c.x,c.z);if(Math.abs(angDiff(c.h-out))<Math.PI/2)c.h+=angDiff(out+Math.PI-c.h)*.15}}
 function step(dt){
  gT+=dt;
- for(const b of beans){if(!b.alive)continue;b.life+=dt;
+ for(const b of beans){if(!b.alive||b.remote)continue;b.life+=dt;
   const drain=Math.max(.3,1+.6*(b.t.spd-1)+.4*(b.t.rng-1));b.hunger-=dt*drain;if(b.hunger<=0){kill(b,'starve');continue}
   const range=BRNG*b.t.rng,f=nearest(foods,b.x,b.z,range),dn=nearest(dinos,b.x,b.z,range);
   if(b===possessed)steer(b,dt,BSPD*b.t.spd);
@@ -257,16 +259,16 @@ function step(dt){
   b.look=f?f.o:null;b.fear=dn?dn.o:null;moveC(b,dt);
   for(const fo of foods){const dx=fo.x-b.x,dz=fo.z-b.z;if(dx*dx+dz*dz<1.0){eat(b,fo);break}}}
  // gentle bean separation
- for(let i=0;i<beans.length;i++){const a=beans[i];if(!a.alive)continue;for(let j=i+1;j<beans.length;j++){const c=beans[j];if(!c.alive)continue;const dx=c.x-a.x,dz=c.z-a.z,d2=dx*dx+dz*dz;if(d2<.7&&d2>1e-4){const d=Math.sqrt(d2),p=(.84-d)/2;a.x-=dx/d*p;a.z-=dz/d*p;c.x+=dx/d*p;c.z+=dz/d*p}}}
- for(const d of dinos){if(!d.alive)continue;d.life+=dt;d.cd-=dt;d.hunger-=dt;if(d.hunger<=0){kill(d,'starve');continue}
+ for(let i=0;i<beans.length;i++){const a=beans[i];if(!a.alive||a.remote)continue;for(let j=i+1;j<beans.length;j++){const c=beans[j];if(!c.alive||c.remote)continue;const dx=c.x-a.x,dz=c.z-a.z,d2=dx*dx+dz*dz;if(d2<.7&&d2>1e-4){const d=Math.sqrt(d2),p=(.84-d)/2;a.x-=dx/d*p;a.z-=dz/d*p;c.x+=dx/d*p;c.z+=dz/d*p}}}
+ for(const d of dinos){if(!d.alive||d.remote)continue;d.life+=dt;d.cd-=dt;d.hunger-=dt;if(d.hunger<=0){kill(d,'starve');continue}
   const range=DRNG*d.t.rng,base=BSPD*1.2*d.t.spd,tb=nearest(beans,d.x,d.z,range);d.target=tb?tb.o:null;
   if(d===possessed)steer(d,dt,base);
   else if(tb){const a=rel(d,tb.o.x,tb.o.z);d.h+=clamp(a,-1,1)*3.6*dt;d.v=base*(Math.abs(a)>1.2?.5:1)}
   else{d.wand-=dt;if(d.wand<=0){d.wand=rnd(1,3);d.wt=rnd(-1,1)}d.h+=d.wt*dt;if(Math.hypot(d.x,d.z)>R-10)d.h+=angDiff(Math.atan2(-d.x,-d.z)-d.h)*2*dt;d.v=base*.55}
   moveC(d,dt);
-  if(d.cd<=0)for(const b of beans){if(!b.alive)continue;const dx=b.x-d.x,dz=b.z-d.z;if(dx*dx+dz*dz<2.1){chomp(d,b);break}}}
- if(gT>=CFG.len||!beans.some(b=>b.alive))endGen()}
-function eat(b,fo){b.hunger=b.full;b.eaten++;b.sq=1;burst(fo.x,.5,fo.z,12,['#ff3d6a','#ffe14d','#5dff8a'],3,4);removeFood(fo);if(!fo.extra)placeFood();if(b===possessed)toast('🍎 nom! ('+b.eaten+')',900)}
+  if(d.cd<=0)for(const b of beans){if(!b.alive)continue;const dx=b.x-d.x,dz=b.z-d.z;if(dx*dx+dz*dz<2.1&&!b.remote){chomp(d,b);break}}}
+ if(!RMX&&(gT>=CFG.len||!beans.some(b=>b.alive)))endGen()}
+function eat(b,fo){b.hunger=b.full;b.eaten++;b.sq=1;burst(fo.x,.5,fo.z,12,['#ff3d6a','#ffe14d','#5dff8a'],3,4);removeFood(fo);if(!fo.extra)placeFood();if(BR&&fo.br!=null)BR.ate(fo);if(b===possessed)toast('🍎 nom! ('+b.eaten+')',900)}
 function chomp(d,b){d.hunger=d.full;d.eaten++;d.jaw=1;d.cd=.7;kill(b,'eaten');if(b===possessed)unpossess('🦖 You got EATEN by '+d.name+'!');if(d===possessed)toast('🦖 CHOMP! ('+d.eaten+')',900)}
 function kill(c,why){c.alive=false;c.dead=0;c.why=why;
  if(why=='eaten')burst(c.x,.8,c.z,30,['#'+new THREE.Color().setHSL(c.hue,.7,.55).getHexString(),'#fff','#ff3d6a'],5,5);
@@ -315,7 +317,7 @@ function smiteMiss(p){smite({x:p.x,z:p.z,alive:false,kind:'x',hue:0,fake:1})}
 /* ---------- possess ---------- */
 let ring=new THREE.Mesh(new THREE.RingGeometry(.97,1,96),new THREE.MeshBasicMaterial({color:'#22e4ff',transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.08;ring.visible=false;scene.add(ring);
 const selRing=new THREE.Mesh(new THREE.RingGeometry(.8,1,32),new THREE.MeshBasicMaterial({color:'#ffe14d',transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));selRing.rotation.x=-Math.PI/2;selRing.position.y=.09;selRing.visible=false;scene.add(selRing);
-function possess(c){if(!c||!c.alive)return;possessed=c;selected=c;$('#me').hidden=false;$('#top').style.visibility='hidden';$('#panel').classList.add('hide');if(matchMedia('(pointer:coarse)').matches)$('#joy').style.display='block';toast(c.kind=='dino'?'🦖 You ARE '+c.name+'. Eat a bean every 20s!':'🫘 You ARE '+c.name+'. Eat food every 10s!',2600)}
+function possess(c){if(!c||!c.alive)return;if(BR&&c!==BR.me)return;possessed=c;selected=c;$('#me').hidden=false;$('#top').style.visibility='hidden';$('#panel').classList.add('hide');if(matchMedia('(pointer:coarse)').matches)$('#joy').style.display='block';toast(c.kind=='dino'?'🦖 You ARE '+c.name+'. Eat a bean every 20s!':'🫘 You ARE '+c.name+'. Eat food every 10s!',2600)}
 function unpossess(msg){possessed=null;$('#me').hidden=true;$('#top').style.visibility='';$('#joy').style.display='none';if(innerWidth>760)$('#panel').classList.remove('hide');if(msg)toast(msg,2800);insp()}
 $('#meX').onclick=()=>unpossess();
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();KEY[k]=1;if(k=='escape'&&possessed)unpossess();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();secretKey(k)});
@@ -396,14 +398,105 @@ function animate(dt,rt){
 let last=performance.now(),uiT=0,started=false;
 function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/1000);last=now;const rt=now/1000;
  if(started&&!CFG.paused){const n=CFG.speed;if(n>=100){const t0=performance.now();let i=0;while(i<n&&performance.now()-t0<14){step(1/60);i++}turboRate=i/60/Math.max(dt,1/240)}else for(let i=0;i<n;i++)step(dt);animate(n>=100?.05:dt*Math.min(n,3),rt)}else animate(0,rt);
- stepParts(dt);updCam(dt);ren.render(scene,cam);
+ if(BR&&started)BR.tick(dt,rt);stepParts(dt);updCam(dt);ren.render(scene,cam);
  uiT-=dt;if(uiT<=0){uiT=.1;const al=beans.filter(b=>b.alive);$('#ba').textContent=al.length+'/'+CFG.beans;$('#da').textContent=dinos.filter(d=>d.alive).length;$('#gt').textContent=Math.max(0,CFG.len-gT).toFixed(0);$('#te').textContent=al.length?Math.max(...beans.map(b=>b.eaten)):0;
   if(selected&&selected.alive){const h=$('#iH');if(h)h.style.width=(selected.hunger/selected.full*100)+'%';const e=$('#iE');if(e)e.textContent=selected.eaten;drawBrain()}
-  if(possessed){$('#meN').textContent=(possessed.kind=='dino'?'🦖 ':'🫘 ')+possessed.name;$('#meH').style.width=(possessed.hunger/possessed.full*100)+'%';$('#meS').textContent=`${possessed.kind=='dino'?'🫘':'🍎'} eaten: ${possessed.eaten} · ⏱ ${possessed.hunger.toFixed(1)}s left · Gen ${gen} ends in ${Math.max(0,CFG.len-gT).toFixed(0)}s`}}}
+  if(possessed){$('#meN').textContent=(possessed.kind=='dino'?'🦖 ':'🫘 ')+possessed.name;$('#meH').style.width=(possessed.hunger/possessed.full*100)+'%';$('#meS').textContent=BR?`🍎 eaten: ${possessed.eaten} · ⏱ ${possessed.hunger.toFixed(1)}s of food left · eat beans 3+ smaller than you`:`${possessed.kind=='dino'?'🫘':'🍎'} eaten: ${possessed.eaten} · ⏱ ${possessed.hunger.toFixed(1)}s left · Gen ${gen} ends in ${Math.max(0,CFG.len-gT).toFixed(0)}s`}}}
 // god camera keyboard pan
 setInterval(()=>{if(possessed)return;const s=camS.dist*.012,f=(KEY.w||KEY.arrowup?1:0)-(KEY.s||KEY.arrowdown?1:0),r=(KEY.d||KEY.arrowright?1:0)-(KEY.a||KEY.arrowleft?1:0);if(f||r){selected=null;insp();camS.tx+=(-Math.sin(camS.yaw)*f+Math.cos(camS.yaw)*r)*s;camS.tz+=(-Math.cos(camS.yaw)*f-Math.sin(camS.yaw)*r)*s;const d=Math.hypot(camS.tx,camS.tz);if(d>R+20){camS.tx*=(R+20)/d;camS.tz*=(R+20)/d}}},16);
 $('#go').onclick=()=>{$('#start').hidden=true;started=true;toast('🧬 Gen 1: random brains. Expect chaos 🤡',3000)};
-startGen();drawGraph();requestAnimationFrame(loop);
+if(!RMX)startGen();drawGraph();requestAnimationFrame(loop);
+/* ================= 🫘👑 BEAN ROYALE: online private-room battle royale =================
+   Every player is a bean. Eat 🍎 to stay alive, eat beans that are much smaller than you,
+   dodge the host's 🦖 dinos, stay inside the shrinking zone. Last bean alive wins. */
+let BR=null;
+function BRinit(){const RDB='https://index-game-50d9c-default-rtdb.firebaseio.com',ME=RMX.uid,base=RMX.base;
+ let tree={},es=null,sentAt=0,busy=false,evSeen=new Set(),reopen=0;
+ const setAt=(o,ks,v)=>{if(!ks.length)return v;o=o&&typeof o=='object'?o:{};const[k,...r]=ks;const nv=setAt(o[k],r,v);if(nv==null)delete o[k];else o[k]=nv;return o};
+ const q=async(path,method,body)=>{const t=await RMX.tok();return fetch(RDB+'/'+base+path+'.json?auth='+encodeURIComponent(t),{method,body:body===undefined?undefined:JSON.stringify(body)})};
+ async function open(){try{const t=await RMX.tok();es&&es.close();es=new EventSource(RDB+'/'+base+'.json?auth='+encodeURIComponent(t));
+  es.addEventListener('put',e=>{const d=JSON.parse(e.data);tree=d.path=='/'?(d.data||{}):setAt(tree,d.path.split('/').filter(Boolean),d.data)||{};onEv()});
+  es.addEventListener('patch',e=>{const d=JSON.parse(e.data),ks=d.path.split('/').filter(Boolean);for(const k in d.data)tree=setAt(tree,[...ks,k],d.data[k])||{};onEv()});
+  es.addEventListener('auth_revoked',open);clearTimeout(reopen);reopen=setTimeout(open,45*60*1000)}catch(e){setTimeout(open,5000)}}
+ const hue=(()=>{let h=0;for(const c of ME)h=(h*31+c.charCodeAt(0))>>>0;return(h%1000)/1000})(),myName=((window.indexAccount&&indexAccount.get())||{n:'bean'}).n.slice(0,16);
+ const S={me:null,round:null,inRound:false,remote:new Map(),rd:new Map(),eatCd:{},won:false,resT:0,ZR:R};
+ BR=S;
+ // --- HUD ---
+ $('#panel').classList.add('hide');$('#top').style.visibility='hidden';
+ const H=document.createElement('div');H.id='brh';H.innerHTML='<b>🫘👑 BEAN ROYALE</b><span id="brs">Waiting for the host…</span><button class="b cy" id="brgo2" hidden>▶ Start round</button>';document.body.append(H);
+ const st=document.createElement('style');st.textContent=`#tools,#meX{display:none!important}#brh{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;display:flex;gap:10px;align-items:center;background:#0b0220dd;border:2px solid #ffe14d;border-radius:14px;padding:8px 14px;font:800 14px Rubik,system-ui;color:#fff;box-shadow:0 6px 20px #0006;white-space:nowrap}
+ #brh b{color:#ffe14d}#brres{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#05031acc;font-family:Rubik,system-ui;color:#fff}#brres .c{background:#1a0838;border:3px solid #ffe14d;border-radius:18px;padding:22px 26px;text-align:center;max-width:90vw}
+ #brres h2{margin:0 0 8px;font:900 34px Orbitron,system-ui;color:#ffe14d}#brres ol{text-align:left;font-weight:800;line-height:1.7}`;document.head.append(st);
+ const goB=$('#brgo2');goB.onclick=()=>{const id=Math.random().toString(36).slice(2,8);q('/race','PUT',{id,st:Math.round(RMX.now()+4000),seed:Math.random()*1e9|0}).catch(()=>toast('😵 Could not start'))};
+ // zone ring
+ const ring=new THREE.Mesh(new THREE.CylinderGeometry(1,1,6,64,1,true),new THREE.MeshBasicMaterial({color:0xff3d6a,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}));ring.position.y=3;ring.visible=false;scene.add(ring);
+ // seeded random for food spots (same for everyone in the round)
+ const srand=(seed,i)=>{let h=(seed^Math.imul(i+1,2654435761))>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;h=Math.imul(h,3266489917)>>>0;h^=h>>>16;return(h>>>0)/4294967296};
+ const zoneAt=tt=>Math.max(7,R-Math.max(0,tt-20)*(R-7)/150); // 20s grace, then shrinks over 150s
+ // --- my bean ---
+ function spawnMe(){if(S.me&&S.me.alive){S.me.alive=false;disposeModel(S.me.m);beans.splice(beans.indexOf(S.me),1)}
+  const b=spawnBean(null);disposeModel(b.m);b.hue=hue;b.m=beanModel(hue,false);scene.add(b.m);b.name=myName;b.full=BHUN*1.4;b.hunger=b.full;b.eaten=0;
+  const a=Math.random()*TAU,d=rnd(8,R-8);b.x=Math.cos(a)*d;b.z=Math.sin(a)*d;b.h=Math.atan2(-b.x,-b.z);S.me=b;possess(b);return b}
+ function nameTag(txt,col){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.font='bold 30px Rubik,system-ui';x.textAlign='center';const w=Math.min(250,x.measureText(txt).width+24);x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.roundRect(128-w/2,10,w,44,22);x.fill();x.fillStyle=col;x.fillText(txt,128,43);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));s.scale.set(2.4,.6,1);s.position.y=2.3;s.renderOrder=9;return s}
+ function remoteBean(id,p){const b=spawnBean(null);disposeModel(b.m);b.remote=1;b.hue=typeof p.hu=='number'?p.hu:.5;b.m=beanModel(b.hue,false);scene.add(b.m);b.name=String(p.n||'?').slice(0,16);
+  b.m.add(nameTag(b.name,'#'+new THREE.Color().setHSL(b.hue,.8,.7).getHexString()));b.x=b.tx=p.x||0;b.z=b.tz=p.z||0;b.rnd=p.r;return b}
+ // --- network: my state 10x a second ---
+ function send(force){const n=performance.now();if(busy||(!force&&n-sentAt<110))return;sentAt=n;busy=true;const b=S.me,host=RMX.isHost();
+  const v={n:myName,hu:+hue.toFixed(3),x:b?+b.x.toFixed(2):0,z:b?+b.z.toFixed(2):0,h:b?+b.h.toFixed(2):0,v:b?+b.v.toFixed(1):0,e:b?b.eaten:0,a:b&&b.alive?1:0,r:S.inRound&&S.round?S.round.id:'',t:{'.sv':'timestamp'}};
+  if(host)v.dn=dinos.filter(d=>d.alive&&!d.remote).map(d=>[+d.x.toFixed(1),+d.z.toFixed(1),+d.h.toFixed(2)]);
+  q('/p/'+ME,'PUT',v).catch(()=>{}).finally(()=>busy=false)}
+ function onEv(){const E=tree.ev||{},now=RMX.now();for(const k in E){if(evSeen.has(k))continue;evSeen.add(k);const v=E[k];if(!v||v.to!==ME||now-(v.t||0)>6000)continue;
+  if(v.k=='eat'&&S.me&&S.me.alive&&S.inRound){const who=((tree.p||{})[v.by]||{}).n||'a bigger bean';kill(S.me,'eaten');unpossess('😋 You got EATEN by '+who+'!');send(true)}}}
+ // --- round flow ---
+ function startRound(r){S.round=r;S.inRound=true;S.parts=new Set();S.won=false;$('#brres')&&$('#brres').remove();
+  for(const f of foods.slice())removeFood(f);S.fseen=new Set();S.nextF=0;
+  if(RMX.isHost()){for(const d of dinos.slice()){d.alive=false;disposeModel(d.m)}dinos.length=0;const n=2+Math.min(3,Object.keys(tree.p||{}).length>>1);for(let i=0;i<n;i++){const d=spawnDino();d.full=1e9;d.hunger=1e9}}
+  spawnMe();toast('🫘 ROUND START! Eat 🍎, eat smaller beans, dodge 🦖, stay in the zone!',3600)}
+ function endRound(winner){S.inRound=false;if(RMX.isHost()){for(const d of dinos.slice()){d.alive=false;disposeModel(d.m)}dinos.length=0}for(const f of foods.slice())removeFood(f);if(S.me&&S.me.alive)unpossess();const P=tree.p||{},rid=S.round&&S.round.id,rows=Object.entries(P).filter(([,p])=>p&&p.r===rid).sort((a,b)=>(b[1].a-a[1].a)||(b[1].e-a[1].e));
+  const d=document.createElement('div');d.id='brres';d.innerHTML=`<div class="c"><h2>${winner?'👑 '+winner+' WINS!':'🤝 DRAW'}</h2><ol>${rows.map(([id,p])=>`<li>${p.a?'👑':'💀'} ${String(p.n||'?').replace(/[<>&]/g,'')}${id==ME?' (you)':''} · 🍎 ${p.e|0}</li>`).join('')}</ol><button class="b cy">OK</button></div>`;d.querySelector('button').onclick=()=>d.remove();document.body.append(d);
+  if(winner==myName)for(let i=0;i<4;i++)setTimeout(()=>burst(S.me?S.me.x:0,2,S.me?S.me.z:0,60,['#ffd23f','#ff3d9a','#22e4ff','#fff'],6,8),i*300);
+  if(S.me){S.me.alive=false;disposeModel(S.me.m);beans.splice(beans.indexOf(S.me),1);S.me=null}lobbyBean()}
+ function lobbyBean(){if(!S.me||!S.me.alive)spawnMe();S.me.eaten=0}
+ S.ate=fo=>{if(!S.round)return;q('/f/'+S.round.id+'_'+fo.br,'PUT',ME).catch(()=>{});send(true)};
+ // --- every frame ---
+ let tick=0;S.tick=(dt,rt)=>{tick+=dt;const now=RMX.now(),P=tree.p||{},r=tree.race,host=RMX.isHost();goB.hidden=!host||S.inRound;
+  if(r&&r.id&&(!S.round||S.round.id!==r.id)&&now>=r.st-200){const joinedLate=now-r.st>4000;if(!joinedLate)startRound(r);else{S.round=r;S.inRound=false;toast('👀 A round is running. You can spectate until the next one!',3200)}}
+  if(r&&r.id&&now<r.st&&!S.inRound)$('#brs').textContent='⏳ Round starts in '+Math.ceil((r.st-now)/1000)+'…';
+  // remote beans
+  const seen=new Set();for(const id in P){if(id==ME)continue;const p=P[id];if(!p||now-(p.t||0)>7000)continue;seen.add(id);let b=S.remote.get(id);
+   if(b&&(b.rnd!==p.r&&p.a)){if(b.alive){b.alive=false;disposeModel(b.m)}b=null}
+   if(!b&&p.a){b=remoteBean(id,p);S.remote.set(id,b)}if(!b)continue;b.rnd=p.r;
+   if(b.alive&&!p.a){kill(b,'eaten');continue}if(!b.alive)continue;b.tx=p.x;b.tz=p.z;const k=Math.min(1,dt*10);b.x+=(b.tx-b.x)*k;b.z+=(b.tz-b.z)*k;b.h+=angDiff((p.h||0)-b.h)*k;b.v=p.v||0;b.eaten=p.e|0;b.hunger=b.full}
+  for(const[id,b]of S.remote)if(!seen.has(id)){if(b.alive){b.alive=false;disposeModel(b.m)}S.remote.delete(id)}
+  // remote dinos (the host simulates them)
+  if(!host){const hp=Object.values(P).find(p=>p&&Array.isArray(p.dn)&&now-(p.t||0)<7000),dn=hp&&Array.isArray(hp.dn)&&S.inRound?hp.dn:[];
+   while(dinos.length<dn.length){const d=spawnDino(0,0);d.remote=1;d.full=d.hunger=1e9}while(dinos.length>dn.length){const d=dinos.pop();d.alive=false;disposeModel(d.m)}
+   dn.forEach((a,i)=>{const d=dinos[i],k=Math.min(1,dt*8),ox=d.x,oz=d.z;d.x+=(a[0]-d.x)*k;d.z+=(a[1]-d.z)*k;d.h+=angDiff(a[2]-d.h)*k;d.v=Math.hypot(d.x-ox,d.z-oz)/Math.max(dt,1e-3)})}
+  for(let i=beans.length-1;i>=0;i--)if(beans[i].gone)beans.splice(i,1);
+  // sizes: bigger = ate more
+  for(const b of beans)if(b.alive)b.m.scale.setScalar(Math.min(2.4,.85+b.eaten*.06));
+  const me=S.me;
+  if(S.inRound&&S.round){const tt=(now-S.round.st)/1000,zr=S.ZR=zoneAt(tt);ring.visible=true;ring.scale.set(zr,1,zr);ring.material.opacity=.22+Math.sin(rt*4)*.08;
+   // food: one new apple every 1.2s at a seeded spot inside the zone (same spots for everyone)
+   const fl=tree.f||{},want=Math.floor(tt/1.2)+8;for(;S.nextF<want;S.nextF++){const i=S.nextF;if(fl[S.round.id+'_'+i])continue;if(foods.length>=45)break;const a=srand(S.round.seed,i*2)*TAU,d=Math.sqrt(srand(S.round.seed,i*2+1))*(zoneAt(i*1.2)-2);const f=placeFood(Math.cos(a)*d,Math.sin(a)*d,true);f.br=i}
+   for(const f of foods.slice())if(f.br!=null&&fl[S.round.id+'_'+f.br]&&fl[S.round.id+'_'+f.br]!==ME){burst(f.x,.5,f.z,8,['#ff3d6a','#ffe14d'],2,3);removeFood(f)}
+   if(me&&me.alive){const dc=Math.hypot(me.x,me.z);if(dc>zr){me.hunger-=dt*2.5;if(tick%1<dt)toast('🔴 Get back in the zone! It burns your hunger fast',1400)}
+    // remote dinos chomp me (host's own dinos chomp in the sim)
+    if(!host)for(const d of dinos)if(d.alive&&Math.hypot(d.x-me.x,d.z-me.z)<1.45){d.jaw=1;kill(me,'eaten');unpossess('🦖 A DINO ATE YOU!');break}
+    // eat much smaller beans
+    for(const[id,b]of S.remote){if(!b.alive||!me.alive||b.rnd!==S.round.id)continue;const d=Math.hypot(b.x-me.x,b.z-me.z),rr=(me.m.scale.x+b.m.scale.x)*.42;
+     if(d<rr&&me.eaten>=b.eaten+3&&(!S.eatCd[id]||now-S.eatCd[id]>1500)){S.eatCd[id]=now;q('/ev','POST',{to:id,by:ME,k:'eat',t:{'.sv':'timestamp'}}).catch(()=>{});me.eaten+=2+(b.eaten>>1);me.hunger=me.full;me.sq=1;burst(b.x,.8,b.z,30,['#'+new THREE.Color().setHSL(b.hue,.7,.55).getHexString(),'#fff'],5,5);toast('😋 You ATE '+b.name+'!',1800)}}}
+   // who is still alive in this round?
+   const alive=[];if(me&&me.alive)alive.push(myName);for(const id in P){if(id==ME)continue;const p=P[id];if(p&&p.r===S.round.id)S.parts.add(id);if(p&&p.r===S.round.id&&p.a&&now-(p.t||0)<7000)alive.push(p.n||'?')}
+   const total=S.parts.size+1;
+   $('#brs').textContent=`🫘 ${alive.length}/${Math.max(total,alive.length)} alive · 🔴 zone ${tt<20?'shrinks in '+Math.ceil(20-tt)+'s':Math.round(zr)+'m'}${me&&me.alive?' · 🍎 '+me.eaten:' · 💀 spectating'}`;
+   if(tt>3&&alive.length<=1&&total>1)endRound(alive[0]||'');else if(tt>3&&alive.length==0)endRound('')}
+  else{ring.visible=false;if(me&&me.alive)me.hunger=me.full;if(!r||!r.id||now>=r.st)$('#brs').textContent=host?'👑 You are the host: press Start when everyone is here':'⏳ Waiting for the host to start a round…'}
+  send()};
+ open();lobbyBean();toast('🔒 Welcome to BEAN ROYALE (room '+RMX.code+')',2600)}
+
+if(RMX){$('#brgo').hidden=true;$('#go').textContent='🫘 ENTER BEAN ROYALE';const go0=$('#go').onclick;$('#go').onclick=()=>{go0();BRinit()}}
 window.__bel={get beans(){return beans},get dinos(){return dinos},foods,CFG,endGen,possess,smite,spawnDino,get gen(){return gen},get HIST(){return HIST},get golden(){return golden},select(c){selected=c;insp()},camS};
 window.__3d&&(window.__3d.ok=true,window.__3d.step='running');
 </script>
