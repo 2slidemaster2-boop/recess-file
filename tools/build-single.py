@@ -7,11 +7,13 @@ rd=lambda f:open(os.path.join(R,f),encoding='utf-8').read()
 inline='<script>window.__THREE_BLOB=parent.__THREE_BLOB;window.__SINGLE=1</script>'+''.join('<script>'+rd(f).replace('</script','<\\/script')+'</script>' for f in ['event10k.js','health.js','account.js'])
 TAG='<script src="event10k.js"></script><script src="health.js"></script><script src="account.js"></script>'
 pages={}
-for k in ['index','land','bean','gary','watch','boss','chess']:
+for k in ['index','land','bean','gary','watch','boss','ches']:
     s=rd(k+'.html'); assert TAG in s, k
     s=s.replace(TAG,inline,1)
-    for g in ['land','bean','gary','watch','boss','chess']: s=s.replace(f"location.href='{g}.html'",f"parent.__go('{g}')")
+    for g in ['land','bean','gary','watch','boss','ches']: s=s.replace(f"location.href='{g}.html'",f"parent.__go('{g}')")
     s=s.replace('href="index.html"','href="javascript:parent.__go(\'index\')"').replace('href="./"','href="javascript:parent.__go(\'index\')"')
+    if k=='ches':
+        for v in ['three.min.js','OrbitControls.js','Reflector.js']: s=s.replace(f'<script src="vendor/ches/{v}"></script>','<script>'+rd('vendor/ches/'+v).replace('</script','<\\/script')+'</script>',1)
     pages[k]=s
 J=lambda o:json.dumps(o,ensure_ascii=False).replace('</','<\\/')
 out=f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>index.games</title>
